@@ -194,10 +194,14 @@ public class SharedVisualFoundationTests : BlazorTestBase
         var css = RepoFile(Path.Combine("wwwroot", "css", "app.css"));
 
         // MudBlazor primary buttons: filled = CTA (white text needs 6.16:1), text/outlined = accent ink.
-        css.Should().Contain(".mud-button-filled-primary {\n  background-color: var(--hs-accent-cta);",
+        // Overrides must match MudBlazor's double-class specificity (0,2,0) and cover the
+        // -secondary variants (the theme maps secondary to the same #1E6FFF).
+        css.Should().Contain(".mud-button-filled.mud-button-filled-primary,\n.mud-button-filled.mud-button-filled-secondary {\n  background-color: var(--hs-accent-cta);",
             "filled primary buttons are CTAs and must use the 6.16:1 accent-cta background (v1.1 §5)");
-        css.Should().Contain(".mud-button-text-primary,\n.mud-button-outlined-primary {\n  color: var(--hs-accent-text);",
+        css.Should().Contain(".mud-button-outlined.mud-button-outlined-secondary {\n  color: var(--hs-accent-text);",
             "text/outlined primary buttons are accent text and must use the 5.36:1 accent-text ink (v1.1 §5)");
+        css.Should().Contain(".mud-button-group-outlined.mud-button-group-override-styles.mud-button-group-outlined-primary .mud-button-root,\n.mud-button-group-outlined.mud-button-group-override-styles.mud-button-group-outlined-secondary .mud-button-root {\n  color: var(--hs-accent-text);",
+            "outlined button groups color via a 0,4,0 rule and must be overridden too (v1.1 §5)");
         css.Should().Contain(".mud-alert-text-error .mud-alert-message {\n  color: var(--hs-err-text);",
             "the error alert message uses the 5.18:1 err-text ink (v1.1 §5)");
 

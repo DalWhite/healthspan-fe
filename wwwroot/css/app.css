@@ -1367,7 +1367,7 @@ button:focus-visible,
 .hs-analysis-tag-filter button.is-active {
   border-color: var(--mud-palette-primary);
   background: color-mix(in srgb, var(--mud-palette-primary) 10%, var(--hs-color-surface));
-  color: var(--mud-palette-primary);
+  color: var(--hs-accent-text); /* AA: text token, not raw primary (t_fd05724e) */
   font-weight: 700;
 }
 
@@ -1619,7 +1619,7 @@ a.hs-exercise-history-row:hover {
 .hs-exercise-trend-metrics button.is-active {
   background: var(--hs-color-surface);
   box-shadow: var(--hs-shadow-card);
-  color: var(--mud-palette-primary);
+  color: var(--hs-accent-text); /* AA: text token, not raw primary (t_fd05724e) */
 }
 
 .hs-exercise-trend-latest {
@@ -3474,7 +3474,7 @@ a.hs-exercise-history-row:hover {
 .hs-insights-view-switch button.is-active {
   background: var(--hs-color-surface);
   box-shadow: 0 2px 8px rgba(8, 36, 55, 0.12);
-  color: var(--hs-color-primary);
+  color: var(--hs-accent-text); /* AA: text token, not raw primary (t_fd05724e) */
 }
 
 .hs-insights-side {
@@ -4567,7 +4567,7 @@ a.hs-exercise-history-row:hover {
 
 .hs-today-session-switcher button.is-active {
   border-color: var(--hs-color-primary);
-  color: var(--hs-color-primary);
+  color: var(--hs-accent-text); /* AA: text token, not raw primary (t_fd05724e) */
 }
 .hs-training-activity {
   padding: var(--hs-space-4);
@@ -4778,7 +4778,7 @@ a.hs-exercise-history-row:hover {
 .hs-period-filter button.is-active {
   border-color: var(--hs-color-primary);
   background: color-mix(in srgb, var(--hs-color-primary) 9%, var(--hs-color-surface));
-  color: var(--hs-color-primary);
+  color: var(--hs-accent-text); /* AA: text token, not raw primary (t_fd05724e) */
 }
 
 .hs-health-record-list {
@@ -7329,15 +7329,27 @@ button.hs-health-overview-card {
    - text/outlined primary buttons are accent text: #4D8CFF (5.36),
      not #1E6FFF (3.9-4.3).
    - alert error message: #F87077 per §5 row 4.
-   app.css loads after MudBlazor.min.css, so these win at equal
-   specificity; only the -primary variants are touched.
+   app.css loads after MudBlazor.min.css; MudBlazor emits double-class
+   rules (specificity 0,2,0), so overrides must match that level and
+   cover the -secondary variants too (the theme maps secondary to the
+   same #1E6FFF, e.g. the Google sign-in button is outlined-secondary).
    ============================================================ */
-.mud-button-filled-primary {
+.mud-button-filled.mud-button-filled-primary,
+.mud-button-filled.mud-button-filled-secondary {
   background-color: var(--hs-accent-cta);
 }
 
-.mud-button-text-primary,
-.mud-button-outlined-primary {
+.mud-button-text.mud-button-text-primary,
+.mud-button-text.mud-button-text-secondary,
+.mud-button-outlined.mud-button-outlined-primary,
+.mud-button-outlined.mud-button-outlined-secondary {
+  color: var(--hs-accent-text);
+}
+
+/* Outlined button groups (e.g. toolbar sort/filter toggles) color their
+   buttons via a 0,4,0 rule — match it to keep toggle text AA. */
+.mud-button-group-outlined.mud-button-group-override-styles.mud-button-group-outlined-primary .mud-button-root,
+.mud-button-group-outlined.mud-button-group-override-styles.mud-button-group-outlined-secondary .mud-button-root {
   color: var(--hs-accent-text);
 }
 
