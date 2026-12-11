@@ -472,10 +472,9 @@ public class TodayWorkoutTests : BlazorTestBase
         // the last-workout load resolves), not for the skeleton's disappearance.
         cut.WaitForElement("button.hs-cta-secondary", TimeSpan.FromSeconds(8));
 
-        cut.WaitForAssertion(() =>
-            cut.FindAll("button")
-                .Single(btn => btn.GetAttribute("class")?.Contains("hs-cta-secondary") == true)
-                .Click(), TimeSpan.FromSeconds(10));
+        // Wait for the DOM, act outside the wait: a predicate that dispatches a
+        // click re-enters the wait helper through the render the click causes.
+        cut.WaitForElement("button.hs-cta-secondary", TimeSpan.FromSeconds(10)).Click();
 
         cut.WaitForAssertion(() =>
         {
@@ -529,10 +528,7 @@ public class TodayWorkoutTests : BlazorTestBase
         // the last-workout load resolves), not for the skeleton's disappearance.
         cut.WaitForElement("button.hs-cta-secondary", TimeSpan.FromSeconds(8));
 
-        cut.WaitForAssertion(() =>
-            cut.FindAll("button")
-                .Single(btn => btn.GetAttribute("class")?.Contains("hs-cta-secondary") == true)
-                .Click(), TimeSpan.FromSeconds(10));
+        cut.WaitForElement("button.hs-cta-secondary", TimeSpan.FromSeconds(10)).Click();
 
         cut.WaitForAssertion(() =>
         {
