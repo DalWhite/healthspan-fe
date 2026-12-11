@@ -51,6 +51,13 @@
                                         Rutinas
                                     </MudButton>
                                 </MudItem>
+                                <MudItem xs="12" sm="6">
+                                    <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Secondary"
+                                               FullWidth="true"
+                                               OnClick='@(() => NavigationManager.NavigateTo(TraineeRoute.Results(trainee.Id.ToString())))'>
+                                        Results
+                                    </MudButton>
+                                </MudItem>
                             </MudGrid>
                         </MudCardActions>
                     </MudCard>

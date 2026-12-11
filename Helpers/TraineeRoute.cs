@@ -27,6 +27,11 @@ public static class TraineeRoute
             ? string.Empty
             : $"userId={Uri.EscapeDataString(traineeId)}";
 
+    // Results KPI page (spec results-kpis-ux-t_33c412cf.md §2, t_e1eef40f):
+    // the 4th /trainees button and the page route share this source of truth.
+    public static string Results(string? traineeId)
+        => $"/trainees/{Escape(traineeId)}/results";
+
     // Own user opens the library; a trainee opens the scoped details route.
     public static string TypeDetailsRoute(int exerciseTypeId, string? traineeId)
         => string.IsNullOrWhiteSpace(traineeId)

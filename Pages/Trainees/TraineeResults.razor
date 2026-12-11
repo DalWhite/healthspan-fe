@@ -1,0 +1,455 @@
+@page "/trainees/{TraineeId}/results"
+@using healthspan_fe_wasm_pwa.Services.Results
+@inject IResultsClient Results
+@inject TitleService TitleService
+
+<PageTitle>Results</PageTitle>
+
+<PageShell>
+    <PageHeader Title="Results" Subtitle="@SubtitleText">
+        <Actions>
+            @* Month selector (spec §2): native input, current month by default,
+               future months not selectable; one /month call per change. *@
+            <input type="month"
+                   class="hs-month-input"
+                   max="@_currentMonth"
+                   aria-label="Mes"
+                   value="@_month"
+                   @onchange="OnMonthChanged" />
+        </Actions>
+    </PageHeader>
+
+    @if (_isLoading)
+    {
+        @* Skeleton: the final geometry (spec §4: 209/172/266px at 390px) is
+           reserved until BOTH month and series land — CLS ≤ 0.1. *@
+        <p class="hs-results-summary hs-results-skeleton-line" aria-hidden="true"></p>
+        <div class="hs-cards-row" aria-hidden="true">
+            <div class="hs-results-card hs-results-skeleton" style="height:209px"></div>
+            <div class="hs-results-card hs-results-skeleton" style="height:172px"></div>
+            <div class="hs-results-card hs-results-skeleton" style="height:266px"></div>
+        </div>
+    }
+    else if (_noAccess)
+    {
+        @* 403/404 → reuse the app-shell empty state; no new copy (spec §4). *@
+        <EmptyState Icon="@Icons.Material.Filled.LockPerson" />
+    }
+    else if (_errorMessage is not null)
+    {
+        <ErrorState ActionLabel="Reintentar" OnAction="LoadAllAsync" />
+    }
+    else if (_monthData is not null && _series is not null)
+    {
+        @* Product line first (spec §3): one scan of the month. Built ONLY from
+           non-null fields — a KPI whose state is not ok is omitted, never "0". *@
+        <p class="hs-results-summary">
+            @("En " + MonthNameEs(CurrentMonthIndex) + ":")
+            @for (var i = 0; i < _summarySegments.Count; i++)
+            {
+                <span class="sep"> · </span>@_summarySegments[i]
+            }
+        </p>
+        <div class="hs-cards-row">
+            @RenderConsistencyCard()
+            @RenderWeightCard()
+            @RenderStrengthCard()
+        </div>
+    }
+</PageShell>
+
+@code {
+    private const int SeriesWindowMonths = 6;
+
+    private static readonly string[] MonthNamesEs =
+    [
+        "enero", "febrero", "marzo", "abril", "mayo", "junio",
+        "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+    ];
+
+    private static readonly string[] MonthShortEs =
+        ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+    [Parameter] public string TraineeId { get; set; } = string.Empty;
+
+    private readonly string _currentMonth =
+        DateTime.UtcNow.ToString("yyyy-MM", CultureInfo.InvariantCulture);
+
+    private string _month = string.Empty; // current month; set in OnInitializedAsync
+    private ResultsMonthResponse? _monthData;
+    private ResultsSeries? _series;
+    private string? _traineeName;
+    private List<string> _summarySegments = [];
+    private bool _isLoading = true;
+    private bool _noAccess;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        TitleService.Title = "Results";
+        _month = _currentMonth;
+        await LoadAllAsync();
+    }
+
+    private async Task LoadAllAsync()
+    {
+        _isLoading = true;
+        _noAccess = false;
+        _errorMessage = null;
+
+        var nameTask = Results.GetTraineeNameAsync(TraineeId);
+        var seriesTask = Results.GetSeriesAsync(TraineeId, SeriesWindowMonths);
+        var monthTask = Results.GetMonthAsync(TraineeId, _month);
+
+        try
+        {
+            await Task.WhenAll(nameTask, seriesTask, monthTask);
+            _traineeName = nameTask.Result;
+            _series = seriesTask.Result;
+            _monthData = monthTask.Result;
+            // month 404 → null (IResultsClient contract) → empty shell state.
+            _noAccess = _monthData is null;
+        }
+        catch (ResultsApiException ex) when (ex.IsForbidden)
+        {
+            // 403 (TraineeAccess, sin body): no-access state, never retry silently.
+            _noAccess = true;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            _errorMessage = ex.Message;
+        }
+        finally
+        {
+            _isLoading = false;
+            if (_monthData is not null && _series is not null)
+            {
+                BuildSummarySegments();
+            }
+        }
+    }
+
+    /// <summary>Native month input change (value + onchange; avoids Razor's
+    /// DateTime binding for type="month").</summary>
+    private async Task OnMonthChanged(ChangeEventArgs e)
+    {
+        _month = e.Value?.ToString() ?? _month;
+        await ReloadMonthAsync();
+    }
+
+    /// <summary>Month change: one /month call, series is per-trainee (spec §2).</summary>
+    private async Task ReloadMonthAsync()
+    {
+        _noAccess = false;
+        _errorMessage = null;
+        try
+        {
+            _monthData = await Results.GetMonthAsync(TraineeId, _month);
+            _noAccess = _monthData is null;
+        }
+        catch (ResultsApiException ex) when (ex.IsForbidden)
+        {
+            _noAccess = true;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            _errorMessage = ex.Message;
+        }
+        finally
+        {
+            if (_monthData is not null && _series is not null)
+            {
+                BuildSummarySegments();
+            }
+        }
+    }
+
+    /// <summary>
+    /// §3 template "En {mes}: {N} sesiones · {score}% de constancia · {±delta} kg ·
+    /// {±index}% fuerza" — built ONLY from non-null fields: a KPI whose state is
+    /// not ok is omitted from the line, never printed as 0.
+    /// </summary>
+    private void BuildSummarySegments()
+    {
+        var segments = new List<string>();
+
+        var consistency = _monthData!.Consistency;
+        if (consistency.State == ResultsState.Ok && consistency.Score is not null)
+        {
+            segments.Add($"{consistency.ActiveSessions} sesiones · "
+                + $"{ResultsFormat.Percent(consistency.Score.Value)}{ResultsFormat.Nbsp}% de constancia");
+        }
+
+        var weight = _monthData.Weight;
+        if (weight.State == ResultsState.Ok && weight.DeltaKg is not null)
+        {
+            segments.Add($"{ResultsFormat.DeltaKg(weight.DeltaKg.Value)}{ResultsFormat.Nbsp}kg");
+        }
+
+        var strength = _monthData.Strength;
+        if (strength.State == ResultsState.Ok && strength.IndexPct is not null)
+        {
+            segments.Add($"{ResultsFormat.SignedIndex(strength.IndexPct.Value)}{ResultsFormat.Nbsp}% fuerza");
+        }
+
+        _summarySegments = segments;
+    }
+
+    private string SubtitleText
+    {
+        get
+        {
+            var stamp = CurrentMonthIndex >= 0
+                ? $"{MonthNameEs(CurrentMonthIndex)} {CurrentMonthYear}"
+                : _month;
+            return string.IsNullOrWhiteSpace(_traineeName) ? stamp : $"{stamp} · {_traineeName}";
+        }
+    }
+
+    private int CurrentMonthIndex => TryParseMonth(_month, out _, out var index) ? index : -1;
+
+    private string CurrentMonthYear =>
+        TryParseMonth(_month, out var year, out _) ? year.ToString(CultureInfo.InvariantCulture) : string.Empty;
+
+    private static bool TryParseMonth(string month, out int year, out int monthIndex0)
+    {
+        year = 0;
+        monthIndex0 = -1;
+        if (month.Length != 7 || month[4] != '-')
+        {
+            return false;
+        }
+
+        if (!int.TryParse(month.AsSpan(0, 4), out year)
+            || !int.TryParse(month.AsSpan(5, 2), out var month1)
+            || month1 is < 1 or > 12)
+        {
+            return false;
+        }
+
+        monthIndex0 = month1 - 1;
+        return true;
+    }
+
+    private static int MonthIndex0(string month)
+        => TryParseMonth(month, out _, out var index) ? index : 0;
+
+    private static string MonthNameEs(int index0)
+        => index0 is >= 0 and < 12 ? MonthNamesEs[index0] : string.Empty;
+
+    /// <summary>0..1 score → bar height % (display-only ×100, integer).</summary>
+    private static string BarHeightPercent(double score0to1)
+        => ((decimal)score0to1 * 100m).ToString("0", CultureInfo.InvariantCulture);
+
+    private static string SvgNum(double value)
+        => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private RenderFragment RenderConsistencyCard() => @<article class="hs-results-card" id="card-consistency">
+        <h2 class="hs-results-label">Consistency of sessions</h2>
+        @if (_monthData!.Consistency.State == ResultsState.NotStarted)
+        {
+            <p class="hs-results-state">Todavía no completó sessions</p>
+        }
+        else
+        {
+            <p class="hs-results-hero">
+                <span class="hs-results-hero-num">@ResultsFormat.Percent(_monthData.Consistency.Score!.Value)@ResultsFormat.Nbsp%</span>
+            </p>
+            @if (_monthData.Consistency.DeltaPp is not null)
+            {
+                var deltaPp = _monthData.Consistency.DeltaPp.Value;
+                <span class="hs-delta-chip @(deltaPp > 0 ? "chip-up" : deltaPp == 0 ? "chip-flat" : null)">
+                    @if (deltaPp != 0)
+                    {
+                        <span class="arrow" aria-hidden="true">@(deltaPp > 0 ? "▲" : "▼")</span>
+                    }
+                    @ResultsFormat.SignedPp(deltaPp)@(ResultsFormat.Nbsp + "pp")
+                </span>
+            }
+            <span class="hs-session-chip">@_monthData.Consistency.ActiveSessions sessions</span>
+            <div class="hs-results-bars" aria-hidden="true">
+                @for (var i = 0; i < _series!.Months.Count; i++)
+                {
+                    var score = _series.Consistency[i].Score;
+                    if (score is null)
+                    {
+                        continue; // month without reading: bar omitted, never interpolated (spec §4)
+                    }
+                    <i class="@(_series.Months[i] == _month ? "current" : null)"
+                       style="height:@BarHeightPercent(score.Value)%"></i>
+                }
+            </div>
+            <div class="hs-results-bars-x" aria-hidden="true">
+                @for (var i = 0; i < _series!.Months.Count; i++)
+                {
+                    if (_series.Consistency[i].Score is null)
+                    {
+                        continue;
+                    }
+                    <b>@MonthShortEs[MonthIndex0(_series.Months[i])]</b>
+                }
+            </div>
+            @* Graphic data as real text for screen readers (spec §7). *@
+            <ul class="hs-visually-hidden" id="bars-data-a">
+                @for (var i = 0; i < _series!.Months.Count; i++)
+                {
+                    var month = _series.Months[i];
+                    var score = _series.Consistency[i].Score;
+                    <li>@(score is null
+                        ? $"Sin lectura en {MonthNameEs(MonthIndex0(month))}"
+                        : $"{MonthNameEs(MonthIndex0(month))} {ResultsFormat.Percent(score.Value)}{ResultsFormat.Nbsp}%")</li>
+                }
+            </ul>
+        }
+    </article>;
+
+    private RenderFragment RenderWeightCard() => @<article class="hs-results-card" id="card-weight">
+        <h2 class="hs-results-label">Weight trend</h2>
+        @switch (_monthData!.Weight.State)
+        {
+            case ResultsState.CurrentOnly:
+                <p class="hs-results-hero">
+                    <span class="hs-results-hero-num">@($"{ResultsFormat.Kg(_monthData.Weight.LastKg!.Value)}{ResultsFormat.Nbsp}kg")</span>
+                </p>
+                <p class="hs-results-why">Still no previous registration</p>
+                break;
+            case ResultsState.Ok:
+                <p class="hs-results-hero">
+                    <span class="hs-results-hero-num">@($"{ResultsFormat.Kg(_monthData.Weight.LastKg!.Value)}{ResultsFormat.Nbsp}kg")</span>
+                </p>
+                @if (_monthData.Weight.DeltaKg is not null)
+                {
+                    var deltaKg = _monthData.Weight.DeltaKg.Value;
+                    <span class="hs-delta-chip @(deltaKg == 0 ? "chip-flat" : deltaKg > 0 ? "chip-up" : null)">
+                        <span class="arrow" aria-hidden="true">@(deltaKg == 0 ? "◆" : deltaKg > 0 ? "▲" : "▼")</span>
+                        @($"{ResultsFormat.DeltaKg(deltaKg)}{ResultsFormat.Nbsp}kg")
+                    </span>
+                    <span class="hs-delta-suffix">since last registration</span>
+                }
+                @if (WeightSparkline() is { } sparkline)
+                {
+                    @sparkline
+                    <ul class="hs-visually-hidden" id="line-data-a">
+                        @for (var i = 0; i < _series!.Months.Count; i++)
+                        {
+                            var month = _series.Months[i];
+                            var kg = _series.Weight[i].LastKg;
+                            <li>@(kg is null
+                                ? $"Sin lectura en {MonthNameEs(MonthIndex0(month))}"
+                                : $"{MonthNameEs(MonthIndex0(month))} {ResultsFormat.Kg(kg.Value)}{ResultsFormat.Nbsp}kg")</li>
+                        }
+                    </ul>
+                }
+                break;
+            default:
+                @* not_started / insufficient_data → the locked data-less copy
+                   (spec §4). not_started has no dedicated copy in the spec, so
+                   it reuses the weight insufficient_data wording (0 < 2). *@
+                <p class="hs-results-state">Insufficient data</p>
+                <p class="hs-results-why">Needs at least two weight registrations.</p>
+                break;
+        }
+    </article>;
+
+    /// <summary>
+    /// Series sparkline (inline SVG, zero libs): one point per month with a
+    /// reading; a month without reading breaks the line (dashed connector +
+    /// vertical marker) — never interpolated (spec §4).
+    /// </summary>
+    private RenderFragment? WeightSparkline()
+    {
+        var months = _series!.Months;
+        var weights = _series.Weight;
+
+        var readings = new List<(int Index, double Kg)>();
+        for (var i = 0; i < months.Count; i++)
+        {
+            if (weights[i].LastKg is not null)
+            {
+                readings.Add((i, weights[i].LastKg!.Value));
+            }
+        }
+
+        if (readings.Count == 0)
+        {
+            return null;
+        }
+
+        var count = months.Count;
+        var minKg = readings.Min(r => r.Kg);
+        var maxKg = readings.Max(r => r.Kg);
+
+        double XOf(int index) => count == 1 ? 145 : 10 + index * (270d / (count - 1));
+        double YOf(double kg) => maxKg == minKg ? 26 : 8 + (maxKg - kg) / (maxKg - minKg) * 40;
+
+        return @<svg class="hs-results-line" aria-hidden="true" viewBox="0 0 290 56" preserveAspectRatio="none">
+            @for (var i = 0; i < readings.Count; i++)
+            {
+                var (index, kg) = readings[i];
+                var x = SvgNum(XOf(index));
+                var y = SvgNum(YOf(kg));
+                if (i > 0)
+                {
+                    var previous = readings[i - 1];
+                    var hasGap = index - previous.Index > 1;
+                    <line x1="@SvgNum(XOf(previous.Index))" y1="@SvgNum(YOf(previous.Kg))"
+                          x2="@x" y2="@y" style="stroke:var(--hs-accent)"
+                          stroke-width="2" stroke-linecap="round"
+                          stroke-dasharray="@(hasGap ? "2 4" : null)" />
+                }
+                <circle cx="@x" cy="@y" r="2.5" style="fill:var(--hs-accent)" />
+            }
+            @for (var i = 1; i < count - 1; i++)
+            {
+                if (weights[i].LastKg is null
+                    && readings.Any(r => r.Index < i)
+                    && readings.Any(r => r.Index > i))
+                {
+                    <line x1="@SvgNum(XOf(i))" y1="0" x2="@SvgNum(XOf(i))" y2="56"
+                          style="stroke:var(--hs-border)" stroke-width="1" stroke-dasharray="2 4" />
+                }
+            }
+        </svg>;
+    }
+
+    private RenderFragment RenderStrengthCard() => @<article class="hs-results-card" id="card-strength">
+        <h2 class="hs-results-label">Strength progress</h2>
+        @if (_monthData!.Strength.State == ResultsState.Ok && _monthData.Strength.IndexPct is not null)
+        {
+            <p class="hs-results-hero">
+                <span class="hs-results-hero-num">@ResultsFormat.SignedIndex(_monthData.Strength.IndexPct.Value)@ResultsFormat.Nbsp%</span>
+            </p>
+            <p class="hs-results-why">media mensual vs primer registro · mes anterior</p>
+            <div class="hs-results-type-chips">
+                @foreach (var type in _monthData.Strength.ByType)
+                {
+                    var delta = type.Delta ?? type.DeltaPct;
+                    <span class="hs-type-chip">
+                        <svg viewBox="0 0 16 16" aria-hidden="true">
+                            <rect x="1" y="7" width="14" height="2" rx="1" fill="currentColor" />
+                            <rect x="2" y="4" width="2" height="8" rx="1" fill="currentColor" />
+                            <rect x="12" y="4" width="2" height="8" rx="1" fill="currentColor" />
+                        </svg>
+                        <b>@type.Name</b>
+                        @if (delta is not null && type.State == ResultsState.Ok)
+                        {
+                            <span class="delta @(delta == 0 ? "flat" : delta > 0 ? "up" : "down")">
+                                @if (delta != 0)
+                                {
+                                    <span aria-hidden="true">@(delta > 0 ? "▲" : "▼")</span>
+                                }
+                                @ResultsFormat.TypeDelta(delta.Value, type.Unit)@ResultsFormat.Nbsp@type.Unit
+                            </span>
+                        }
+                    </span>
+                }
+            </div>
+        }
+        else
+        {
+            @* not_started / insufficient_data → locked data-less copy (spec §4). *@
+            <p class="hs-results-state">Insufficient data</p>
+            <p class="hs-results-why">Needs at least two sessions with registered load.</p>
+        }
+    </article>;
+}

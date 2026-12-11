@@ -7313,3 +7313,66 @@ button.hs-health-overview-card {
   right: 0.75rem;
   cursor: pointer;
 }
+
+/* ── Results KPI page (spec results-kpis-ux-t_33c412cf.md §3, t_e1eef40f) ──
+   Ported from docs/design/prototypes/results-kpis-t_33c412cf.html; the repo
+   tokens already exist, so only the component classes are new. */
+.hs-results-summary{background:var(--hs-card);border:1px solid var(--hs-border);border-radius:var(--hs-radius-card);
+  padding:8px 14px;font-size:14px;font-weight:600;color:var(--hs-t1)}
+.hs-results-summary .sep{color:var(--hs-t3)}
+
+.hs-results-card{background:var(--hs-card);border:1px solid var(--hs-border);border-radius:var(--hs-radius-card);
+  padding:14px;display:flex;flex-direction:column;min-height:auto}
+.hs-results-label{font-size:11px;line-height:1.2;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--hs-t2)}
+.hs-results-hero{font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-1.5px;color:var(--hs-t1)}
+.hs-results-hero-num{font-variant-numeric:tabular-nums}
+.hs-results-why{font-size:12.5px;font-weight:500;color:var(--hs-t2)}
+.hs-results-state{font-size:15px;font-weight:600;color:var(--hs-t2)} /* estado copy, nunca un fake 0 */
+.hs-results-card > * + *{margin-top:6px}
+
+/* delta chips neutral: sign + decorative arrow only, never judgment colors */
+.hs-delta-chip{display:inline-flex;align-items:center;gap:6px;background:var(--hs-raised);color:var(--hs-t1);
+  border-radius:var(--hs-radius-chip);padding:4px 10px;font-size:12.5px;font-weight:700;letter-spacing:.4px}
+.hs-delta-chip .arrow{font-size:14px}
+.chip-up{background:rgba(30,111,255,.16);color:var(--hs-t1)}
+.chip-flat{background:var(--hs-input);color:var(--hs-t2)}
+.hs-delta-suffix{font-size:11px;font-weight:500;color:var(--hs-t2)}
+.hs-session-chip{display:inline-flex;align-items:center;background:var(--hs-accent-soft);border-radius:var(--hs-radius-chip);
+  padding:4px 10px;font-size:12.5px;font-weight:700;color:#9DBDFF}
+
+/* mini bars — pure CSS, zero libs, zero requests */
+.hs-results-bars{display:flex;gap:6px;align-items:flex-end;height:40px;width:100%;margin-top:8px}
+.hs-results-bars i{background:var(--hs-accent);border-radius:3px 3px 0 0;flex:1;transition:height .5s ease}
+.hs-results-bars i.current{background:var(--hs-accent);box-shadow:0 0 0 1px var(--hs-t1) inset}
+.hs-results-bars-x{display:flex;gap:6px;margin-top:2px}
+.hs-results-bars-x b{font-size:10px;font-weight:600;color:var(--hs-t3);text-transform:uppercase}
+
+/* weight line — inline SVG, aria-hidden + data in real text */
+.hs-results-line{width:100%;height:52px;margin-top:8px}
+
+/* per-type chips (unit never mixed) */
+.hs-results-type-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hs-type-chip{display:inline-flex;align-items:center;gap:7px;background:var(--hs-input);border:1px solid var(--hs-border);
+  border-radius:var(--hs-radius-chip);padding:6px 9px;font-size:11.5px;font-weight:600;color:var(--hs-t1);min-height:30px;flex:0 1 150px}
+.hs-type-chip svg{width:14px;height:14px;color:var(--hs-t2)}
+.hs-type-chip .delta{font-weight:700}
+.hs-type-chip .up{color:var(--hs-t1)}.hs-type-chip .flat{color:var(--hs-t2)}.hs-type-chip .down{color:var(--hs-t1)}
+
+@media (prefers-reduced-motion:reduce){ .hs-results-bars i{transition:none} }
+
+.hs-cards-row{display:flex;flex-direction:column;gap:12px}
+@media (min-width:1000px){ .hs-cards-row{flex-direction:row;gap:16px} }
+
+/* month selector in the page header (spec §2): 44px touch target, dark scheme */
+.hs-month-input{height:44px;padding:0 10px;background:var(--hs-input);border:1px solid var(--hs-border);
+  border-radius:var(--hs-radius-input);color:var(--hs-t1);font:inherit;font-size:13px;color-scheme:dark}
+.hs-month-input::-webkit-calendar-picker-indicator{filter:invert(.7)}
+
+/* loading skeleton: reserved geometry until month + series land (spec §4) */
+.hs-results-skeleton{position:relative;overflow:hidden}
+.hs-results-skeleton::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.05),transparent);
+  animation:hs-results-shimmer 1.4s ease infinite}
+.hs-results-skeleton-line{height:37px}
+@keyframes hs-results-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){ .hs-results-skeleton::after{animation:none} }

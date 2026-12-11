@@ -23,6 +23,14 @@ public static class ResultsFormat
     public static string DeltaKg(double delta) =>
         delta == 0 ? "± 0,0" : Signed(delta, OneDecimal(delta));
 
+    /// <summary>Consistency delta pp (E8 sign): integer-clean → "−10" / "+13" / "± 0".</summary>
+    public static string SignedPp(double deltaPp) =>
+        deltaPp == 0
+            ? "± 0"
+            : Signed(deltaPp, deltaPp != Math.Truncate(deltaPp)
+                ? OneDecimal(deltaPp)
+                : ((long)deltaPp).ToString(CultureInfo.InvariantCulture));
+
     /// <summary>Signed strength index → "+4,2" (always 1 decimal).</summary>
     public static string SignedIndex(double value) => Signed(value, OneDecimal(value));
 
