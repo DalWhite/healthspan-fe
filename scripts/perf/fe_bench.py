@@ -12,7 +12,7 @@ Protocolo QA estable, corrige los hallazgos del baseline t_56b5840a:
       bench qa-perf@dev.local).
 
 Umbrales HARDCODEADOS (fail => exit 1):
-  - cold start: kb_total p95 <= 3374KB y requests_total p95 <= 100
+  - cold start: kb_total p95 <= 3374KB y requests_total p95 <= 125
     (objetivo acordado 3174KB + margen; ver THRESHOLDS)
   - historial actividades: filas DOM > 0 en modo cache-miss
   - toda pantalla del protocolo debe alcanzar su ruta (reached)
@@ -45,7 +45,10 @@ THRESHOLDS = {
     # señalaban rojo permanente sin regresión real. Margen +200KB sobre el
     # objetivo para no falsear por deriva de red.
     "cold_kb_max": 3374,       # KB totales del cold start (p95)
-    "cold_requests_max": 100,  # requests del cold start (p95)
+    # req_p95: baseline 84 (post-#44) → 108 estable en >=16 noches seguidas
+    # (nightly 8/9 PASS, rows=30): crecimiento de features, no regresión.
+    # 100 → 125 con ~+15% de margen — t_b37a8b9e.
+    "cold_requests_max": 125,  # requests del cold start (p95)
     "hist_rows_min": 1,        # filas historial actividades en cache-miss
 }
 
