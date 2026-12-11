@@ -8,6 +8,12 @@
   --hs-border: #262C36;
   --hs-accent: #1E6FFF;
   --hs-accent-soft: #14233F;
+  /* v1.1 (decisión D1, handoff t_972dab41 §5; migración t_fd05724e): el accent
+     se separa por rol. --hs-accent queda SOLO para no-texto (rellenos, ring,
+     FAB, foco, tabs — UI comp ≥3:1). Texto/CTA usan estos (AA verificado). */
+  --hs-accent-cta: #1A5ACF;   /* fondo CTA con texto blanco — 6.16 vs #FFF */
+  --hs-accent-text: #4D8CFF;  /* texto/icono accent sobre card/canvas/input — 5.36 */
+  --hs-err-text: #F87077;     /* texto error sobre chip-wash — 5.18 vs #39242B */
   /* Accent as TEXT needs the lightened ink: raw #1E6FFF on an accent wash is
      3.3:1, below AA for the 11.5px chip labels (DESIGN.md §6). */
   --hs-accent-ink: color-mix(in srgb, var(--hs-accent) 45%, #FFFFFF);
@@ -471,7 +477,7 @@ button:focus-visible,
 }
 
 .hs-bottom-nav-link.active {
-  color: var(--hs-accent);
+  color: var(--hs-accent-text);
 }
 
 .hs-fab {
@@ -816,7 +822,7 @@ button:focus-visible,
 }
 
 .hs-history-cal-dow {
-  color: var(--hs-t3);
+  color: var(--hs-t2);
   font-size: 0.6875rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -840,7 +846,7 @@ button:focus-visible,
 }
 
 .hs-history-cal-day.is-today .hs-history-cal-num {
-  color: var(--hs-accent);
+  color: var(--hs-accent-text);
 }
 
 .hs-history-tiles {
@@ -4044,7 +4050,7 @@ a.hs-exercise-history-row:hover {
 
 .hs-chip-more {
   border-style: dashed;
-  color: var(--hs-t3);
+  color: var(--hs-t2);
 }
 
 .hs-today-block {
@@ -5461,7 +5467,7 @@ button.hs-health-overview-card {
 // Offline is a state, not an error: muted, not red (DESIGN.md §6).
 .hs-sync-offline { color: var(--hs-t3); }
 .hs-sync-pending { color: var(--hs-pr); }
-.hs-sync-syncing { color: var(--hs-accent); }
+.hs-sync-syncing { color: var(--hs-accent-text); }
 .hs-sync-ok { color: var(--hs-done); }
 
 @media (max-width: 600px) {
@@ -5682,7 +5688,7 @@ button.hs-health-overview-card {
 }
 
 .hs-cta-primary {
-  background: var(--hs-accent);
+  background: var(--hs-accent-cta);
   color: #fff;
 }
 
@@ -6256,7 +6262,7 @@ button.hs-health-overview-card {
 }
 
 .hs-reg-empty {
-  color: var(--hs-t3);
+  color: var(--hs-t2);
   font-size: 0.85rem;
 }
 
@@ -6366,7 +6372,7 @@ button.hs-health-overview-card {
 }
 
 .hs-plan-interval {
-  color: var(--hs-t3);
+  color: var(--hs-t2);
   font-size: var(--hs-font-size-sm);
 }
 
@@ -6706,7 +6712,7 @@ button.hs-health-overview-card {
 }
 
 .hs-hist-label {
-  color: var(--hs-t3);
+  color: var(--hs-t2);
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -6754,7 +6760,7 @@ button.hs-health-overview-card {
   min-width: 0;
   flex-direction: column;
   gap: 4px;
-  color: var(--hs-t3);
+  color: var(--hs-t2);
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -7176,7 +7182,7 @@ button.hs-health-overview-card {
 
 .hs-import-chip-err {
   background: color-mix(in srgb, var(--hs-err) 12%, transparent);
-  color: var(--hs-err);
+  color: var(--hs-err-text);
 }
 
 .hs-import-bar-wrap .mud-progress-linear {
@@ -7312,4 +7318,29 @@ button.hs-health-overview-card {
   top: 0.5rem;
   right: 0.75rem;
   cursor: pointer;
+}
+
+/* ============================================================
+   AA v1.1 — MudBlazor primary surfaces (t_fd05724e, §5 t_972dab41)
+   The theme keeps Primary #1E6FFF for non-textual uses (D1/FIX-4),
+   but text-bearing primary surfaces must meet AA:
+   - filled primary buttons are CTAs: white text needs #1A5ACF (6.16),
+     not #1E6FFF (4.0).
+   - text/outlined primary buttons are accent text: #4D8CFF (5.36),
+     not #1E6FFF (3.9-4.3).
+   - alert error message: #F87077 per §5 row 4.
+   app.css loads after MudBlazor.min.css, so these win at equal
+   specificity; only the -primary variants are touched.
+   ============================================================ */
+.mud-button-filled-primary {
+  background-color: var(--hs-accent-cta);
+}
+
+.mud-button-text-primary,
+.mud-button-outlined-primary {
+  color: var(--hs-accent-text);
+}
+
+.mud-alert-text-error .mud-alert-message {
+  color: var(--hs-err-text);
 }

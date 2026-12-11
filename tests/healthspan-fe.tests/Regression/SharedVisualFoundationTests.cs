@@ -122,6 +122,28 @@ public class SharedVisualFoundationTests : BlazorTestBase
             css.Should().Contain(token, $"{token} is a v1 token the screens build on");
         }
 
+        // v1.1 (decisión D1, handoff t_972dab41 §5; migración t_fd05724e): el accent
+        // se separa por rol para pasar AA en texto/CTA. --hs-accent queda solo no-texto.
+        foreach (var token in new[]
+                 {
+                     "--hs-accent-cta: #1A5ACF", "--hs-accent-text: #4D8CFF",
+                     "--hs-err-text: #F87077"
+                 })
+        {
+            css.Should().Contain(token, $"{token} is the v1.1 AA token pair the screens build on");
+        }
+
+        // t_fd05724e: the v1.1 tokens are wired where the role changed —
+        // primary CTA background, accent text, and error text on the chip wash.
+        css.Should().Contain(".hs-cta-primary {\n  background: var(--hs-accent-cta);",
+            "the primary CTA uses the 6.16:1 accent-cta background (v1.1 §5)");
+        css.Should().Contain(".hs-bottom-nav-link.active {\n  color: var(--hs-accent-text);",
+            "the active nav link uses the 5.36:1 accent-text ink (v1.1 §5)");
+        css.Should().Contain(".hs-history-cal-day.is-today .hs-history-cal-num {\n  color: var(--hs-accent-text);",
+            "the today day-number uses accent-text on the accent wash (4.85:1, v1.1 §5)");
+        css.Should().Contain(".hs-import-chip-err {\n  background: color-mix(in srgb, var(--hs-err) 12%, transparent);\n  color: var(--hs-err-text);",
+            "error text on the chip wash uses the 5.18:1 err-text ink (v1.1 §5)");
+
         // DESIGN.md §2: tabular numbers globally, §3: the shared component classes.
         css.Should().Contain("font-variant-numeric: tabular-nums");
         foreach (var componentClass in new[] { ".hs-chip", ".hs-settable", ".hs-fab", ".hs-hero" })
@@ -161,6 +183,43 @@ public class SharedVisualFoundationTests : BlazorTestBase
         // DESIGN.md §2: Inter is loaded by the app shell.
         index.Should().Contain("family=Inter");
         index.ToLowerInvariant().Should().NotContain("family=roboto", "Roboto is not the v1 typeface");
+    }
+
+    // t_fd05724e: AA v1.1 migration — the text-bearing surfaces that failed AA on v1
+    // tokens (white-on-#1E6FFF CTAs at 4.0, #1E6FFF accent text at 3.9-4.3, #78818F meta
+    // text at 4.39, MudBlazor's error alert at 4.47) are rewired to the §5 token pairs.
+    [Fact]
+    public void V11_AA_Migration_Wires_The_Token_Pairs_On_Text_Bearing_Surfaces()
+    {
+        var css = RepoFile(Path.Combine("wwwroot", "css", "app.css"));
+
+        // MudBlazor primary buttons: filled = CTA (white text needs 6.16:1), text/outlined = accent ink.
+        css.Should().Contain(".mud-button-filled-primary {\n  background-color: var(--hs-accent-cta);",
+            "filled primary buttons are CTAs and must use the 6.16:1 accent-cta background (v1.1 §5)");
+        css.Should().Contain(".mud-button-text-primary,\n.mud-button-outlined-primary {\n  color: var(--hs-accent-text);",
+            "text/outlined primary buttons are accent text and must use the 5.36:1 accent-text ink (v1.1 §5)");
+        css.Should().Contain(".mud-alert-text-error .mud-alert-message {\n  color: var(--hs-err-text);",
+            "the error alert message uses the 5.18:1 err-text ink (v1.1 §5)");
+
+        // Meta/label text promoted from #78818F (4.39) to #A9B1BE (8.01) where it rendered as text.
+        foreach (var rule in new[]
+                 {
+                     ".hs-history-cal-dow {\n  color: var(--hs-t2);",
+                     ".hs-chip-more {\n  border-style: dashed;\n  color: var(--hs-t2);",
+                     ".hs-reg-empty {\n  color: var(--hs-t2);",
+                     ".hs-plan-interval {\n  color: var(--hs-t2);",
+                     ".hs-hist-label {\n  color: var(--hs-t2);"
+                 })
+        {
+            css.Should().Contain(rule, $"{rule.Split('\n')[0]} must not render 4.39:1 meta text (v1.1 §5)");
+        }
+
+        CssBlock(css, ".hs-hist-date-field").Should().Contain("color: var(--hs-t2);",
+            "the date-field label must not render 4.39:1 meta text (v1.1 §5)");
+
+        // The syncing status is text on a wash: accent text, not the raw accent.
+        css.Should().Contain(".hs-sync-syncing { color: var(--hs-accent-text); }",
+            "the syncing status is text and must use the accent-text ink (v1.1 §5)");
     }
 
     // QA t_097d7195 D2 / WCAG 2.4.7: MudBlazor ships `button:focus{outline:none}` (0,1,1) and
