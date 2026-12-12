@@ -39,22 +39,22 @@
 
     private string Label => Status switch
     {
-        SyncUiStatus.Syncing => "Syncing…",
+        SyncUiStatus.Syncing => "SINCRONIZANDO…",
         SyncUiStatus.Offline => SyncStatus.PendingCount > 0
-            ? $"Offline · {SyncStatus.PendingCount} pending"
-            : "Offline",
-        SyncUiStatus.Pending => SyncStatus.PendingCount == 1
-            ? "1 change to sync"
-            : $"{SyncStatus.PendingCount} changes to sync",
-        _ => "Synced"
+            ? $"PENDIENTE ({SyncStatus.PendingCount})"
+            : "SIN CONEXIÓN",
+        SyncUiStatus.Pending => $"PENDIENTE ({SyncStatus.PendingCount})",
+        SyncUiStatus.Problem => "PROBLEMA (reintentar)",
+        _ => "SYNCED"
     };
 
     private string Tooltip => Status switch
     {
-        SyncUiStatus.Offline => "No connection. Your workout is saved on this device and will sync automatically.",
-        SyncUiStatus.Pending => "Changes saved on this device, waiting to sync.",
-        SyncUiStatus.Syncing => "Syncing your changes…",
-        _ => "All changes saved"
+        SyncUiStatus.Offline => "Sin conexión. Tu entreno se guarda en este dispositivo y se sincroniza automáticamente.",
+        SyncUiStatus.Pending => "Cambios guardados en este dispositivo, esperando a sincronizar.",
+        SyncUiStatus.Syncing => "Sincronizando tus cambios…",
+        SyncUiStatus.Problem => "No se pudo sincronizar. Reintenta la sincronización.",
+        _ => "Todos los cambios guardados"
     };
 
     private string StatusCss => Status switch
@@ -62,6 +62,7 @@
         SyncUiStatus.Syncing => "syncing",
         SyncUiStatus.Offline => "offline",
         SyncUiStatus.Pending => "pending",
+        SyncUiStatus.Problem => "problem",
         _ => "ok"
     };
 

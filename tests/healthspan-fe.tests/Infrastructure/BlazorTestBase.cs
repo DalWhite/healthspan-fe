@@ -50,6 +50,13 @@ public abstract class BlazorTestBase : TestContext
         MockHttp.When("/Users/roles")
             .Respond("application/json", "[]");
 
+        // FE1 (t_eb7cabd4): the guided entry card loads today's plan on init.
+        // Default to an empty plan so existing page tests keep rendering
+        // without mocking it (empty plan => card stays Hidden); tests that
+        // exercise the entry states mock /Routines/plan explicitly.
+        MockHttp.When(HttpMethod.Get, "*/Routines/plan*")
+            .Respond("application/json", "[]");
+
         // Register via factory so the DI container OWNS the HttpClient and disposes it
         // when TestContext.Dispose() runs. Registering the instance directly
         // (AddSingleton(instance)) leaves it undisposed; a leaked HttpClient that has
@@ -75,6 +82,12 @@ public abstract class BlazorTestBase : TestContext
             offlineStore, offlineStatus));
         Services.AddSingleton(new Healthspan.Offline.SyncEngine(
             () => httpClient, offlineStore, offlineStatus));
+
+        // Guided session entry (FE1, t_eb7cabd4): TodayWorkout and MyRoutines
+        // inject this. The mock HTTP handler answers unmocked URLs with a
+        // 404, so the entry card settles into its error state unless a test
+        // mocks /Routines/plan explicitly.
+        Services.AddSingleton(new GuidedEntryService(httpClient, offlineStore));
 
         Services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
         var syncLocalStorage = Substitute.For<ISyncLocalStorageService>();

@@ -178,8 +178,13 @@ public class RoutineEditorTests : BlazorTestBase
 
         var cut = RenderComponent<MyRoutines>();
 
+        // FE1 (t_eb7cabd4): the English "Assigned by your coach" chip became
+        // the Spanish signed chip — the pen is aria-hidden and the text is
+        // the sole carrier of the information.
         cut.WaitForAssertion(() =>
-            cut.Markup.Should().Contain("Assigned by your coach"), TimeSpan.FromSeconds(5));
+            cut.Markup.Should().Contain("FIRMADO POR"), TimeSpan.FromSeconds(5));
+        cut.FindAll(".hs-signed-chip-icon").Single()
+            .GetAttribute("aria-hidden").Should().Be("true");
         cut.Find(".hs-routine-exercise-note").TextContent
             .Should().Contain("Control the descent");
     }

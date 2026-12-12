@@ -5,7 +5,8 @@ public enum SyncUiStatus
     Synced,
     Offline,
     Pending,
-    Syncing
+    Syncing,
+    Problem
 }
 
 /// <summary>
@@ -19,6 +20,7 @@ public sealed class SyncStatusService
     private bool _isOnline = true;
     private int _pendingCount;
     private bool _isSyncing;
+    private bool _hasProblem;
 
     public event Action? StatusChanged;
 
@@ -37,6 +39,11 @@ public sealed class SyncStatusService
         get { lock (_gate) return _isSyncing; }
     }
 
+    public bool HasProblem
+    {
+        get { lock (_gate) return _hasProblem; }
+    }
+
     public SyncUiStatus CurrentStatus
     {
         get
@@ -53,6 +60,11 @@ public sealed class SyncStatusService
                     return SyncUiStatus.Offline;
                 }
 
+                if (_hasProblem)
+                {
+                    return SyncUiStatus.Problem;
+                }
+
                 return _pendingCount > 0 ? SyncUiStatus.Pending : SyncUiStatus.Synced;
             }
         }
@@ -65,6 +77,8 @@ public sealed class SyncStatusService
     public void SetPendingCount(int count) => Update(() => _pendingCount = count);
 
     public void SetSyncing(bool syncing) => Update(() => _isSyncing = syncing);
+
+    public void MarkSyncProblem(bool hasProblem) => Update(() => _hasProblem = hasProblem);
 
     private void Update(Action mutate)
     {

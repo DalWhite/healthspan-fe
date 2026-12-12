@@ -1,0 +1,85 @@
+@* Entry card for today's guided session (hi-fi frames A/B — t_eb7cabd4).
+   Frame A: mini-hilo de 3 avatares + «Plan de hoy · {rutina}» + meta + chip
+   coach (solo si coachSigned) + CTA 1-toque. Frame B: estado vacío plan_empty.
+   El ✍ del chip va con aria-hidden: el icono nunca es el único portador (FIX-3). *@
+
+<section class="hs-guided-card" aria-label="Plan de hoy">
+    @if (State == GuidedEntryState.Loading)
+    {
+        <span class="hs-guided-loading">Cargando entrenamiento…</span>
+    }
+    else if (State == GuidedEntryState.PlanEmpty)
+    {
+        <h2 class="hs-guided-title">Aún no hay entreno de hoy</h2>
+        <p class="hs-guided-copy">Tu coach todavía no ha programado esta rutina. Cuando lo haga, aparecerá aquí.</p>
+        <button type="button" class="hs-cta hs-cta-secondary" @onclick="OnSeeRoutines">Ver mis rutinas</button>
+    }
+    else if (State == GuidedEntryState.Error)
+    {
+        <p class="hs-guided-copy hs-guided-error">@ErrorMessage</p>
+        <button type="button" class="hs-cta hs-cta-secondary" disabled="@Busy" @onclick="OnStart">Reintentar</button>
+    }
+    else
+    {
+        <div class="hs-guided-thumbs" aria-hidden="true">
+            @for (var index = 0; index < ThumbRoutes.Count; index++)
+            {
+                var route = ThumbRoutes[index];
+                @if (route is not null)
+                {
+                    <img class="hs-guided-thumb" src="@route" alt="" loading="lazy" />
+                }
+                else
+                {
+                    <span class="hs-guided-thumb hs-guided-thumb-placeholder"></span>
+                }
+            }
+            @if (ExtraCount > 0)
+            {
+                <span class="hs-guided-thumb-more">+@ExtraCount</span>
+            }
+        </div>
+
+        <h2 class="hs-guided-title">Plan de hoy · @RoutineName</h2>
+        <p class="hs-guided-meta">@MetaLine</p>
+
+        @if (CoachSigned)
+        {
+            <span class="hs-signed-chip">
+                <span class="hs-signed-chip-icon" aria-hidden="true">✍</span>
+                <span>FIRMADO POR @CoachName</span>
+            </span>
+        }
+
+        @if (SessionActive)
+        {
+            <button type="button"
+                    class="hs-cta hs-cta-guided"
+                    disabled="@Busy"
+                    @onclick="OnContinue"><span aria-hidden="true">▶</span> Seguir sesión en curso</button>
+        }
+        else
+        {
+            <button type="button"
+                    class="hs-cta hs-cta-guided"
+                    disabled="@Busy"
+                    @onclick="OnStart"><span aria-hidden="true">▶</span> Empezar sesión de hoy</button>
+        }
+    }
+</section>
+
+@code {
+    [Parameter] public GuidedEntryState State { get; set; } = GuidedEntryState.Loading;
+    [Parameter] public string? RoutineName { get; set; }
+    [Parameter] public string MetaLine { get; set; } = string.Empty;
+    [Parameter] public IReadOnlyList<string?> ThumbRoutes { get; set; } = Array.Empty<string?>();
+    [Parameter] public int ExtraCount { get; set; }
+    [Parameter] public bool CoachSigned { get; set; }
+    [Parameter] public string CoachName { get; set; } = "TU COACH";
+    [Parameter] public bool SessionActive { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public string? ErrorMessage { get; set; }
+    [Parameter] public EventCallback OnStart { get; set; }
+    [Parameter] public EventCallback OnContinue { get; set; }
+    [Parameter] public EventCallback OnSeeRoutines { get; set; }
+}
