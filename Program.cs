@@ -7,6 +7,7 @@ using Healthspan.Authentication;
 using Healthspan.Offline;
 using Blazored.LocalStorage;
 using healthspan_fe_wasm_pwa.Shared;
+using healthspan_fe_wasm_pwa.Services.Results;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -77,6 +78,16 @@ builder.Services.AddMudServices(MudAppConfig.Configure);
 builder.Services.AddSingleton<HealthspanApiClient>();
 builder.Services.AddSingleton<ActivityClient>();
 builder.Services.AddSingleton<BillingClient>();
+// Results KPI page (spec results-kpis-ux-t_33c412cf.md, t_e1eef40f). API PR
+// #27 is not merged yet, so Development runs the fixtures client (every state
+// demoable end-to-end); any other environment wires the real client — the
+// committed appsettings.json keeps ResultsUseFixtures=false, so production
+// never ships mock KPI data.
+var resultsUseFixtures = string.Equals(
+    builder.Configuration["ResultsUseFixtures"], "true", StringComparison.OrdinalIgnoreCase);
+builder.Services.AddSingleton<IResultsClient>(sp => resultsUseFixtures
+    ? new ResultsFixtures()
+    : new ResultsApiClient(sp.GetRequiredService<HttpClient>()));
 // CSV import job tracker (202 + polling contract, t_c1f8e6ac): singleton so
 // the job survives navigation and a reload re-attaches from localStorage.
 builder.Services.AddSingleton<CsvImportTracker>();

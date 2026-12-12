@@ -11,7 +11,10 @@ namespace healthspan_fe_wasm_pwa.Services.Results;
 ///   2026-02  weight insufficient_data  2026-01  weight current_only
 ///   2025-12  everything not_started
 /// Month payloads and series points are independent fixtures and do not claim
-/// numeric coherence between a month card and its series point.
+/// numeric coherence between a month card and its series point. A well-formed
+/// month outside the fixture set answers an explicit not_started payload
+/// (null stays reserved for 404), so the page's default current-month view
+/// renders a real KPI state instead of the not-found shell.
 /// Shapes follow the shipped API contract (PR #27, realigned by t_5d7990a1):
 /// double numerics, no plannedSessions, series arrays aligned index-wise with
 /// the top-level Months array.
@@ -80,8 +83,29 @@ public sealed class ResultsFixtures : IResultsClient
             new ResultsStrength(ResultsState.NotStarted, null, [])),
     };
 
-    public Task<ResultsMonthResponse?> GetMonthAsync(string traineeId, string month, CancellationToken ct = default) =>
-        Task.FromResult(Months.TryGetValue(month, out var m) ? m with { TraineeId = traineeId } : null);
+    public Task<ResultsMonthResponse?> GetMonthAsync(string traineeId, string month, CancellationToken ct = default)
+    {
+        if (Months.TryGetValue(month, out var m))
+        {
+            return Task.FromResult<ResultsMonthResponse?>(m with { TraineeId = traineeId });
+        }
+
+        // Contract fidelity (IResultsClient): a well-formed month answers an
+        // explicit not_started payload, never null — null stays reserved for
+        // 404. The page defaults to the current month, so this fallback keeps
+        // the demo on a real KPI state instead of the not-found shell.
+        if (System.Text.RegularExpressions.Regex.IsMatch(month, "^\\d{4}-(0[1-9]|1[0-2])$"))
+        {
+            var empty = Month(month,
+                new ResultsConsistency(ResultsState.NotStarted, null, null, 0),
+                new ResultsWeight(ResultsState.NotStarted, null, null),
+                new ResultsStrength(ResultsState.NotStarted, null, []))
+                with { TraineeId = traineeId };
+            return Task.FromResult<ResultsMonthResponse?>(empty);
+        }
+
+        return Task.FromResult<ResultsMonthResponse?>(null);
+    }
 
     public Task<ResultsSeries> GetSeriesAsync(string traineeId, int months = 6, CancellationToken ct = default)
     {
