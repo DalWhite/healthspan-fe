@@ -1,0 +1,119 @@
+@* Frame E — the rep counter. 1 tap = 1 rep, the counter is 100% local until
+   the page commits it through the OPFS queue (never touches the server per
+   tap). Hero is aria-hidden; screen readers get the sr-only line instead. *@
+<section class="gs-counter" aria-labelledby="gs-counter-title">
+    <h3 class="hs-visually-hidden" id="gs-counter-title">@Slot.Name</h3>
+
+    <p class="gs-counter-hero" aria-hidden="true">
+        <span class="gs-counter-num @(_popping ? "gs-pop" : "")" @key="_popKey">@Reps</span><span class="gs-counter-target">/@Slot.Reps</span>
+    </p>
+    <p class="hs-visually-hidden" aria-live="polite">
+        Serie @SetNumber de @Slot.Sets · @Reps reps de @Slot.Reps
+    </p>
+
+    <div class="gs-plus-zone"
+         role="button"
+         tabindex="0"
+         aria-label="Sumar una repetición"
+         @onclick="AddRep"
+         @onkeydown='e => { if (e.Key is "Enter" or " ") AddRep(); }'>
+        <span class="gs-plus-icon" aria-hidden="true">＋</span>
+    </div>
+
+    <button type="button" class="gs-cta-done" style="background:#1A5ACF" @onclick="Commit" disabled="@(Reps == 0)">
+        ✓ SERIE HECHA
+    </button>
+
+    @if (!_confirmUndo)
+    {
+        <button type="button" class="gs-undo" @onclick="AskUndo" disabled="@(Reps == 0 && SetsDone == 0)">
+            Deshacer serie
+        </button>
+    }
+    else
+    {
+        <div class="gs-undo-confirm" role="alertdialog" aria-label="¿Deshacer la serie?">
+            <span>¿Deshacer la última serie?</span>
+            <button type="button" class="gs-undo-yes" @onclick="ConfirmUndo">Sí, deshacer</button>
+            <button type="button" class="gs-undo-no" @onclick="CancelUndo">No</button>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter] public required GuidedSessionSlotResource Slot { get; set; }
+    /// <summary>1-based index of the set currently being executed.</summary>
+    [Parameter] public int SetNumber { get; set; } = 1;
+    /// <summary>Sets already committed for this slot (server + local overlay).</summary>
+    [Parameter] public int SetsDone { get; set; }
+    [Parameter] public EventCallback<int> OnCommit { get; set; }
+    [Parameter] public EventCallback OnUndo { get; set; }
+
+    private int _reps;
+    private int _popKey;
+    private bool _popping;
+    private bool _confirmUndo;
+    private CancellationTokenSource? _popCts;
+
+    private int Reps => _reps;
+
+    private void AddRep()
+    {
+        if (_reps >= Slot.Reps)
+        {
+            return; // target reached: extra taps are noise, not data
+        }
+
+        _reps++;
+        _popKey++;
+        _popping = true;
+        _popCts?.Cancel();
+        _popCts = new CancellationTokenSource();
+        var token = _popCts.Token;
+        _ = Task.Delay(120, token).ContinueWith(_ =>
+        {
+            if (!token.IsCancellationRequested)
+            {
+                _ = InvokeAsync(() => { _popping = false; StateHasChanged(); });
+            }
+        }, TaskScheduler.Default);
+    }
+
+    private async Task Commit()
+    {
+        if (_reps == 0)
+        {
+            return;
+        }
+
+        var reps = _reps;
+        _reps = 0;
+        _confirmUndo = false;
+        if (OnCommit.HasDelegate)
+        {
+            await OnCommit.InvokeAsync(reps);
+        }
+    }
+
+    private void AskUndo() => _confirmUndo = true;
+
+    private void CancelUndo() => _confirmUndo = false;
+
+    private async Task ConfirmUndo()
+    {
+        _confirmUndo = false;
+        if (OnUndo.HasDelegate)
+        {
+            await OnUndo.InvokeAsync();
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        // A new set (or slot) always starts the counter at zero.
+        _reps = 0;
+        _confirmUndo = false;
+    }
+
+    public void Dispose() => _popCts?.Dispose();
+}
