@@ -7,6 +7,7 @@
 @inject ISnackbar Snackbar
 @inject TitleService TitleService
 @inject ActiveSessionState ActiveSession
+@inject GuidedEntryService GuidedEntry
 @using System.Net
 @using System.Globalization
 @using System.Text.Json
@@ -55,6 +56,26 @@
     else if (_session is null)
     {
         <section class="hs-today-activation" aria-label="Empezar">
+            @if (_guidedState == GuidedEntryState.Completed)
+            {
+                <CompletedCard OnSeeHistory="GoToHistoryAsync" />
+            }
+            else if (_guidedState != GuidedEntryState.Hidden)
+            {
+                <ActivationCard State="_guidedState"
+                                RoutineName="@_guidedPlan?.RoutineName"
+                                MetaLine="@_guidedMeta"
+                                ThumbRoutes="@_guidedThumbs"
+                                ExtraCount="@_guidedExtraCount"
+                                CoachSigned="@_guidedCoachSigned"
+                                CoachName="@_guidedCoachName"
+                                SessionActive="@_guidedSessionActive"
+                                Busy="@_guidedBusy"
+                                ErrorMessage="@_guidedError"
+                                OnStart="StartGuidedSessionAsync"
+                                OnContinue="ContinueGuidedSessionAsync"
+                                OnSeeRoutines="GoToRoutinesAsync" />
+            }
             @if (ShowFirstRunEmpty)
             {
                 <EmptyState Icon="@Icons.Material.Filled.FitnessCenter"
@@ -377,6 +398,170 @@
     // Load done in the previous session, per exercise type: feeds the
     // "Anterior" column and the PR badge (DESIGN.md §3).
     private readonly Dictionary<int, WorkoutHistoryExerciseResource> _previousLoads = [];
+    // ── Guided session entry (FE1, t_eb7cabd4): today's plan + activation card.
+    private GuidedEntryState _guidedState = GuidedEntryState.Hidden;
+    private RoutinePlanResource? _guidedPlan;
+    private string _guidedMeta = string.Empty;
+    private IReadOnlyList<string?> _guidedThumbs = Array.Empty<string?>();
+    private int _guidedExtraCount;
+    private bool _guidedCoachSigned;
+    private string _guidedCoachName = "TU COACH";
+    private bool _guidedSessionActive;
+    private bool _guidedBusy;
+    private string? _guidedError;
+
+    private async Task LoadGuidedEntryAsync()
+    {
+        try
+        {
+            var plan = await GuidedEntry.GetTodayPlanAsync();
+            if (plan is null || plan.Count == 0)
+            {
+                // No plan for today: nothing to activate. The manual entry states
+                // below cover the empty day; plan_empty is still reachable when
+                // from-plan rejects a template without slots (400).
+                _guidedState = GuidedEntryState.Hidden;
+                return;
+            }
+
+            // Resume path (D3 — there is no GET /sessions/current): the OPFS cache
+            // holds today's session id; the snapshot decides active vs completed.
+            var cachedId = await GuidedEntry.GetCachedSessionIdAsync();
+            if (cachedId is not null)
+            {
+                var session = await GuidedEntry.GetSessionStatusAsync(cachedId.Value);
+                if (session is not null)
+                {
+                    _guidedPlan = plan[0];
+                    _guidedCoachSigned = session.CoachSigned;
+                    if (!string.IsNullOrWhiteSpace(session.CoachName))
+                    {
+                        _guidedCoachName = session.CoachName;
+                    }
+
+                    FillGuidedDetails();
+                    _guidedSessionActive = !session.State.Equals("completed", StringComparison.OrdinalIgnoreCase);
+                    _guidedState = _guidedSessionActive
+                        ? GuidedEntryState.Ready
+                        : GuidedEntryState.Completed;
+                    return;
+                }
+
+                // Stale cache (session gone server-side): drop it and start fresh.
+                await GuidedEntry.ClearCachedSessionAsync();
+            }
+
+            _guidedPlan = plan[0];
+            FillGuidedDetails();
+
+            if (_guidedPlan.Exercises.Count == 0)
+            {
+                _guidedState = GuidedEntryState.PlanEmpty;
+                return;
+            }
+
+            // Coach badge only when the routine belongs to a coach (coachSigned).
+            var coach = await GuidedEntry.ResolveCoachAsync(_guidedPlan.RoutineId);
+            _guidedCoachSigned = coach.Signed;
+            if (!string.IsNullOrWhiteSpace(coach.Name))
+            {
+                _guidedCoachName = coach.Name;
+            }
+
+            _guidedState = GuidedEntryState.Ready;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            // The page has its own error state for load failures; the guided card
+            // simply stays out of the way.
+            _guidedState = GuidedEntryState.Hidden;
+        }
+    }
+
+    private void FillGuidedDetails()
+    {
+        if (_guidedPlan is null)
+        {
+            return;
+        }
+
+        var exercises = _guidedPlan.Exercises;
+        var exerciseLabel = exercises.Count == 1 ? "1 ejercicio" : $"{exercises.Count} ejercicios";
+        var totalSets = exercises.Sum(exercise => exercise.Sets ?? 1);
+        var setLabel = totalSets == 1 ? "1 serie" : $"{totalSets} series";
+        _guidedMeta = $"{exerciseLabel} · {setLabel}";
+        RecomputeGuidedThumbs();
+    }
+
+    private void RecomputeGuidedThumbs()
+    {
+        if (_guidedPlan is null)
+        {
+            return;
+        }
+
+        _guidedThumbs = _guidedPlan.Exercises
+            .Take(3)
+            .Select(exercise => ExercisePhoto.Url(
+                _exerciseTypes.FirstOrDefault(type => type.Id == exercise.ExerciseTypeId)?.ImageRoute))
+            .ToList();
+        _guidedExtraCount = Math.Max(0, _guidedPlan.Exercises.Count - 3);
+    }
+
+    private async Task StartGuidedSessionAsync()
+    {
+        if (_guidedPlan is null || _guidedBusy)
+        {
+            return;
+        }
+
+        _guidedBusy = true;
+        try
+        {
+            var outcome = await GuidedEntry.StartAsync(_guidedPlan.RoutineId);
+            switch (outcome.Kind)
+            {
+                case GuidedStartKind.Started:
+                    NavigationManager.NavigateTo("/training/session");
+                    break;
+                case GuidedStartKind.PlanEmpty:
+                    _guidedState = GuidedEntryState.PlanEmpty;
+                    break;
+                case GuidedStartKind.Completed:
+                    _guidedState = GuidedEntryState.Completed;
+                    break;
+                case GuidedStartKind.RoutineNotFound:
+                    Snackbar.Add("Rutina no encontrada", Severity.Warning);
+                    break;
+                default:
+                    _guidedError = "No se pudo iniciar la sesión de hoy. Comprueba tu conexión.";
+                    _guidedState = GuidedEntryState.Error;
+                    break;
+            }
+        }
+        finally
+        {
+            _guidedBusy = false;
+        }
+    }
+
+    private Task ContinueGuidedSessionAsync()
+    {
+        NavigationManager.NavigateTo("/training/session");
+        return Task.CompletedTask;
+    }
+
+    private Task GoToHistoryAsync()
+    {
+        NavigationManager.NavigateTo("/training/history");
+        return Task.CompletedTask;
+    }
+
+    private Task GoToRoutinesAsync()
+    {
+        NavigationManager.NavigateTo("/training/routines");
+        return Task.CompletedTask;
+    }
 
     private string DateLabel
         => EsFormat.WeekdayDayMonth(_today);
@@ -512,9 +697,11 @@
         {
             var sessionsTask = LoadSessionsAsync();
             var profileWeightTask = LoadProfileWeightAsync();
+            var guidedTask = LoadGuidedEntryAsync();
             await Task.WhenAll(
                 sessionsTask,
-                profileWeightTask);
+                profileWeightTask,
+                guidedTask);
 
             _sessions.Clear();
             _sessions.AddRange(sessionsTask.Result);
@@ -680,6 +867,7 @@
     private void OnExerciseCatalogUpdated()
     {
         _exerciseTypes = AppState.GetExerciseTypesSnapshot();
+        RecomputeGuidedThumbs();
         StateHasChanged();
     }
 

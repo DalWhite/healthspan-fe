@@ -120,6 +120,7 @@ public sealed class SyncEngine
                     if (!response.IsSuccessStatusCode)
                     {
                         await ReportFailureAsync(batch, $"HTTP {(int)response.StatusCode}");
+                        _status.MarkSyncProblem(true);
                         if ((int)response.StatusCode >= 500)
                         {
                             _status.MarkOffline();
@@ -139,8 +140,11 @@ public sealed class SyncEngine
                     // stop and let the user see the problem instead of looping.
                     if (result.Failed.Count > 0)
                     {
+                        _status.MarkSyncProblem(true);
                         break;
                     }
+
+                    _status.MarkSyncProblem(false);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {

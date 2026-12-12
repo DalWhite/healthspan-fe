@@ -11,6 +11,9 @@
   /* Accent as TEXT needs the lightened ink: raw #1E6FFF on an accent wash is
      3.3:1, below AA for the 11.5px chip labels (DESIGN.md §6). */
   --hs-accent-ink: color-mix(in srgb, var(--hs-accent) 45%, #FFFFFF);
+  /* Guided session v1.1 (handoff §5, D1 — literal hex). */
+  --hs-accent-cta: #1A5ACF;   /* CTA background, white text: 6.16:1 */
+  --hs-accent-text: #4D8CFF;  /* accent text/icon over card/canvas: 5.36-5.86:1 */
   --hs-done: #2FBF71;
   --hs-pr: #F5B83D;
   --hs-err: #F1545B;
@@ -5463,6 +5466,8 @@ button.hs-health-overview-card {
 .hs-sync-pending { color: var(--hs-pr); }
 .hs-sync-syncing { color: var(--hs-accent); }
 .hs-sync-ok { color: var(--hs-done); }
+/* PROBLEMA chip (handoff §5): #F87077 over the 16% wash of --hs-err = 5.18:1. */
+.hs-sync-problem { color: #F87077; background: #39242B; padding: 2px 8px; border-radius: var(--hs-radius-chip); }
 
 @media (max-width: 600px) {
   .hs-sync-status span span { display: none; }
@@ -5700,6 +5705,107 @@ button.hs-health-overview-card {
 .hs-cta-secondary:focus-visible {
   outline: 2px solid var(--hs-accent);
   outline-offset: 2px;
+}
+
+/* ── Guided session entry (FE1 t_eb7cabd4 — hi-fi frames A/B/I) ─────────── */
+
+.hs-guided-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-3);
+  padding: var(--hs-space-4);
+  background: var(--hs-card);
+  border: 1px solid var(--hs-border);
+  border-radius: var(--hs-radius-card);
+}
+
+.hs-guided-loading {
+  color: var(--hs-t2);
+  font-size: var(--hs-font-size-sm);
+}
+
+.hs-guided-thumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--hs-space-2);
+}
+
+.hs-guided-thumb {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--hs-border);
+  border-radius: var(--hs-radius-sm);
+  object-fit: cover;
+  background: var(--hs-input);
+}
+
+/* Hairline placeholder while the catalog (ImageRoute) is still loading. */
+.hs-guided-thumb-placeholder {
+  border-style: dashed;
+}
+
+.hs-guided-thumb-more {
+  color: var(--hs-t2);
+  font-size: var(--hs-font-size-sm);
+  font-weight: 700;
+}
+
+.hs-guided-title {
+  margin: 0;
+  color: var(--hs-t1);
+  font-size: var(--hs-font-size-lg);
+  font-weight: 700;
+  line-height: var(--hs-line-height-compact);
+}
+
+/* Meta/copy stay on --hs-t2 (AA); tertiary is reserved for non-interactive
+   meta elsewhere (handoff §5). */
+.hs-guided-meta,
+.hs-guided-copy {
+  margin: 0;
+  color: var(--hs-t2);
+  font-size: var(--hs-font-size-sm);
+  line-height: var(--hs-line-height-body);
+}
+
+.hs-guided-error {
+  color: var(--hs-err);
+}
+
+/* Signed chip: the pen is decorative (aria-hidden), text always carries it. */
+.hs-signed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: var(--hs-radius-chip);
+  background: var(--hs-accent-soft);
+  color: var(--hs-accent-text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.hs-signed-chip-icon {
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* CTA v1.1: #1A5ACF with white text = 6.16:1 (handoff §5). */
+.hs-cta-guided {
+  background: var(--hs-accent-cta);
+  color: #fff;
+}
+
+.hs-cta-guided:focus-visible {
+  outline: 2px solid var(--hs-t1);
+  outline-offset: 2px;
+}
+
+.hs-routine-start {
+  margin-top: var(--hs-space-3);
 }
 
 .hs-micro-label {

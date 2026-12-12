@@ -1,0 +1,12 @@
+@* Frame I del hi-fi (t_eb7cabd4): la sesión de hoy ya está completada.
+   Se muestra cuando from-plan devuelve 409 session_completed o la sesión en
+   caché resulta completada. Decisión D4: nunca se crea una sesión nueva. *@
+
+<section class="hs-guided-card hs-guided-completed" aria-label="Entreno de hoy completado">
+    <h2 class="hs-guided-title">Fin del entreno — ya está en tu Historial</h2>
+    <button type="button" class="hs-cta hs-cta-secondary" @onclick="OnSeeHistory">Ver en Historial</button>
+</section>
+
+@code {
+    [Parameter] public EventCallback OnSeeHistory { get; set; }
+}
