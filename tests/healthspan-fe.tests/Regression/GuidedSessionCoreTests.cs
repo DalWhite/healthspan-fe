@@ -223,6 +223,34 @@ public class GuidedSessionCoreTests : BlazorTestBase
     }
 
     [Fact]
+    public async Task GoingOfflineMidSet_DoesNotResetCounterOrDisableCommit()
+    {
+        // E2E regression (t_625ea032): taps online, then going offline
+        // re-renders the page (banner + chip). Identical parameters must NOT
+        // zero the counter — OnParametersSet used to reset unconditionally,
+        // disabling the commit CTA mid-set after real taps.
+        MockSession(sets: 2);
+        var cut = SeedResumeThenRender();
+        cut.WaitForState(() => cut.FindAll(".gs-counter-hero").Count > 0);
+
+        var plus = cut.Find(".gs-plus-zone");
+        plus.Click();
+        plus.Click();
+        plus.Click();
+        Norm(cut.Find(".gs-counter-hero").TextContent).Should().Be("3/8");
+
+        OfflineStatus.MarkOffline();
+        cut.WaitForState(() => cut.FindAll(".gs-offline-banner").Count > 0, TimeSpan.FromSeconds(5));
+
+        Norm(cut.Find(".gs-counter-hero").TextContent).Should().Be("3/8");
+        cut.Find("button.gs-cta-done").HasAttribute("disabled").Should().BeFalse();
+
+        cut.Find("button.gs-cta-done").Click();
+        await WaitForPendingAsync(1);
+        (await OfflineStore.CountPendingAsync()).Should().Be(1);
+    }
+
+    [Fact]
     public async Task OfflineOps_QueueThroughRealStack_AndDrainOverSyncEndpoint()
     {
         MockHttp.When(HttpMethod.Post, "*/sync")

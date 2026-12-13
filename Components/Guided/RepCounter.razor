@@ -11,14 +11,12 @@
         Serie @SetNumber de @Slot.Sets · @Reps reps de @Slot.Reps
     </p>
 
-    <div class="gs-plus-zone"
-         role="button"
-         tabindex="0"
-         aria-label="Sumar una repetición"
-         @onclick="AddRep"
-         @onkeydown='e => { if (e.Key is "Enter" or " ") AddRep(); }'>
+    <button type="button"
+            class="gs-plus-zone"
+            aria-label="Contar una repetición"
+            @onclick="AddRep">
         <span class="gs-plus-icon" aria-hidden="true">＋</span>
-    </div>
+    </button>
 
     <button type="button" class="gs-cta-done" style="background:#1A5ACF" @onclick="Commit" disabled="@(Reps == 0)">
         ✓ SERIE HECHA
@@ -102,17 +100,31 @@
     private async Task ConfirmUndo()
     {
         _confirmUndo = false;
+        // Undoing a set always starts that set over from zero. (The
+        // OnParametersSet guard no longer resets on identical parameters.)
+        _reps = 0;
         if (OnUndo.HasDelegate)
         {
             await OnUndo.InvokeAsync();
         }
     }
 
+    private int _lastSlotId = -1;
+    private int _lastSetNumber = -1;
+
     protected override void OnParametersSet()
     {
-        // A new set (or slot) always starts the counter at zero.
-        _reps = 0;
-        _confirmUndo = false;
+        // Reset only when the set actually changes. Re-renders with identical
+        // parameters (offline banner toggling, sync chip updates, parent
+        // re-render) must NOT zero a counter mid-set — that was the E2E bug
+        // where going offline disabled the commit CTA after real taps.
+        if (Slot.SlotId != _lastSlotId || SetNumber != _lastSetNumber)
+        {
+            _lastSlotId = Slot.SlotId;
+            _lastSetNumber = SetNumber;
+            _reps = 0;
+            _confirmUndo = false;
+        }
     }
 
     public void Dispose() => _popCts?.Dispose();

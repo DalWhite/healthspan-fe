@@ -52,7 +52,7 @@ public sealed class GuidedEntryService
         {
             var date = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
             return await _http.GetFromJsonAsync<List<RoutinePlanResource>>(
-                $"/Routines/plan?date={date}");
+                $"Routines/plan?date={date}");
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
@@ -88,7 +88,7 @@ public sealed class GuidedEntryService
     {
         try
         {
-            var routines = await _http.GetFromJsonAsync<List<RoutineResource>>("/Routines");
+            var routines = await _http.GetFromJsonAsync<List<RoutineResource>>("Routines");
             var trainerId = routines?.FirstOrDefault(r => r.Id == routineId)?.TrainerId;
             if (string.IsNullOrWhiteSpace(trainerId))
             {
@@ -108,7 +108,7 @@ public sealed class GuidedEntryService
         try
         {
             var user = await _http.GetFromJsonAsync<UserResource>(
-                $"/Users/{Uri.EscapeDataString(trainerId)}");
+                $"Users/{Uri.EscapeDataString(trainerId)}");
             return user?.Name;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
@@ -154,7 +154,7 @@ public sealed class GuidedEntryService
     {
         try
         {
-            using var response = await _http.GetAsync($"/Sessions/{sessionId}");
+            using var response = await _http.GetAsync($"Sessions/{sessionId}");
             if (!response.IsSuccessStatusCode)
             {
                 return null;
@@ -185,7 +185,7 @@ public sealed class GuidedEntryService
             };
 
             using var response = await _http.PostAsJsonAsync(
-                "/Sessions/from-plan", request);
+                "Sessions/from-plan", request);
             var status = (int)response.StatusCode;
 
             if (status is 200 or 201)

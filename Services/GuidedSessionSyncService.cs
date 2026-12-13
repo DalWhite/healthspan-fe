@@ -67,11 +67,18 @@ public sealed class GuidedSessionSyncService
 
     private async Task EnqueueAsync(string action, Guid sessionWorkoutId, GuidedSetSyncPayload payload)
     {
+        // ClientEntityId must be UNIQUE PER TAP: the API persists one Exercise
+        // row per complete_set with ClientEntityId, which carries a global
+        // unique index (MainDbContext). Reusing the session id made every
+        // second tap of the same session fail with a DbUpdateException
+        // ("The operation could not be saved") — the E2E offline run proved
+        // it. A fresh GUID keeps retries of the SAME queued op idempotent
+        // (the op row persists it) while distinct taps never collide.
         await _store.EnqueueAsync(new SyncOperation
         {
             Entity = Entity,
             Action = action,
-            ClientEntityId = sessionWorkoutId,
+            ClientEntityId = Guid.NewGuid(),
             Payload = JsonSerializer.Serialize(payload, JsonOptions)
         });
 

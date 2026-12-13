@@ -400,7 +400,7 @@ public class AppStateService
 
         try
         {
-            _userRoles = await _http.GetFromJsonAsync<string[]>("/Users/roles")
+            _userRoles = await _http.GetFromJsonAsync<string[]>("Users/roles")
                          ?? Array.Empty<string>();
         }
         catch
