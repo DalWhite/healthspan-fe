@@ -38,7 +38,7 @@ public sealed class HealthProfileLabelWiringTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/HealthProfile")
             .Respond("application/json", FilledProfile);
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
 
         cut.WaitForAssertion(() =>
             cut.FindAll("input#health-profile-name").Should().HaveCount(1),
@@ -56,7 +56,7 @@ public sealed class HealthProfileLabelWiringTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/HealthProfile")
             .Respond("application/json", FilledProfile);
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
 
         cut.WaitForAssertion(() =>
             cut.FindAll("input#health-profile-biological-sex").Should().HaveCount(1),
@@ -71,7 +71,7 @@ public sealed class HealthProfileLabelWiringTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/HealthProfile")
             .Respond("application/json", FilledProfile);
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
 
         cut.WaitForAssertion(() =>
             cut.FindAll("input#health-profile-name").Should().HaveCount(1),
@@ -88,7 +88,7 @@ public sealed class HealthProfileLabelWiringTests : BlazorTestBase
     }
 
     private static void AssertLabelWired(
-        IRenderedFragment cut, string id, string expectedLabel)
+        Bunit.IRenderedComponent<HealthProfilePage> cut, string id, string expectedLabel)
     {
         var input = cut.Find($"input#{id}");
         input.Should().NotBeNull($"input#{id} must exist (id must land on the <input>)");

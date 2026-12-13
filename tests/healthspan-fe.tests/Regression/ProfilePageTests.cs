@@ -86,7 +86,7 @@ public class ProfilePageTests : BlazorTestBase
                 }
                 """);
 
-        var cut = RenderComponent<Profile>();
+        var cut = Render<Profile>();
 
         // Polling wait instead of render-event WaitForAssertion (flaky under
         // full-suite load; see BlazorTestBase wait-ceiling note).
@@ -111,7 +111,7 @@ public class ProfilePageTests : BlazorTestBase
             .Respond("application/json", """{ "weeks": [] }""");
         MockHttp.When("/HealthProfile")
             .Respond("application/json", """{ "biologicalSex": 0 }""");
-        var cut = RenderComponent<Profile>();
+        var cut = Render<Profile>();
 
         cut.WaitForState(() => cut.Markup.Contains("No training data yet"));
 

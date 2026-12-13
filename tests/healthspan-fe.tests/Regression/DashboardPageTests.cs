@@ -46,7 +46,7 @@ public class DashboardPageTests : BlazorTestBase
                 }
             """);
 
-        var cut = RenderComponent<Dashboard>();
+        var cut = Render<Dashboard>();
 
         cut.WaitForAssertion(() =>
         {
@@ -68,7 +68,7 @@ public class DashboardPageTests : BlazorTestBase
             .Respond("application/json", "{}");
         StubTrainingReads();
 
-        var cut = RenderComponent<Dashboard>();
+        var cut = Render<Dashboard>();
 
         cut.WaitForAssertion(() =>
         {
@@ -104,7 +104,7 @@ public class DashboardPageTests : BlazorTestBase
                 }
             """);
 
-        var cut = RenderComponent<Dashboard>();
+        var cut = Render<Dashboard>();
 
         cut.WaitForAssertion(() =>
         {

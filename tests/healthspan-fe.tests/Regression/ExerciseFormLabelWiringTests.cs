@@ -17,7 +17,7 @@ namespace healthspan_fe.tests.Regression;
 /// </summary>
 public class ExerciseFormLabelWiringTests : BlazorTestBase
 {
-    private static void AssertLabelWired(IRenderedFragment cut, string id, string expectedLabel)
+    private static void AssertLabelWired(Bunit.IRenderedComponent<ExerciseCreationForm> cut, string id, string expectedLabel)
     {
         var input = cut.Find($"input#{id}");
         input.Should().NotBeNull($"input#{id} must exist (id must land on the <input>)");
@@ -30,7 +30,7 @@ public class ExerciseFormLabelWiringTests : BlazorTestBase
     [Fact]
     public void Standard_Exercise_Inputs_Are_LabelWired()
     {
-        var cut = RenderComponent<ExerciseCreationForm>(parameters => parameters
+        var cut = Render<ExerciseCreationForm>(parameters => parameters
             .Add(component => component.ExerciseTypes, new[]
             {
                 new GetExerciseTypeResource { Id = 21, Name = "Bench Press", WeightType = ExerciseWeightType.Standard }
@@ -52,7 +52,7 @@ public class ExerciseFormLabelWiringTests : BlazorTestBase
     [Fact]
     public void BodyWeight_Exercise_Inputs_Are_LabelWired()
     {
-        var cut = RenderComponent<ExerciseCreationForm>(parameters => parameters
+        var cut = Render<ExerciseCreationForm>(parameters => parameters
             .Add(component => component.ExerciseTypes, new[]
             {
                 new GetExerciseTypeResource { Id = 22, Name = "Pull Up", WeightType = ExerciseWeightType.BodyWeight }

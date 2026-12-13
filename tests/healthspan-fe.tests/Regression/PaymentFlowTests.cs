@@ -174,7 +174,7 @@ public class PaymentFlowTests : BlazorTestBase
     public void Premium_RendersCanonicalTrialCopy_And_TwoPlans()
     {
         MockSubscription(NoneJson);
-        var cut = RenderComponent<Premium>();
+        var cut = Render<Premium>();
 
         cut.WaitForState(() => cut.Markup.Contains("Mensual"));
 
@@ -197,7 +197,7 @@ public class PaymentFlowTests : BlazorTestBase
     public void Premium_MonthlyPlanIsPreselected()
     {
         MockSubscription(NoneJson);
-        var cut = RenderComponent<Premium>();
+        var cut = Render<Premium>();
 
         cut.WaitForState(() => cut.Markup.Contains("Mensual"));
 
@@ -212,7 +212,7 @@ public class PaymentFlowTests : BlazorTestBase
     public void Premium_ExistingSubscription_HidesPlanSelection()
     {
         MockSubscription(SubscriptionJson);
-        var cut = RenderComponent<Premium>();
+        var cut = Render<Premium>();
 
         cut.WaitForState(() => cut.Markup.Contains("Ya tienes una suscripción Premium"));
 
@@ -230,7 +230,7 @@ public class PaymentFlowTests : BlazorTestBase
                 """{ "type": "https://healthspan.local/errors/billing-not-configured", "title": "billing_not_configured", "status": 503, "detail": "x", "code": "billing_not_configured" }""",
                 System.Text.Encoding.UTF8, "application/json"));
 
-        var cut = RenderComponent<Premium>();
+        var cut = Render<Premium>();
         cut.WaitForState(() => cut.Markup.Contains("Mensual"));
 
         cut.Find(".hs-checkout-cta").Click();
@@ -250,7 +250,7 @@ public class PaymentFlowTests : BlazorTestBase
                 """{ "type": "https://healthspan.local/errors/subscription-active", "title": "subscription_active", "status": 409, "detail": "x", "code": "subscription_active" }""",
                 System.Text.Encoding.UTF8, "application/json"));
 
-        var cut = RenderComponent<Premium>();
+        var cut = Render<Premium>();
         cut.WaitForState(() => cut.Markup.Contains("Mensual"));
 
         cut.Find(".hs-checkout-cta").Click();
@@ -266,14 +266,14 @@ public class PaymentFlowTests : BlazorTestBase
             .Respond("application/json",
                 """{ "sessionId": "cs_1", "checkoutUrl": "https://checkout.stripe.com/c/pay/cs_test_123", "plan": "premium-monthly" }""");
 
-        var cut = RenderComponent<Premium>();
+        var cut = Render<Premium>();
         cut.WaitForState(() => cut.Markup.Contains("Mensual"));
 
         cut.Find(".hs-checkout-cta").Click();
 
         // A4: handoff hosted con forceLoad (salida real de la SPA). El POST es
         // asíncrono: esperar a que la navegación quede registrada.
-        var navigation = (FakeNavigationManager)Services.GetRequiredService<NavigationManager>();
+        var navigation = (Bunit.TestDoubles.BunitNavigationManager)Services.GetRequiredService<NavigationManager>();
         cut.WaitForState(() => navigation.History.Count > 0, TimeSpan.FromSeconds(10));
         navigation.History.Should().Contain(n =>
             n.Uri == "https://checkout.stripe.com/c/pay/cs_test_123" && n.Options.ForceLoad);
@@ -287,7 +287,7 @@ public class PaymentFlowTests : BlazorTestBase
         MockSubscription(NoneJson);
         MockReceipts("[]");
 
-        var cut = RenderComponent<BillingHome>();
+        var cut = Render<BillingHome>();
         cut.WaitForState(() => cut.Markup.Contains("Sin suscripción Premium"));
 
         // D1: la nota repite que lo básico es gratis siempre.
@@ -301,7 +301,7 @@ public class PaymentFlowTests : BlazorTestBase
         MockSubscription(TrialingJson);
         MockReceipts("[]");
 
-        var cut = RenderComponent<BillingHome>();
+        var cut = Render<BillingHome>();
         cut.WaitForState(() => cut.Markup.Contains("Prueba Premium · termina el"));
         // A12: el vacío útil aparece cuando los recibos terminan de cargar.
         cut.WaitForState(() => cut.Markup.Contains("Aún no hay recibos"), TimeSpan.FromSeconds(10));
@@ -323,7 +323,7 @@ public class PaymentFlowTests : BlazorTestBase
                "amountCents": 999, "receiptUrl": "https://invoice.stripe.com/i/in_123" }]
             """);
 
-        var cut = RenderComponent<BillingHome>();
+        var cut = Render<BillingHome>();
         cut.WaitForState(() => cut.Markup.Contains("Premium activo · renueva el"));
         // Los recibos se cargan en paralelo: esperar al recibo mockeado.
         cut.WaitForState(() => cut.Markup.Contains("HS-0001"), TimeSpan.FromSeconds(10));
@@ -344,7 +344,7 @@ public class PaymentFlowTests : BlazorTestBase
         MockSubscription(CancelScheduledJson);
         MockReceipts("[]");
 
-        var cut = RenderComponent<BillingHome>();
+        var cut = Render<BillingHome>();
         cut.WaitForState(() => cut.Markup.Contains("Cancelado · acceso hasta"));
 
         // A8 exacto: badge + "no se hará ningún cobro después" + Reactivar.
@@ -359,7 +359,7 @@ public class PaymentFlowTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/api/billing/subscription")
             .Respond(HttpStatusCode.InternalServerError);
 
-        var cut = RenderComponent<BillingHome>();
+        var cut = Render<BillingHome>();
         cut.WaitForState(() => cut.Markup.Contains("No se pudo cargar tu suscripción"));
 
         cut.Markup.Should().Contain("Reintentar");
@@ -373,8 +373,8 @@ public class PaymentFlowTests : BlazorTestBase
         MockHttp.When(HttpMethod.Post, "/api/billing/subscription/cancel")
             .Respond("application/json", CancelScheduledJson);
 
-        var dialogs = RenderComponent<MudDialogProvider>();
-        var cut = RenderComponent<BillingHome>();
+        var dialogs = Render<MudDialogProvider>();
+        var cut = Render<BillingHome>();
         cut.WaitForState(() => cut.Markup.Contains("Premium activo · renueva el"));
         cut.WaitForState(() => cut.Markup.Contains("hs-billing-receipts") && !cut.Markup.Contains("hs-skeleton"), TimeSpan.FromSeconds(10));
 
@@ -413,7 +413,7 @@ public class PaymentFlowTests : BlazorTestBase
                 };
             });
 
-        var cut = RenderComponent<CheckoutSuccess>(p => p
+        var cut = Render<CheckoutSuccess>(p => p
             .Add(c => c.PollIntervalSeconds, 0)
             .Add(c => c.MaxWaitSeconds, 30));
 
@@ -430,7 +430,7 @@ public class PaymentFlowTests : BlazorTestBase
     {
         MockSubscription(NoneJson);
 
-        var cut = RenderComponent<CheckoutSuccess>(p => p
+        var cut = Render<CheckoutSuccess>(p => p
             .Add(c => c.PollIntervalSeconds, 0)
             .Add(c => c.MaxWaitSeconds, 0));
 
@@ -449,7 +449,7 @@ public class PaymentFlowTests : BlazorTestBase
     {
         MockSubscription(SubscriptionJson);
 
-        var cut = RenderComponent<CheckoutSuccess>(p => p
+        var cut = Render<CheckoutSuccess>(p => p
             .Add(c => c.PollIntervalSeconds, 0)
             .Add(c => c.MaxWaitSeconds, 30));
 
@@ -464,7 +464,7 @@ public class PaymentFlowTests : BlazorTestBase
     {
         MockSubscription(TrialingJson);
 
-        var cut = RenderComponent<CheckoutCancelled>();
+        var cut = Render<CheckoutCancelled>();
         cut.WaitForState(() => cut.Markup.Contains("Pago cancelado"));
 
         cut.Markup.Should().Contain("No se te ha cobrado nada.");
@@ -484,7 +484,7 @@ public class PaymentFlowTests : BlazorTestBase
                   "updatedAt": "2026-10-20T10:00:00Z" }
                 """);
 
-        var cut = RenderComponent<TrainerPaymentLink>(p => p.Add(c => c.TrainerId, "t1"));
+        var cut = Render<TrainerPaymentLink>(p => p.Add(c => c.TrainerId, "t1"));
         cut.WaitForState(() => cut.Markup.Contains("buy.stripe.com"));
 
         var link = cut.Find("a.hs-payment-link-open");
@@ -502,7 +502,7 @@ public class PaymentFlowTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/api/trainers/t1/payment-link")
             .Respond(HttpStatusCode.NotFound);
 
-        var cut = RenderComponent<TrainerPaymentLink>(p => p.Add(c => c.TrainerId, "t1"));
+        var cut = Render<TrainerPaymentLink>(p => p.Add(c => c.TrainerId, "t1"));
         cut.WaitForState(() => cut.Markup.Contains("no tiene enlace de pago"));
 
         cut.Markup.Should().Contain("Acuerda el pago directamente con él.");
@@ -515,7 +515,7 @@ public class PaymentFlowTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/api/trainers/me/payment-link")
             .Respond(HttpStatusCode.NotFound);
 
-        var cut = RenderComponent<PaymentLinkForm>();
+        var cut = Render<PaymentLinkForm>();
         cut.WaitForElement("#payment-link-url");
 
         // D8: allowlist ANTES del <input> (el id también aparece en el label
@@ -537,7 +537,7 @@ public class PaymentFlowTests : BlazorTestBase
                 """{ "type": "https://healthspan.local/errors/payment-link-not-allowed", "title": "payment_link_not_allowed", "status": 400, "detail": "x", "code": "payment_link_not_allowed" }""",
                 System.Text.Encoding.UTF8, "application/json"));
 
-        var cut = RenderComponent<PaymentLinkForm>();
+        var cut = Render<PaymentLinkForm>();
         cut.WaitForElement("#payment-link-url");
 
         cut.Find("#payment-link-url").Input("https://paypal.me/entrenador-fuera-de-allowlist");
@@ -563,7 +563,7 @@ public class PaymentFlowTests : BlazorTestBase
                   "updatedAt": "2026-10-24T10:00:00Z" }
                 """);
 
-        var cut = RenderComponent<PaymentLinkForm>();
+        var cut = Render<PaymentLinkForm>();
         cut.WaitForElement("#payment-link-url");
 
         cut.Find("#payment-link-url").Input("https://buy.stripe.com/test_abc");
@@ -586,7 +586,7 @@ public class PaymentFlowTests : BlazorTestBase
         MockHttp.When(HttpMethod.Put, "/api/trainers/me/payment-link")
             .Respond(HttpStatusCode.NoContent);
 
-        var cut = RenderComponent<PaymentLinkForm>();
+        var cut = Render<PaymentLinkForm>();
         cut.WaitForState(() => cut.Markup.Contains("Publicado · visible para tus trainees"));
 
         cut.FindAll("button").First(b => b.TextContent.Contains("Quitar enlace")).Click();
@@ -610,7 +610,7 @@ public class PaymentFlowTests : BlazorTestBase
         MockInsightsData();
         MockSubscription(NoneJson);
 
-        var cut = RenderComponent<Profile>();
+        var cut = Render<Profile>();
         // La suscripción se carga en paralelo al análisis: el aviso de Premium
         // llega en un render propio (Profile.razor hace StateHasChanged al
         // terminar). Timeout explícito, no el default compartido.
@@ -633,7 +633,7 @@ public class PaymentFlowTests : BlazorTestBase
         MockInsightsData();
         MockSubscription(SubscriptionJson);
 
-        var cut = RenderComponent<Profile>();
+        var cut = Render<Profile>();
         cut.WaitForState(() => cut.Markup.Contains("No training data yet"));
 
         cut.Markup.Should().NotContain("Análisis avanzado con Premium");
@@ -646,7 +646,7 @@ public class PaymentFlowTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/api/billing/subscription")
             .Respond(HttpStatusCode.InternalServerError);
 
-        var cut = RenderComponent<Profile>();
+        var cut = Render<Profile>();
         cut.WaitForState(() => cut.Markup.Contains("No training data yet"));
 
         // Sin confirmación no se interrumpe el análisis (matriz §4).
@@ -658,7 +658,7 @@ public class PaymentFlowTests : BlazorTestBase
     [Fact]
     public void NavMenu_ExposesPremiumEntry()
     {
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Shared.NavMenu>();
+        var cut = Render<healthspan_fe_wasm_pwa.Shared.NavMenu>();
 
         cut.WaitForState(() => cut.Markup.Contains("Premium"));
         cut.FindAll("a").Should().Contain(a => a.GetAttribute("href") == "billing");

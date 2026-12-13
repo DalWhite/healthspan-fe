@@ -39,7 +39,6 @@
                       Label="What this routine is for (optional)"
                       Variant="Variant.Outlined"
                       Margin="Margin.Dense"
-                      MultiLine="true"
                       Lines="2"
                       ReadOnly="ReadOnly"
                       Class="mb-4" />
@@ -162,7 +161,6 @@
                                                   HelperText="Why and how to do this exercise. The trainee sees it in their routine."
                                                   Variant="Variant.Outlined"
                                                   Margin="Margin.Dense"
-                                                  MultiLine="true"
                                                   Lines="2" />
                                 </div>
                             }
@@ -200,7 +198,6 @@
                        Size="Size.Medium"
                        StartIcon="@Icons.Material.Filled.Save"
                        Disabled="@_isSaving"
-                       Loading="@_isSaving"
                        OnClick="SaveAsync">
                 @(_isSaving ? "Saving..." : "Save routine")
             </MudButton>
@@ -364,7 +361,7 @@
     private static string FrequencyLabel(int frequency)
         => frequency == 1 ? "1 day per week" : $"{frequency} days per week";
 
-    private Task<IEnumerable<GetExerciseTypeResource>> SearchExerciseTypes(string value)
+    private Task<IEnumerable<GetExerciseTypeResource>> SearchExerciseTypes(string? value, CancellationToken cancellationToken)
     {
         var all = ExerciseTypes.AsEnumerable();
         var results = string.IsNullOrWhiteSpace(value)

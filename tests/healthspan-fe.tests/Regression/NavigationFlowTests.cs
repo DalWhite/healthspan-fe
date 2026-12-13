@@ -18,10 +18,10 @@ public class NavigationFlowTests : BlazorTestBase
     [Fact]
     public void RootRedirect_Sends_Authorized_User_To_Training_Today()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo("https://localhost/");
 
-        var cut = RenderComponent<MainLayout>();
+        var cut = Render<MainLayout>();
 
         // The redirect happens after the async auth/roles round-trip, so wait
         // for it instead of racing the continuation.
@@ -33,11 +33,11 @@ public class NavigationFlowTests : BlazorTestBase
     [Fact]
     public void RootRedirect_Sends_Unauthorized_User_To_Login()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         AuthContext.SetNotAuthorized();
         navigationManager.NavigateTo("https://localhost/");
 
-        RenderComponent<MainLayout>();
+        Render<MainLayout>();
 
         navigationManager.Uri.Should().EndWith("/login");
     }
@@ -45,10 +45,10 @@ public class NavigationFlowTests : BlazorTestBase
     [Fact]
     public void RedirectToLogin_Preserves_ReturnUrl()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo("https://localhost/health/profile?tab=overview");
 
-        RenderComponent<RedirectToLogin>();
+        Render<RedirectToLogin>();
 
         navigationManager.Uri.Should().EndWith("/login?returnUrl=%2Fhealth%2Fprofile%3Ftab%3Doverview");
     }
@@ -56,11 +56,11 @@ public class NavigationFlowTests : BlazorTestBase
     [Fact]
     public void MainLayout_Unauthorized_From_Training_Today_Preserves_ReturnUrl()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         AuthContext.SetNotAuthorized();
         navigationManager.NavigateTo("https://localhost/training/today");
 
-        RenderComponent<MainLayout>();
+        Render<MainLayout>();
 
         navigationManager.Uri.Should().EndWith("/login?returnUrl=%2Ftraining%2Ftoday");
     }
@@ -68,11 +68,11 @@ public class NavigationFlowTests : BlazorTestBase
     [Fact]
     public void MainLayout_Unauthorized_Preserves_Query_String_In_ReturnUrl()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         AuthContext.SetNotAuthorized();
         navigationManager.NavigateTo("https://localhost/health/profile?tab=overview");
 
-        RenderComponent<MainLayout>();
+        Render<MainLayout>();
 
         navigationManager.Uri.Should().EndWith("/login?returnUrl=%2Fhealth%2Fprofile%3Ftab%3Doverview");
     }
@@ -80,11 +80,11 @@ public class NavigationFlowTests : BlazorTestBase
     [Fact]
     public void MainLayout_Unauthorized_On_Login_Route_Does_Not_Redirect()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         AuthContext.SetNotAuthorized();
         navigationManager.NavigateTo("https://localhost/login");
 
-        RenderComponent<MainLayout>();
+        Render<MainLayout>();
 
         navigationManager.Uri.Should().EndWith("/login");
     }
@@ -92,15 +92,15 @@ public class NavigationFlowTests : BlazorTestBase
     [Fact]
     public void MainLayout_And_RedirectToLogin_Agree_On_ReturnUrl()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         AuthContext.SetNotAuthorized();
         navigationManager.NavigateTo("https://localhost/training/today");
 
-        RenderComponent<MainLayout>();
+        Render<MainLayout>();
         var mainLayoutTarget = navigationManager.Uri;
 
         navigationManager.NavigateTo("https://localhost/training/today");
-        RenderComponent<RedirectToLogin>();
+        Render<RedirectToLogin>();
 
         navigationManager.Uri.Should().Be(mainLayoutTarget);
     }
@@ -108,7 +108,7 @@ public class NavigationFlowTests : BlazorTestBase
     [Fact]
     public void Navigation_Uses_Task_Based_Health_And_Training_Groups()
     {
-        var cut = RenderComponent<NavMenu>();
+        var cut = Render<NavMenu>();
 
         cut.WaitForAssertion(() =>
         {
@@ -133,10 +133,10 @@ public class NavigationFlowTests : BlazorTestBase
     [Fact]
     public void Main_Layout_Renders_The_V1_Bottom_Nav_With_A_Central_Fab()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo("https://localhost/training/insights");
 
-        var cut = RenderComponent<MainLayout>();
+        var cut = Render<MainLayout>();
 
         cut.WaitForAssertion(() =>
         {

@@ -25,7 +25,7 @@ public class WorkoutsPageTests : BlazorTestBase
     {
         MockHistoryPage(SummaryJson(), totalCount: 2);
 
-        var cut = RenderComponent<Workouts>();
+        var cut = Render<Workouts>();
 
         // Polling wait (WaitForState) instead of render-event WaitForAssertion:
         // under load the data-carrying render can land between WaitForAssertion
@@ -58,7 +58,7 @@ public class WorkoutsPageTests : BlazorTestBase
                 }
                 """);
 
-        var cut = RenderComponent<Workouts>();
+        var cut = Render<Workouts>();
 
         cut.WaitForAssertion(() =>
         {
@@ -82,7 +82,7 @@ public class WorkoutsPageTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/Workouts/weekly-summary?weeks=1")
             .Respond(HttpStatusCode.InternalServerError);
 
-        var cut = RenderComponent<Workouts>();
+        var cut = Render<Workouts>();
 
         // The strip is supplementary: a failed summary must not take the
         // history list down with it.
@@ -99,7 +99,7 @@ public class WorkoutsPageTests : BlazorTestBase
     {
         MockHistoryPage("[]", totalCount: 0);
 
-        var cut = RenderComponent<Workouts>();
+        var cut = Render<Workouts>();
 
         cut.WaitForAssertion(() =>
             cut.Markup.Should().Contain("No workouts yet"));
@@ -112,7 +112,7 @@ public class WorkoutsPageTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, $"/workouts/{PushWorkoutId}")
             .Respond("application/json", DetailJson());
 
-        var cut = RenderComponent<Workouts>();
+        var cut = Render<Workouts>();
 
         cut.WaitForAssertion(() =>
             cut.Find("button[aria-label='Show Push workout details']")
@@ -145,7 +145,7 @@ public class WorkoutsPageTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/workouts?page=1&pageSize=20")
             .Respond(HttpStatusCode.InternalServerError);
 
-        var cut = RenderComponent<Workouts>();
+        var cut = Render<Workouts>();
 
         cut.WaitForAssertion(() =>
         {
@@ -161,7 +161,7 @@ public class WorkoutsPageTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/workouts?page=2&pageSize=20")
             .Respond(_ => JsonResponse($"[{PullSummaryJson()}]", totalCount: 2));
 
-        var cut = RenderComponent<Workouts>();
+        var cut = Render<Workouts>();
 
         cut.WaitForAssertion(() =>
             cut.FindAll("button")
@@ -190,7 +190,7 @@ public class WorkoutsPageTests : BlazorTestBase
                 "application/json",
                 DetailJson(type: "Upper body", date: "2025-06-03T00:00:00"));
 
-        var cut = RenderComponent<Workouts>();
+        var cut = Render<Workouts>();
         ExpandPushWorkout(cut);
 
         cut.WaitForAssertion(() =>
@@ -223,7 +223,7 @@ public class WorkoutsPageTests : BlazorTestBase
         MockHttp.When(HttpMethod.Delete, $"/workouts/{PushWorkoutId}")
             .Respond(HttpStatusCode.NoContent);
 
-        var cut = RenderComponent<Workouts>();
+        var cut = Render<Workouts>();
         ExpandPushWorkout(cut);
 
         cut.WaitForAssertion(() =>
@@ -262,7 +262,7 @@ public class WorkoutsPageTests : BlazorTestBase
                 "application/problem+json",
                 """{"title":"The workout could not be deleted."}""");
 
-        var cut = RenderComponent<Workouts>();
+        var cut = Render<Workouts>();
         ExpandPushWorkout(cut);
 
         cut.WaitForAssertion(() =>
@@ -383,7 +383,7 @@ public class WorkoutsPageTests : BlazorTestBase
     [Fact]
     public void Duplicating_To_Today_Lands_On_Today_Instead_Of_Back_In_History()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo("https://localhost:7278/training/history");
 
         MockHistoryPage(SummaryJson(includePull: false), totalCount: 1);
@@ -397,7 +397,7 @@ public class WorkoutsPageTests : BlazorTestBase
                 "application/json",
                 DuplicatedJson(DateTime.Today.ToString("yyyy-MM-dd")));
 
-        var cut = RenderComponent<Workouts>();
+        var cut = Render<Workouts>();
 
         // A WaitFor* predicate MUST be side-effect free: bUnit runs the checker
         // from the renderer's OnAfterRender callback, so a Click/Change inside
@@ -432,7 +432,7 @@ public class WorkoutsPageTests : BlazorTestBase
     [Fact]
     public void Duplicating_To_Another_Date_Stays_In_History_With_The_Copy_Expanded()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo("https://localhost:7278/training/history");
 
         MockHistoryPage(SummaryJson(includePull: false), totalCount: 1);
@@ -446,7 +446,7 @@ public class WorkoutsPageTests : BlazorTestBase
                 "application/json",
                 DuplicatedJson("2025-06-10"));
 
-        var cut = RenderComponent<Workouts>();
+        var cut = Render<Workouts>();
 
         ExpandPushWorkout(cut);
 

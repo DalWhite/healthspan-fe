@@ -146,7 +146,6 @@
                                Color="Color.Primary"
                                FullWidth="true"
                                Disabled="_isSubmitting"
-                               Loading="_isSubmitting"
                                OnClick="SubmitAsync">
                         @(_editingAssessmentId.HasValue
                             ? "Save changes"
@@ -262,7 +261,6 @@
                                             <MudButton Variant="Variant.Filled"
                                                        Color="Color.Error"
                                                        Disabled="_isDeleting"
-                                                       Loading="_isDeleting"
                                                        OnClick="() => DeleteAssessmentAsync(item.Id)">
                                                 Delete
                                             </MudButton>

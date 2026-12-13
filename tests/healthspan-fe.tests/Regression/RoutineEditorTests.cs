@@ -64,7 +64,7 @@ public class RoutineEditorTests : BlazorTestBase
     [Fact]
     public void Editor_Shows_Compact_Targets_And_The_Trainer_Explanation()
     {
-        var cut = RenderComponent<RoutineEditor>(parameters => parameters
+        var cut = Render<RoutineEditor>(parameters => parameters
             .Add(p => p.Initial, AssignedRoutine(trainerId: "coach-1"))
             .Add(p => p.TargetUserId, TraineeId)
             .Add(p => p.ExerciseTypes, ExerciseTypes()));
@@ -83,7 +83,7 @@ public class RoutineEditorTests : BlazorTestBase
     [Fact]
     public void Editor_Edit_Toggle_Reveals_Targets_And_Explanation_Fields()
     {
-        var cut = RenderComponent<RoutineEditor>(parameters => parameters
+        var cut = Render<RoutineEditor>(parameters => parameters
             .Add(p => p.Initial, AssignedRoutine(trainerId: "coach-1"))
             .Add(p => p.TargetUserId, TraineeId)
             .Add(p => p.ExerciseTypes, ExerciseTypes()));
@@ -104,7 +104,7 @@ public class RoutineEditorTests : BlazorTestBase
             .Respond("application/json", System.Text.Json.JsonSerializer.Serialize(saved));
 
         RoutineResource? raised = null;
-        var cut = RenderComponent<RoutineEditor>(parameters => parameters
+        var cut = Render<RoutineEditor>(parameters => parameters
             .Add(p => p.Initial, null)
             .Add(p => p.TargetUserId, TraineeId)
             .Add(p => p.ExerciseTypes, ExerciseTypes())
@@ -141,7 +141,7 @@ public class RoutineEditorTests : BlazorTestBase
                 };
             });
 
-        var cut = RenderComponent<RoutineEditor>(parameters => parameters
+        var cut = Render<RoutineEditor>(parameters => parameters
             .Add(p => p.Initial, existing)
             .Add(p => p.TargetUserId, TraineeId)
             .Add(p => p.ExerciseTypes, ExerciseTypes()));
@@ -156,7 +156,7 @@ public class RoutineEditorTests : BlazorTestBase
     [Fact]
     public void Editor_Read_Only_Hides_Edit_Actions_But_Keeps_Explanation()
     {
-        var cut = RenderComponent<RoutineEditor>(parameters => parameters
+        var cut = Render<RoutineEditor>(parameters => parameters
             .Add(p => p.Initial, AssignedRoutine(trainerId: "coach-1"))
             .Add(p => p.TargetUserId, TraineeId)
             .Add(p => p.ExerciseTypes, ExerciseTypes())
@@ -176,7 +176,7 @@ public class RoutineEditorTests : BlazorTestBase
             .Respond("application/json", System.Text.Json.JsonSerializer.Serialize(
                 new[] { AssignedRoutine(trainerId: "coach-1") }));
 
-        var cut = RenderComponent<MyRoutines>();
+        var cut = Render<MyRoutines>();
 
         // FE1 (t_eb7cabd4): the English "Assigned by your coach" chip became
         // the Spanish signed chip — the pen is aria-hidden and the text is
@@ -215,7 +215,7 @@ public class RoutineEditorTests : BlazorTestBase
                 };
             });
 
-        var cut = RenderComponent<TraineeRoutineEditor>(parameters => parameters
+        var cut = Render<TraineeRoutineEditor>(parameters => parameters
             .Add(p => p.TraineeId, TraineeId)
             .Add(p => p.RoutineId, RoutineId));
 
@@ -251,7 +251,7 @@ public class RoutineEditorTests : BlazorTestBase
                 };
             });
 
-        var cut = RenderComponent<RoutineEditor>(parameters => parameters
+        var cut = Render<RoutineEditor>(parameters => parameters
             .Add(p => p.Initial, AssignedRoutine(trainerId: "coach-1"))
             .Add(p => p.TargetUserId, TraineeId)
             .Add(p => p.ExerciseTypes, ExerciseTypes()));
@@ -264,7 +264,7 @@ public class RoutineEditorTests : BlazorTestBase
 
         // A parent re-render (new parameter instance, same Initial reference) must not
         // rebuild the model and throw away what the trainer is typing.
-        cut.SetParametersAndRender(parameters => parameters
+        cut.Render(parameters => parameters
             .Add(p => p.ExerciseTypes, ExerciseTypes()));
 
         cut.FindAll(".hs-routine-exercise-fields").Count.Should().Be(1);

@@ -187,7 +187,7 @@ public class ActivityHistoryTests : BlazorTestBase
             .Select(pair => pair.Split('=', 2))
             .ToDictionary(parts => parts[0], parts => parts.Length > 1 ? Uri.UnescapeDataString(parts[1]) : string.Empty);
 
-    private IRenderedComponent<ActivityHistory> Render() => RenderComponent<ActivityHistory>();
+    private IRenderedComponent<ActivityHistory> Render() => Render<ActivityHistory>();
 
     private static void WaitForLoaded(IRenderedComponent<ActivityHistory> cut)
         => cut.WaitForElements(".hs-hist-row", timeout: TimeSpan.FromSeconds(5));

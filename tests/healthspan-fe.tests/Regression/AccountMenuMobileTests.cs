@@ -8,6 +8,7 @@ using healthspan_fe_wasm_pwa.Shared;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using MudBlazor;
+using MudBlazor.Extensions;
 using Xunit;
 
 namespace healthspan_fe.tests.Regression;
@@ -28,16 +29,16 @@ public class AccountMenuMobileTests : BlazorTestBase
     private const string SheetClass = "hs-account-sheet";
 
     /// <summary>
-    /// MudBlazor renders popover content into a popover provider, which the app
-    /// mounts next to the layout; bUnit needs the same shape or the sheet body
-    /// never renders.
+    /// MudBlazor 9 requires a MudPopoverProvider in scope for popovers to render.
+    /// MainLayout now mounts its own provider, so the test must NOT add a second
+    /// one: two providers mean two SectionOutlets subscribing the same section
+    /// ('mud-overlay-to-popover-provider') and .NET 10 throws
+    /// "There is already a subscriber to the content with the given section ID".
     /// </summary>
-    private IRenderedFragment RenderMainLayout()
+    private Bunit.IRenderedComponent<Bunit.Rendering.ContainerFragment> RenderMainLayout()
         => Render(builder =>
         {
-            builder.OpenComponent<MudPopoverProvider>(0);
-            builder.CloseComponent();
-            builder.OpenComponent<MainLayout>(1);
+            builder.OpenComponent<MainLayout>(0);
             builder.CloseComponent();
         });
 
@@ -89,11 +90,19 @@ public class AccountMenuMobileTests : BlazorTestBase
         var cut = RenderMainLayout();
         var menu = cut.FindComponent<MudMenu>();
 
-        cut.Find(".hs-topbar-account .mud-menu-activator").Click();
-        cut.WaitForState(() => menu.Instance.IsOpen, TimeSpan.FromSeconds(5));
+        // MudBlazor 9: the activator wrapper no longer carries the click (only
+        // its keydown path); the button inside does — MainLayout wires its
+        // OnClick to MenuContext.ToggleAsync. The menu's open state lives in a
+        // ParameterState that SetValueAsync never writes back to the Open
+        // property, so assert on the live state via GetState (documented
+        // migration pattern), not Instance.Open.
+        cut.Find(".hs-topbar-account button").Click();
+        cut.WaitForState(() => menu.Instance.GetState(x => x.Open), TimeSpan.FromSeconds(5));
 
-        cut.Find(".hs-topbar-account .mud-overlay").Click();
-        cut.WaitForState(() => !menu.Instance.IsOpen, TimeSpan.FromSeconds(5));
+        // MudBlazor 9 renders the click-away overlay through the popover
+        // provider's SectionOutlet, not inside the topbar.
+        cut.Find(".mud-overlay").Click();
+        cut.WaitForState(() => !menu.Instance.GetState(x => x.Open), TimeSpan.FromSeconds(5));
     }
 
     [Fact]

@@ -209,7 +209,6 @@
                     <MudButton Variant="Variant.Outlined"
                                Color="Color.Default"
                                Disabled="_isLoadingDocument"
-                               Loading="_isLoadingDocument"
                                OnClick="LoadDocumentAsync">
                         @(_documentUrl is null ? "View" : "Reload")
                     </MudButton>
@@ -274,7 +273,6 @@
                     <MudButton Variant="Variant.Filled"
                                Color="Color.Error"
                                Disabled="_isDeleting"
-                               Loading="_isDeleting"
                                OnClick="DeleteAsync">
                         @(_deleteAndReupload
                             ? "Delete and upload"

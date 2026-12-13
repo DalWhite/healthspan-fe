@@ -17,7 +17,7 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
     {
         ConfigureWeightedExercise();
 
-        var cut = RenderComponent<ExerciseTypeDetails>(parameters => parameters
+        var cut = Render<ExerciseTypeDetails>(parameters => parameters
             .Add(component => component.ExerciseTypeId, 21));
 
         cut.WaitForAssertion(() =>
@@ -83,7 +83,7 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
         MockHttp.When("/api/muscles")
             .Respond("application/json", "[]");
 
-        var cut = RenderComponent<ExerciseTypeDetails>(parameters => parameters
+        var cut = Render<ExerciseTypeDetails>(parameters => parameters
             .Add(component => component.ExerciseTypeId, 31));
 
         cut.WaitForAssertion(() =>
@@ -126,11 +126,11 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
         MockHttp.When("/api/muscles")
             .Respond("application/json", "[]");
         var navigationManager =
-            Services.GetRequiredService<FakeNavigationManager>();
+            Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo(
             "https://localhost/training/library/41?section=history");
 
-        var cut = RenderComponent<ExerciseTypeDetails>(parameters => parameters
+        var cut = Render<ExerciseTypeDetails>(parameters => parameters
             .Add(component => component.ExerciseTypeId, 41));
 
         cut.WaitForAssertion(() =>
@@ -146,11 +146,11 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
     {
         ConfigureWeightedExercise();
         var navigationManager =
-            Services.GetRequiredService<FakeNavigationManager>();
+            Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo(
             "https://localhost/training/library/21?returnUrl=%2Ftraining%2Flibrary%3Fview%3Dfavorites");
 
-        var cut = RenderComponent<ExerciseTypeDetails>(parameters => parameters
+        var cut = Render<ExerciseTypeDetails>(parameters => parameters
             .Add(component => component.ExerciseTypeId, 21));
 
         cut.WaitForAssertion(() =>
@@ -175,7 +175,7 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
         MockHttp.When("/api/muscles")
             .Respond("application/json", "[]");
 
-        var cut = RenderComponent<ExerciseTypeDetails>(parameters => parameters
+        var cut = Render<ExerciseTypeDetails>(parameters => parameters
             .Add(component => component.ExerciseTypeId, 51));
 
         cut.WaitForAssertion(() =>
@@ -190,11 +190,11 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
     {
         ConfigureWeightedExercise();
         var navigationManager =
-            Services.GetRequiredService<FakeNavigationManager>();
+            Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo(
             "https://localhost/training/library/21?section=history");
 
-        var cut = RenderComponent<ExerciseTypeDetails>(parameters => parameters
+        var cut = Render<ExerciseTypeDetails>(parameters => parameters
             .Add(component => component.ExerciseTypeId, 21));
 
         cut.WaitForAssertion(() =>
@@ -223,11 +223,11 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
     {
         ConfigureWeightedExercise();
         var navigationManager =
-            Services.GetRequiredService<FakeNavigationManager>();
+            Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo(
             "https://localhost/training/library/21?section=trends");
 
-        var cut = RenderComponent<ExerciseTypeDetails>(parameters => parameters
+        var cut = Render<ExerciseTypeDetails>(parameters => parameters
             .Add(component => component.ExerciseTypeId, 21));
 
         cut.WaitForAssertion(() =>
@@ -264,7 +264,7 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
     public void Hero_Owns_The_Favourite_Control_And_Uses_The_Focused_Endpoint()
     {
         ConfigureWeightedExercise();
-        var cut = RenderComponent<ExerciseTypeDetails>(parameters => parameters
+        var cut = Render<ExerciseTypeDetails>(parameters => parameters
             .Add(p => p.ExerciseTypeId, 21));
 
         cut.WaitForElement(".hs-exercise-hero");

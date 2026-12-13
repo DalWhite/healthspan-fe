@@ -22,7 +22,7 @@
             <MudContainer Class="d-flex flex-wrap gap-2 px-0">
                 @foreach (var muscle in muscleGroups)
                 {
-                    <MudChip Color="@(selectedMuscleGroups.Contains(muscle) ? Color.Secondary : Color.Default)"
+                    <MudChip T="string" Color="@(selectedMuscleGroups.Contains(muscle) ? Color.Secondary : Color.Default)"
                              Variant="@(selectedMuscleGroups.Contains(muscle) ? Variant.Filled : Variant.Outlined)"
                              OnClick="@(() => ToggleMuscleGroup(muscle))">
                         @muscle
@@ -39,7 +39,7 @@
 </MudDialog>
 
 @code {
-    [CascadingParameter] MudDialogInstance MudDialog { get; set; } = default!;
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
 
     [Parameter] public List<ExerciseTypeFilterOption> ExerciseTypes { get; set; } = new();
     [Parameter] public List<string> MuscleGroups { get; set; } = new List<string>();
@@ -57,7 +57,7 @@
         muscleGroups = MuscleGroups;
     }
 
-    private Task<IEnumerable<ExerciseTypeFilterOption>> SearchExerciseTypes(string value)
+    private Task<IEnumerable<ExerciseTypeFilterOption>> SearchExerciseTypes(string? value, CancellationToken cancellationToken)
     {
         // Search locally to avoid API call for each keystroke
         if (string.IsNullOrEmpty(value))

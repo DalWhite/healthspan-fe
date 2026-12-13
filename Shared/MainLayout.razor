@@ -13,6 +13,8 @@
 
 <MudThemeProvider IsDarkMode="@ThemeState.IsDarkMode" Theme="@HealthspanTheme.Default" />
 <MudDialogProvider />
+@* MudBlazor 9: popovers (MudMenu, tooltips) require an explicit provider in scope. *@
+<MudPopoverProvider />
 <MudSnackbarProvider />
 
 <div class="hs-shell">
@@ -27,9 +29,13 @@
             <ActivatorContent>
                 @* MudMenu has no AriaLabel parameter: the string was landing as an
                    unmatched attribute on the wrapper div, so the icon-only account
-                   button had no accessible name. aria-label splats onto the button. *@
+                   button had no accessible name. aria-label splats onto the button.
+                   MudBlazor 9: with a custom ActivatorContent the menu no longer
+                   wires the activator click itself — the button must call the
+                   provided MenuContext (ToggleAsync). *@
                 <MudIconButton Icon="@Icons.Material.Filled.Person"
-                               aria-label="Account and health sections" />
+                               aria-label="Account and health sections"
+                               OnClick="@context.ToggleAsync" />
             </ActivatorContent>
             @* Href, not OnClick: MudMenuItem handles a tap through its touch path
                (@ontouchend), and that path only honours Href or OnTouch — an OnClick-only

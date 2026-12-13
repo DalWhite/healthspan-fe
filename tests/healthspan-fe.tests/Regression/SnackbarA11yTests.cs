@@ -31,7 +31,7 @@ public class SnackbarA11yTests : BlazorTestBase
     public void Rendered_Snackbar_Has_No_Close_Button()
     {
         var snackbar = Services.GetRequiredService<ISnackbar>();
-        var cut = RenderComponent<MudSnackbarProvider>();
+        var cut = Render<MudSnackbarProvider>();
 
         snackbar.Add("Ejercicio añadido.", Severity.Success);
         cut.WaitForElement(".mud-snackbar");

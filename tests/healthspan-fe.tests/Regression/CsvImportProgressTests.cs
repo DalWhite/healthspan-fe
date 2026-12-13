@@ -46,9 +46,15 @@ public sealed class CsvImportProgressTests : BlazorTestBase
 
     private static void ClickButtonWithText(IRenderedComponent<Settings> cut, string text)
     {
-        var button = cut.FindAll("button").FirstOrDefault(b => b.TextContent.Trim().Contains(text, StringComparison.Ordinal))
-            ?? throw new InvalidOperationException($"No button containing '{text}'.");
-        button.Click();
+        // bUnit 2.x: a re-render between find and click can invalidate the
+        // button's handler id (UnknownEventHandlerIdException). Retry the
+        // find+click so it resolves against the current render tree.
+        cut.WaitForAssertion(() =>
+        {
+            var button = cut.FindAll("button").FirstOrDefault(b => b.TextContent.Trim().Contains(text, StringComparison.Ordinal))
+                ?? throw new InvalidOperationException($"No button containing '{text}'.");
+            button.Click();
+        });
     }
 
     [Fact]
@@ -56,7 +62,7 @@ public sealed class CsvImportProgressTests : BlazorTestBase
     {
         // Regression: the 5 MB limit must be enforced BEFORE the upload, with
         // an inline message — not a server round-trip and not a silent failure.
-        var cut = RenderComponent<Settings>();
+        var cut = Render<Settings>();
 
         SelectCsvFile(cut, "big.csv", 6 * 1024 * 1024);
         ClickButtonWithText(cut, "Import");
@@ -70,7 +76,7 @@ public sealed class CsvImportProgressTests : BlazorTestBase
     [Fact]
     public void Preflight_RejectsMoreThan50000Rows_WithoutCallingApi()
     {
-        var cut = RenderComponent<Settings>();
+        var cut = Render<Settings>();
 
         // 50,001 data rows + header, well under 5 MB.
         var sb = new StringBuilder("date,activity,intensity_min\n");
@@ -106,7 +112,7 @@ public sealed class CsvImportProgressTests : BlazorTestBase
             });
         MockHttp.When($"/data/import/{JobId}").Respond("application/json", StatusJson("running", 100));
 
-        var cut = RenderComponent<Settings>();
+        var cut = Render<Settings>();
         SelectCsvFile(cut, "medium.csv", 600 * 1024);
         ClickButtonWithText(cut, "Import");
 
@@ -132,7 +138,7 @@ public sealed class CsvImportProgressTests : BlazorTestBase
             };
         });
 
-        var cut = RenderComponent<Settings>();
+        var cut = Render<Settings>();
         SelectCsvFile(cut, "exercises.csv", 1024);
         ClickButtonWithText(cut, "Import");
 
@@ -160,7 +166,7 @@ public sealed class CsvImportProgressTests : BlazorTestBase
         MockHttp.When($"/data/import/{JobId}")
             .Respond("application/json", StatusJson("completed_with_errors", 9863, 137, errors));
 
-        var cut = RenderComponent<Settings>();
+        var cut = Render<Settings>();
         SelectCsvFile(cut, "exercises.csv", 1024);
         ClickButtonWithText(cut, "Import");
 
@@ -185,7 +191,7 @@ public sealed class CsvImportProgressTests : BlazorTestBase
         MockHttp.When($"/data/import/{JobId}")
             .Respond(_ => throw new HttpRequestException("offline"));
 
-        var cut = RenderComponent<Settings>();
+        var cut = Render<Settings>();
         SelectCsvFile(cut, "exercises.csv", 1024);
         ClickButtonWithText(cut, "Import");
 
@@ -220,7 +226,7 @@ public sealed class CsvImportProgressTests : BlazorTestBase
             };
         });
 
-        var cut = RenderComponent<Settings>();
+        var cut = Render<Settings>();
 
         // Snapshot renders immediately (no fake 0%), then polling continues.
         cut.WaitForElement(".hs-import-panel");
@@ -234,7 +240,7 @@ public sealed class CsvImportProgressTests : BlazorTestBase
         MockAcceptedImport();
         MockHttp.When($"/data/import/{JobId}").Respond("application/json", StatusJson("running", 4200));
 
-        var cut = RenderComponent<Settings>();
+        var cut = Render<Settings>();
         SelectCsvFile(cut, "exercises.csv", 1024);
         ClickButtonWithText(cut, "Import");
         cut.WaitForElement(".hs-import-panel");
@@ -267,7 +273,7 @@ public sealed class CsvImportProgressTests : BlazorTestBase
                 Content = new StringContent("{\"errors\":[\"Missing required columns: date\"]}", Encoding.UTF8, "application/json"),
             });
 
-        var cut = RenderComponent<Settings>();
+        var cut = Render<Settings>();
         SelectCsvFile(cut, "bad.csv", 1024);
         ClickButtonWithText(cut, "Import");
 
@@ -287,7 +293,7 @@ public sealed class CsvImportProgressTests : BlazorTestBase
                 Content = new StringContent("{\"detail\":\"File too large (max 5 MB).\"}", Encoding.UTF8, "application/json"),
             });
 
-        var cut = RenderComponent<Settings>();
+        var cut = Render<Settings>();
         SelectCsvFile(cut, "big.csv", 1024);
         ClickButtonWithText(cut, "Import");
 
@@ -310,7 +316,7 @@ public sealed class CsvImportProgressTests : BlazorTestBase
                 .GetAwaiter().GetResult();
             Assert.True(started.Started);
 
-            var pill = RenderComponent<ImportProgressPill>();
+            var pill = Render<ImportProgressPill>();
             pill.WaitForElement(".hs-import-pill");
             Assert.Contains("Importing", pill.Find(".hs-import-pill-text").TextContent);
         }
@@ -330,7 +336,7 @@ public sealed class CsvImportProgressTests : BlazorTestBase
             tracker.StartAsync(new MemoryStream(new byte[1024]), "exercises.csv", "text/csv")
                 .GetAwaiter().GetResult();
 
-            var pill = RenderComponent<ImportProgressPill>();
+            var pill = Render<ImportProgressPill>();
             Assert.Empty(pill.FindAll(".hs-import-pill"));
         }
         tracker.Dispose();
@@ -376,7 +382,7 @@ public sealed class CsvImportProgressTests : BlazorTestBase
         MockHttp.When($"/data/import/{JobId}")
             .Respond("application/json", StatusJson("failed", 5000, 0, "[]", "\"crash\""));
 
-        var cut = RenderComponent<Settings>();
+        var cut = Render<Settings>();
         SelectCsvFile(cut, "exercises.csv", 1024);
         ClickButtonWithText(cut, "Import");
 
@@ -400,7 +406,7 @@ public sealed class CsvImportProgressTests : BlazorTestBase
         MockHttp.When($"/data/import/{JobId}")
             .Respond("application/json", StatusJson("failed", 5000, 0, "[]", "\"crash\""));
 
-        var cut = RenderComponent<Settings>();
+        var cut = Render<Settings>();
         SelectCsvFile(cut, "exercises.csv", 1024);
         ClickButtonWithText(cut, "Import");
 
@@ -429,7 +435,7 @@ public sealed class CsvImportProgressTests : BlazorTestBase
         MockHttp.When($"/data/import/{JobId}")
             .Respond("application/json", StatusJson("cancelled", 5000));
 
-        var cut = RenderComponent<Settings>();
+        var cut = Render<Settings>();
         SelectCsvFile(cut, "exercises.csv", 1024);
         ClickButtonWithText(cut, "Import");
 

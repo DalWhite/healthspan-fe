@@ -56,13 +56,13 @@
                 </MudButton>
 
                 <MudFileUpload T="IBrowserFile" Accept=".csv" FilesChanged="OnFileSelected" MaximumFileCount="1">
-                    <ButtonTemplate>
-                        <MudButton HtmlTag="label" Variant="Variant.Outlined" Color="MudBlazor.Color.Primary"
+                    <CustomContent>
+                        <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Primary"
                                    StartIcon="@Icons.Material.Filled.CloudUpload"
-                                   for="@context.Id">
+                                   OnClick="@context.OpenFilePickerAsync">
                             Select CSV
                         </MudButton>
-                    </ButtonTemplate>
+                    </CustomContent>
                 </MudFileUpload>
 
                 @if (_selectedFile != null)
@@ -135,7 +135,7 @@
                      role="progressbar"
                      aria-valuemin="0" aria-valuemax="100" aria-valuenow="@((int)Tracker.Percent)"
                      aria-valuetext="@BarValueText">
-                    <MudProgressLinear Value="@Tracker.Percent" Height="10" Color="@BarColor"
+                    <MudProgressLinear Value="@Tracker.Percent" Color="@BarColor"
                                        Class="hs-import-bar" aria-hidden="true" />
                 </div>
 

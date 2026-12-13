@@ -26,7 +26,7 @@ public class BloodTestsPageTests : BlazorTestBase
                 ]
             """);
 
-        var cut = RenderComponent<BloodTests>();
+        var cut = Render<BloodTests>();
 
         cut.WaitForAssertion(() =>
         {
@@ -40,7 +40,7 @@ public class BloodTestsPageTests : BlazorTestBase
         MockHttp.When("/BloodTests")
             .Respond("application/json", "[]");
 
-        var cut = RenderComponent<BloodTests>();
+        var cut = Render<BloodTests>();
 
         cut.WaitForAssertion(() =>
         {
@@ -65,7 +65,7 @@ public class BloodTestsPageTests : BlazorTestBase
                 ]
             """);
 
-        var cut = RenderComponent<BloodTests>();
+        var cut = Render<BloodTests>();
 
         cut.WaitForAssertion(() =>
         {
