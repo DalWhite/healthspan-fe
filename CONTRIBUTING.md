@@ -27,3 +27,5 @@ No hay step de lint en CI; `.editorconfig` aplica al editar.
 ## Al tocar el workflow de CI (`.github/workflows/azure-static-web-apps-salmon-island-045222d03.yml`)
 
 El archivo tiene finales de línea mixtos (CRLF/LF). Conserva el EOL de las líneas cercanas a tu cambio para no ensuciar el diff.
+
+**Guard anti-cancelación**: `build_and_deploy_job` lleva `concurrency: {group: swa-deploy-prod, cancel-in-progress: false}`. Los deploys de producción se serializan: un push mientras hay otro deploy en curso **espera** (queda en cola), no lo cancela. Origen: incidente 13-dic, 4 merges rápidos cancelaron sus deploys entre sí y producción quedó en 404 hasta un redeploy manual. No quitar ni convertir en `cancel-in-progress: true` sin leer §0 de la auditoría del 13-dic.
