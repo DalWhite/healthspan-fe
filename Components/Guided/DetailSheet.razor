@@ -1,0 +1,77 @@
+@* Frame C — exercise detail sheet (t_490bc738). Bottom sheet over the
+   session: hero photo (ImageRoute only, t_b67627aa; null → hairline
+   placeholder), sets×reps + load, coach tip (Notes — the API falls back to
+   Description, PR #41), sets done this session, and the generic silhouette
+   with its mandatory legend (D7). Closed by backdrop click, ✕ (aria-label)
+   or Escape. *@
+
+@if (Slot is not null)
+{
+    <div class="gs-sheet-backdrop" @onclick="CloseAsync"></div>
+    <div class="gs-sheet gs-detail"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="gs-detail-title"
+         @onkeydown="OnSheetKeyDownAsync">
+        <div class="gs-detail-head">
+            <h2 class="gs-detail-title" id="gs-detail-title">@Slot.Name</h2>
+            <button type="button"
+                    class="gs-detail-close"
+                    aria-label="Cerrar detalle"
+                    @ref="_closeBtn"
+                    @onclick="CloseAsync">✕</button>
+        </div>
+
+        @if (PhotoUrl is not null)
+        {
+            <img class="gs-detail-hero" src="@PhotoUrl" alt="Foto del ejercicio @Slot.Name" />
+        }
+        else
+        {
+            <div class="gs-detail-hero gs-detail-hero-empty" aria-hidden="true"></div>
+        }
+
+        <p class="gs-detail-meta">@MetaText</p>
+
+        @if (!string.IsNullOrWhiteSpace(Slot.Tip))
+        {
+            <div class="gs-detail-tip">
+                <p class="gs-detail-tip-label">Nota del coach</p>
+                <p class="gs-detail-tip-body">@Slot.Tip</p>
+            </div>
+        }
+
+        <MuscleSilhouette Primary="@Slot.Muscles?.Primary" Secondary="@Slot.Muscles?.Secondary" />
+    </div>
+}
+
+@code {
+    [Parameter] public required GuidedSessionSlotResource Slot { get; set; }
+    [Parameter] public int SetsDone { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private ElementReference _closeBtn;
+
+    // El foco entra al diálogo al abrirse: sin esto el focus queda en el botón
+    // disparador (fuera del sheet) y Escape nunca llega al @onkeydown del sheet.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try { await _closeBtn.FocusAsync(); }
+            catch (JSDisconnectedException) { /* circuito caído; no bloquear */ }
+        }
+    }
+
+    private string? PhotoUrl => ExercisePhoto.Url(Slot.ImageRoute);
+
+    private string MetaText =>
+        $"{Slot.Sets} × {Slot.Reps} reps" +
+        (Slot.LoadKg > 0 ? $" · {Slot.LoadKg:0.#} kg" : "") +
+        $" · {SetsDone} de {Slot.Sets} series hechas";
+
+    private Task CloseAsync() => OnClose.InvokeAsync();
+
+    private Task OnSheetKeyDownAsync(KeyboardEventArgs e) =>
+        e.Key == "Escape" ? CloseAsync() : Task.CompletedTask;
+}

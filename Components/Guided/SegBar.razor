@@ -1,0 +1,26 @@
+@* Frame D — per-slot progress segments. Pure presentational: aria-hidden
+   visuals plus one sr-only summary (handoff §7). *@
+<div class="gs-segbar" aria-hidden="true">
+    @foreach (var seg in Segments)
+    {
+        var pct = seg.Total > 0 ? (int)Math.Round(100.0 * seg.Done / seg.Total) : 0;
+        <div class="gs-seg @(seg.Total > 0 && seg.Done >= seg.Total ? "gs-seg-done" : "")">
+            <div class="gs-seg-fill" style="width:@(pct)%"></div>
+        </div>
+    }
+</div>
+<p class="hs-visually-hidden">@DoneSets de @TotalSets series completadas</p>
+
+@code {
+    /// <summary>One segment per slot: sets done / sets planned.</summary>
+    [Parameter] public IReadOnlyList<SegBarSegment> Segments { get; set; } = [];
+
+    public sealed class SegBarSegment
+    {
+        public int Done { get; set; }
+        public int Total { get; set; }
+    }
+
+    private int DoneSets => Segments.Sum(s => Math.Min(s.Done, s.Total));
+    private int TotalSets => Segments.Sum(s => s.Total);
+}

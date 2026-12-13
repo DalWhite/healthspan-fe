@@ -1,0 +1,103 @@
+@* Frame J — final summary, in context (never the catalogue). *@
+<section class="gs-summary">
+    <h2 class="gs-summary-title">
+        @(_session is null ? "Fin del entreno — ya está en tu Historial" : "¡Entreno terminado! 💪")
+    </h2>
+
+    @if (_session is not null)
+    {
+        <dl class="gs-summary-stats">
+            <div class="gs-summary-stat">
+                <dt>Duración</dt>
+                <dd>@FormatDuration(_session)</dd>
+            </div>
+            <div class="gs-summary-stat">
+                <dt>Series</dt>
+                <dd>@_session.Totals.SetsDone / @_session.Totals.SetsPlanned</dd>
+            </div>
+            <div class="gs-summary-stat">
+                <dt>Adherencia</dt>
+                <dd><span class="gs-chip">@AdherenceText</span></dd>
+            </div>
+        </dl>
+    }
+
+    <div class="gs-summary-sync">
+        <SyncStatusIndicator />
+    </div>
+
+    @if (Exercises.Count > 0 && OnSlotDetail.HasDelegate)
+    {
+        <div class="gs-summary-exercises">
+            <p class="gs-summary-exercises-title" id="gs-summary-exercises-title">Ejercicios de la sesión</p>
+            <ul aria-labelledby="gs-summary-exercises-title">
+                @foreach (var exercise in Exercises)
+                {
+                    <li>
+                        <button type="button"
+                                class="gs-summary-exercise"
+                                aria-label="Ver detalle de @exercise.Name"
+                                @onclick="() => OnSlotDetail.InvokeAsync(exercise)">
+                            <span class="gs-summary-exercise-name">@exercise.Name</span>
+                            <span class="gs-summary-exercise-sets">@SetsDoneFor(exercise.SlotId) / @exercise.Sets</span>
+                        </button>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+
+    <button type="button" class="gs-cta-back" @onclick="GoToday">Volver a Hoy</button>
+</section>
+
+@code {
+    [Parameter] public GuidedSessionResource? Session { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+    [Parameter] public EventCallback<GuidedSessionSlotResource> OnSlotDetail { get; set; }
+
+    private GuidedSessionResource? _session => Session;
+
+    private IReadOnlyList<GuidedSessionSlotResource> Exercises => Session?.Slots ?? [];
+
+    private int SetsDoneFor(int slotId) =>
+        Session?.Progress.FirstOrDefault(p => p.SlotId == slotId)?.SetsDone ?? 0;
+
+    private string AdherenceText
+    {
+        get
+        {
+            if (Session is null || Session.Totals.SetsPlanned <= 0)
+            {
+                return "—";
+            }
+
+            var pct = (int)Math.Round(100.0 * Session.Totals.SetsDone / Session.Totals.SetsPlanned);
+            return $"{pct}%";
+        }
+    }
+
+    private static string FormatDuration(GuidedSessionResource session)
+    {
+        if (session.StartedAt is null)
+        {
+            return "—";
+        }
+
+        var end = session.CompletedAt ?? DateTime.UtcNow;
+        var span = end - session.StartedAt.Value;
+        if (span.TotalHours >= 1)
+        {
+            return $"{(int)span.TotalHours} h {span.Minutes} min";
+        }
+
+        return $"{Math.Max(1, (int)Math.Round(span.TotalMinutes))} min";
+    }
+
+    private async Task GoToday()
+    {
+        if (OnBack.HasDelegate)
+        {
+            await OnBack.InvokeAsync();
+        }
+    }
+}

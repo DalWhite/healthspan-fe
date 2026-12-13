@@ -109,7 +109,7 @@ public sealed class SyncEngine
                     var client = _httpClientFactory();
                     var request = BuildRequest(batch);
                     using var response = await client.PostAsJsonAsync(
-                        "/sync", request, cancellation);
+                        "sync", request, cancellation);
 
                     if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
                     {
