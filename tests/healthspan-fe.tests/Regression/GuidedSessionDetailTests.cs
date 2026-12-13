@@ -90,7 +90,7 @@ public class GuidedSessionDetailTests : BlazorTestBase
     private IRenderedComponent<Session> SeedResumeThenRender()
     {
         SeedResumeAsync().GetAwaiter().GetResult();
-        return RenderComponent<Session>();
+        return Render<Session>();
     }
 
     private static string Norm(string s) => Regex.Replace(s, @"\s+", " ").Trim();
@@ -101,7 +101,7 @@ public class GuidedSessionDetailTests : BlazorTestBase
     public void DetailSheet_HeroPhoto_RealAlt_LabelsDialog()
     {
         var closed = 0;
-        var cut = RenderComponent<DetailSheet>(p => p
+        var cut = Render<DetailSheet>(p => p
             .Add(x => x.Slot, Slot("/api/exercises/5/image"))
             .Add(x => x.SetsDone, 1)
             .Add(x => x.OnClose, EventCallback.Factory.Create(this, () => closed++)));
@@ -121,7 +121,7 @@ public class GuidedSessionDetailTests : BlazorTestBase
     [Fact]
     public void DetailSheet_NoPhoto_RendersHairlinePlaceholderAndNoImg()
     {
-        var cut = RenderComponent<DetailSheet>(p => p
+        var cut = Render<DetailSheet>(p => p
             .Add(x => x.Slot, Slot(null))
             .Add(x => x.SetsDone, 0));
 
@@ -133,7 +133,7 @@ public class GuidedSessionDetailTests : BlazorTestBase
     [Fact]
     public void DetailSheet_ShowsMetaTipAndSetsDone()
     {
-        var cut = RenderComponent<DetailSheet>(p => p
+        var cut = Render<DetailSheet>(p => p
             .Add(x => x.Slot, Slot(tip: "Baja controlada, rodillas fuera."))
             .Add(x => x.SetsDone, 2));
 
@@ -148,7 +148,7 @@ public class GuidedSessionDetailTests : BlazorTestBase
     public void DetailSheet_ClosesViaButtonEscapeAndBackdrop()
     {
         var closed = 0;
-        var cut = RenderComponent<DetailSheet>(p => p
+        var cut = Render<DetailSheet>(p => p
             .Add(x => x.Slot, Slot())
             .Add(x => x.SetsDone, 0)
             .Add(x => x.OnClose, EventCallback.Factory.Create(this, () => closed++)));
@@ -173,7 +173,7 @@ public class GuidedSessionDetailTests : BlazorTestBase
     [Fact]
     public void MuscleSilhouette_LegendAlwaysPresent_FigureAriaHidden()
     {
-        var cut = RenderComponent<MuscleSilhouette>(p => p
+        var cut = Render<MuscleSilhouette>(p => p
             .Add(x => x.Primary, new List<string> { "chest", "side-delts" })
             .Add(x => x.Secondary, new List<string> { "front-delts" }));
 
@@ -189,7 +189,7 @@ public class GuidedSessionDetailTests : BlazorTestBase
     [Fact]
     public void MuscleSilhouette_BothSideSlug_PaintsOnBothFigures()
     {
-        var cut = RenderComponent<MuscleSilhouette>(p => p
+        var cut = Render<MuscleSilhouette>(p => p
             .Add(x => x.Primary, new List<string> { "side-delts" }));
 
         // side-delts is Side=both: the .prim region lands on front AND back.
@@ -201,7 +201,7 @@ public class GuidedSessionDetailTests : BlazorTestBase
     [Fact]
     public void MuscleSilhouette_UnknownSlug_FallsBackToRawSlugInLegend()
     {
-        var cut = RenderComponent<MuscleSilhouette>(p => p
+        var cut = Render<MuscleSilhouette>(p => p
             .Add(x => x.Primary, new List<string> { "mystery-muscle" }));
 
         Norm(cut.Find("p.gs-muscle-legend").TextContent)

@@ -26,14 +26,14 @@ public class RegisterPageTests : BlazorTestBase
     private IRenderedComponent<Register> RegisterWithReturnUrl(string? returnUrl)
     {
         AuthContext.SetNotAuthorized();
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         if (returnUrl is not null)
         {
             navigationManager.NavigateTo(
                 navigationManager.GetUriWithQueryParameter("returnUrl", returnUrl));
         }
 
-        return RenderComponent<Register>();
+        return Render<Register>();
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public class RegisterPageTests : BlazorTestBase
     public void Register_Success_Cta_Returns_To_Login_With_ReturnUrl()
     {
         StubSuccessfulRegistration();
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         var cut = RegisterWithReturnUrl("/training/history");
 
         var inputs = cut.FindAll("input");

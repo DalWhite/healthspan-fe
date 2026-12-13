@@ -107,7 +107,7 @@ public class LoginPageTests : BlazorTestBase
         var account = Substitute.For<IAccountManagement>();
         Services.AddSingleton(account);
 
-        var cut = RenderComponent<Login>();
+        var cut = Render<Login>();
         cut.FindAll("input")[0].Change(email);
 
         cut.WaitForAssertion(() =>
@@ -212,10 +212,10 @@ public class LoginPageTests : BlazorTestBase
         var account = Substitute.For<IAccountManagement>();
         Services.AddSingleton(account);
 
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo(
             navigationManager.GetUriWithQueryParameter("returnUrl", "/training/today"));
-        var cut = RenderComponent<Login>();
+        var cut = Render<Login>();
 
         cut.FindAll(".hs-chip-protected").Should().ContainSingle();
         cut.Markup.Should().Contain("Vista protegida · Entrenamiento de hoy");
@@ -246,10 +246,10 @@ public class LoginPageTests : BlazorTestBase
         var account = Substitute.For<IAccountManagement>();
         Services.AddSingleton(account);
 
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo(
             navigationManager.GetUriWithQueryParameter("returnUrl", "/health/biomarkers"));
-        var cut = RenderComponent<Login>();
+        var cut = Render<Login>();
 
         cut.Find("button:contains('Crear cuenta gratis')").Click();
 
@@ -264,12 +264,12 @@ public class LoginPageTests : BlazorTestBase
         var account = Substitute.For<IAccountManagement>();
         Services.AddSingleton(account);
 
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo(
             navigationManager.GetUriWithQueryParameter("returnUrl", "/settings"));
         navigationManager.NavigateTo(
             navigationManager.GetUriWithQueryParameter("expired", "1"));
-        var cut = RenderComponent<Login>();
+        var cut = Render<Login>();
 
         cut.Markup.Should().Contain("Tu sesión caducó. Inicia sesión para continuar donde lo dejaste.");
     }
@@ -281,7 +281,7 @@ public class LoginPageTests : BlazorTestBase
         var account = Substitute.For<IAccountManagement>();
         Services.AddSingleton(account);
 
-        var cut = RenderComponent<Login>();
+        var cut = Render<Login>();
 
         cut.Find("h1").TextContent.Should().Be("Sign in");
         cut.FindAll(".hs-chip-protected").Should().BeEmpty();

@@ -118,10 +118,10 @@ public class NavigationFlowTests : BlazorTestBase
     {
         // D1: never an empty screen while the auth-check resolves — the bridge
         // names where the user is going, in Spanish.
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo("https://localhost/training/today");
 
-        var cut = RenderComponent<RedirectToLogin>();
+        var cut = Render<RedirectToLogin>();
 
         cut.Markup.Should().Contain("Abriendo acceso a tu entrenamiento de hoy");
         cut.FindAll(".hs-unauth-bridge").Should().ContainSingle();

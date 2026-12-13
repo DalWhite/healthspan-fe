@@ -97,7 +97,7 @@ public class GuidedSessionCoreTests : BlazorTestBase
     public void EmptyPlan_RendersLiteralEmptyState()
     {
         // The base suite answers GET /Routines/plan with [] — no session today.
-        var cut = RenderComponent<Session>();
+        var cut = Render<Session>();
 
         cut.WaitForState(() => cut.FindAll("p.gs-state-copy").Count > 0);
         Norm(cut.Find("p.gs-state-copy").TextContent)
@@ -115,7 +115,7 @@ public class GuidedSessionCoreTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "*/Routines/plan*")
             .Respond(HttpStatusCode.ServiceUnavailable);
 
-        var cut = RenderComponent<Session>();
+        var cut = Render<Session>();
 
         cut.WaitForState(() => cut.FindAll("div.gs-state-error").Count > 0);
         Norm(cut.Find("div.gs-state-error p.gs-state-copy").TextContent)
@@ -139,7 +139,7 @@ public class GuidedSessionCoreTests : BlazorTestBase
     private IRenderedComponent<Session> SeedResumeThenRender()
     {
         SeedResumeAsync().GetAwaiter().GetResult();
-        return RenderComponent<Session>();
+        return Render<Session>();
     }
 
     // ---------- counter + rest ring ----------
@@ -211,6 +211,7 @@ public class GuidedSessionCoreTests : BlazorTestBase
         Norm(cut.Find(".gs-offline-banner").TextContent)
             .Should().Be("SIN CONEXIÓN — tus toques se guardan");
 
+        cut.WaitForState(() => cut.FindAll(".gs-plus-zone").Count > 0);
         cut.Find(".gs-plus-zone").Click();
         cut.Find("button.gs-cta-done").Click();
         await WaitForPendingAsync(1);

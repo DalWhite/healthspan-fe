@@ -220,6 +220,7 @@ public class RoutineEditorTests : BlazorTestBase
             .Add(p => p.RoutineId, RoutineId));
 
         cut.WaitForAssertion(() => routineRequests.Should().NotBeEmpty(), TimeSpan.FromSeconds(5));
+        cut.WaitForState(() => cut.FindAll(".hs-routine-exercise-note").Count > 0);
 
         var requested = routineRequests.Single();
         requested.Should().Contain("traineeId=").And.Contain(TraineeId);
