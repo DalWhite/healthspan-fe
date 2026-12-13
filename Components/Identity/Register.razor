@@ -9,6 +9,7 @@
 
 <MudContainer MaxWidth="MaxWidth.Small" Class="mt-4">
     <h1 class="hs-page-title">Register</h1>
+    <MudText Typo="Typo.body2" Class="mt-1">Beta cerrada: el acceso es por invitación.</MudText>
 
     <AuthorizeView>
         <Authorized>
@@ -45,6 +46,26 @@
                     </MudAlert>
                 }
             }
+            else if (registrationClosed)
+            {
+                @* Closed beta (t_827f1857): the API answers 403
+                   registration_closed for non-allowlisted emails. Explain the
+                   gate and offer a way out instead of raw API copy. *@
+                <MudAlert Severity="Severity.Info" Class="hs-register-beta">
+                    <div class="hs-register-beta-title"><strong>Healthspan está en beta con acceso por invitación</strong></div>
+                    <div class="mt-2">
+                        Solo los emails pre-aprobados pueden crear una cuenta. Si recibiste una
+                        invitación, vuelve a intentarlo con el email de tu invitación.
+                    </div>
+                    <div class="mt-2">
+                        ¿Aún no tienes invitación?
+                        <a href="@BetaAccessMailto">Escríbenos para solicitar acceso</a>.
+                    </div>
+                    <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Primary"
+                               FullWidth="true" Class="mt-3"
+                               OnClick="GoToLoginWithReturnUrl">Volver a iniciar sesión</MudButton>
+                </MudAlert>
+            }
             else
             {
                 if (errors)
@@ -76,6 +97,7 @@
 
 @code {
     private bool success, errors;
+    private bool registrationClosed;
     private string email = string.Empty;
     private string password = string.Empty;
     private string confirmPassword = string.Empty;
@@ -83,6 +105,13 @@
     bool isShow;
     InputType PasswordInput = InputType.Password;
     string PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
+
+    // Beta access-request contact (t_827f1857): the owner address from the API
+    // allowlist (healthspan-api appsettings Auth:AllowedAccounts). Swap for a
+    // dedicated support address when one exists.
+    private const string BetaAccessEmail = "david.alblanco@gmail.com";
+    private string BetaAccessMailto =>
+        $"mailto:{BetaAccessEmail}?subject={Uri.EscapeDataString("Solicitud de acceso a la beta de Healthspan")}";
 
     // D3: returnUrl arrives from the contextual login link and is validated
     // with the same rule as login (safe internal path only).
@@ -112,7 +141,7 @@
     }
     public async Task DoRegisterAsync()
     {
-        success = errors = false;
+        success = errors = registrationClosed = false;
         errorList = [];
 
         if (string.IsNullOrWhiteSpace(email))
@@ -153,6 +182,11 @@
         {
             success = true;
             email = password = confirmPassword = string.Empty;
+        }
+        else if (result.Code == "registration_closed")
+        {
+            // Closed beta: dedicated panel, never the raw API copy.
+            registrationClosed = true;
         }
         else
         {
