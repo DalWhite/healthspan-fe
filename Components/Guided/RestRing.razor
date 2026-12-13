@@ -1,0 +1,124 @@
+@* Frame F — the rest ring. conic-gradient countdown, role=timer with
+   aria-live=off (the ring is visual; the sr-only line announces the end).
+   +30s extends, Saltar ends early; both funnel into the page's EndRest. *@
+<section class="gs-rest" aria-labelledby="gs-rest-title">
+    <h3 class="hs-visually-hidden" id="gs-rest-title">Descanso</h3>
+
+    <div class="gs-ring"
+         role="timer"
+         aria-live="off"
+         style="background: conic-gradient(var(--hs-accent-cta) @(Pct * 360.0)deg, var(--hs-track) 0deg)">
+        <span class="gs-ring-time" aria-hidden="true">@TimeText</span>
+    </div>
+
+    <p class="hs-visually-hidden" aria-live="polite">
+        @(_finished ? "Descanso terminado" : $"Quedan {SecondsLeft} segundos de descanso")
+    </p>
+
+    <div class="gs-rest-actions">
+        <button type="button" class="gs-rest-btn" @onclick="Add30">+30s</button>
+        <button type="button" class="gs-rest-btn" @onclick="Skip">Saltar</button>
+    </div>
+</section>
+
+@code {
+    [Parameter] public int RestSeconds { get; set; }
+    [Parameter] public EventCallback OnSkip { get; set; }
+    [Parameter] public EventCallback OnFinished { get; set; }
+
+    private int _secondsLeft;
+    private int _totalSeconds;
+    private bool _finished;
+    private CancellationTokenSource? _cts;
+
+    private int SecondsLeft => Math.Max(0, _secondsLeft);
+    private double Pct => _totalSeconds <= 0 ? 0 : (double)SecondsLeft / _totalSeconds;
+    private string TimeText => $"{SecondsLeft / 60:0}:{SecondsLeft % 60:00}";
+
+    protected override void OnParametersSet()
+    {
+        _secondsLeft = RestSeconds;
+        _totalSeconds = RestSeconds;
+        _finished = false;
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender && RestSeconds > 0)
+        {
+            StartTimer();
+        }
+    }
+
+    private void StartTimer()
+    {
+        _cts?.Cancel();
+        _cts = new CancellationTokenSource();
+        var token = _cts.Token;
+        _ = Task.Run(async () =>
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+            try
+            {
+                while (await timer.WaitForNextTickAsync(token))
+                {
+                    if (_finished)
+                    {
+                        return;
+                    }
+
+                    _secondsLeft--;
+                    await InvokeAsync(StateHasChanged);
+
+                    if (_secondsLeft <= 0)
+                    {
+                        _finished = true;
+                        await InvokeAsync(async () =>
+                        {
+                            StateHasChanged();
+                            if (OnFinished.HasDelegate)
+                            {
+                                await OnFinished.InvokeAsync();
+                            }
+                        });
+                        return;
+                    }
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // Disposed or superseded.
+            }
+        }, token);
+    }
+
+    private void Add30()
+    {
+        if (_finished)
+        {
+            return;
+        }
+
+        _secondsLeft += 30;
+        _totalSeconds = Math.Max(_totalSeconds, _secondsLeft);
+        StateHasChanged();
+    }
+
+    private async Task Skip()
+    {
+        if (_finished)
+        {
+            return;
+        }
+
+        _finished = true;
+        _cts?.Cancel();
+        StateHasChanged();
+        if (OnSkip.HasDelegate)
+        {
+            await OnSkip.InvokeAsync();
+        }
+    }
+
+    public void Dispose() => _cts?.Cancel();
+}

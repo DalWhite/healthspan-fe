@@ -25,6 +25,13 @@ public abstract class BlazorTestBase : TestContext
     protected TitleService TitleService { get; }
     protected TestAuthorizationContext AuthContext { get; }
 
+    // Offline stack (FE2, t_625ea032): exposed so tests can enqueue through
+    // the real GuidedSessionSyncService and drain through the real SyncEngine
+    // (which posts over the same HttpClient MockHttp intercepts).
+    protected Healthspan.Offline.InMemoryLocalStore OfflineStore { get; }
+    protected Healthspan.Offline.SyncStatusService OfflineStatus { get; }
+    protected GuidedSessionSyncService GuidedSync { get; }
+
     protected BlazorTestBase()
     {
         // Production WASM runs with InvariantGlobalization=true, so components
@@ -72,8 +79,11 @@ public abstract class BlazorTestBase : TestContext
 
         // Offline layer: MainLayout injects these; tests exercise the same
         // code paths with the in-memory store (no JS/SQLite needed).
-        var offlineStore = new Healthspan.Offline.InMemoryLocalStore();
-        var offlineStatus = new Healthspan.Offline.SyncStatusService();
+        OfflineStore = new Healthspan.Offline.InMemoryLocalStore();
+        OfflineStatus = new Healthspan.Offline.SyncStatusService();
+        GuidedSync = new GuidedSessionSyncService(OfflineStore, OfflineStatus);
+        var offlineStore = OfflineStore;
+        var offlineStatus = OfflineStatus;
         var offlineCoordinator = new Healthspan.Offline.SyncCoordinator();
         Services.AddSingleton<Healthspan.Offline.ILocalStore>(offlineStore);
         Services.AddSingleton(offlineStatus);
@@ -88,6 +98,10 @@ public abstract class BlazorTestBase : TestContext
         // 404, so the entry card settles into its error state unless a test
         // mocks /Routines/plan explicitly.
         Services.AddSingleton(new GuidedEntryService(httpClient, offlineStore));
+
+        // Guided session core (FE2, t_625ea032): Session.razor injects this to
+        // enqueue complete_set/undo_set taps through the same offline stack.
+        Services.AddSingleton(GuidedSync);
 
         Services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
         var syncLocalStorage = Substitute.For<ISyncLocalStorageService>();

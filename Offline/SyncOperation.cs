@@ -21,6 +21,9 @@ public static class SyncEntities
     public const string Workout = "workout";
     public const string Exercise = "exercise";
     public const string WorkoutBlock = "workout_block";
+
+    /// <summary>Guided-session taps (FE2 t_625ea032). Server dispatch: GuidedSessionSyncActions.</summary>
+    public const string GuidedSession = "guided_session";
 }
 
 public static class SyncActions
@@ -29,4 +32,10 @@ public static class SyncActions
     public const string Update = "update";
     public const string Delete = "delete";
     public const string Duplicate = "duplicate";
+
+    /// <summary>Commit one guided-session set (server: GuidedSessionSyncActions.CompleteSet).</summary>
+    public const string CompleteSet = "complete_set";
+
+    /// <summary>Undo the last committed set of a slot (server: GuidedSessionSyncActions.UndoSet).</summary>
+    public const string UndoSet = "undo_set";
 }
