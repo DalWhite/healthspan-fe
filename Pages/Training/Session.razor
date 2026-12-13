@@ -44,13 +44,16 @@ else if (_phase == SessionPhase.Error)
 }
 else if (_phase == SessionPhase.Completed)
 {
-    <SessionSummary Session="_session" OnBack="GoToday" />
+    <SessionSummary Session="_session" OnBack="GoToday" OnSlotDetail="OpenDetail" />
 }
 else
 {
     <header class="gs-head">
+        <div class="gs-topbar">
+            <button type="button" class="gs-back" aria-label="Volver a Hoy" @onclick="GoToday">‹</button>
+            <h1 class="gs-title">Sesión guiada</h1>
+        </div>
         <SegBar Segments="Segments" />
-        <h1 class="gs-title">Sesión guiada</h1>
     </header>
 
     <main class="gs-main">
@@ -59,7 +62,8 @@ else
             {
                 <SlotCard Slot="slot"
                           SetsDone="EffectiveSetsDone(slot)"
-                          IsActive="slot.SlotId == CurrentSlot?.SlotId" />
+                          IsActive="slot.SlotId == CurrentSlot?.SlotId"
+                          OnDetail="() => OpenDetail(slot)" />
             }
         </div>
 
@@ -115,6 +119,15 @@ else
     }
 }
 
+@* El sheet de detalle vive fuera de las ramas de fase: debe abrirse tanto
+   desde la sesión activa (SlotCard) como desde el resumen completado (J). *@
+@if (_detailSlot is not null)
+{
+    <DetailSheet Slot="_detailSlot"
+                 SetsDone="EffectiveSetsDone(_detailSlot)"
+                 OnClose="CloseDetail" />
+}
+
 @code {
     private enum SessionPhase
     {
@@ -133,6 +146,7 @@ else
     private bool _wasPending;
     private bool _closing;
     private bool _finishSheet;
+    private GuidedSessionSlotResource? _detailSlot;
 
     /// <summary>Local overlay: sets committed/undone in this visit beyond the
     /// server snapshot. Cleared when the queue drains and fresh truth arrives.</summary>
@@ -391,6 +405,10 @@ else
     }
 
     private void GoToday() => Nav.NavigateTo("/training/today");
+
+    private void OpenDetail(GuidedSessionSlotResource slot) => _detailSlot = slot;
+
+    private void CloseDetail() => _detailSlot = null;
 
     private void GoRoutines() => Nav.NavigateTo("/training/routines");
 
