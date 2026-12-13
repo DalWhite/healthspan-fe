@@ -23,6 +23,20 @@ public class RegisterPageTests : BlazorTestBase
         return account;
     }
 
+    private IAccountManagement StubClosedRegistration()
+    {
+        var account = Substitute.For<IAccountManagement>();
+        account.RegisterAsync("new@healthspan.dev", "correct-horse")
+            .Returns(new FormResult
+            {
+                Succeeded = false,
+                Code = "registration_closed",
+                ErrorList = ["Registration is closed on this instance."],
+            });
+        Services.AddSingleton(account);
+        return account;
+    }
+
     private IRenderedComponent<Register> RegisterWithReturnUrl(string? returnUrl)
     {
         AuthContext.SetNotAuthorized();
@@ -102,6 +116,43 @@ public class RegisterPageTests : BlazorTestBase
             cut.Markup.Should().NotContain("Iniciar sesión y volver");
             cut.Markup.Should().Contain("You successfully registered.");
         });
+    }
+
+    [Fact]
+    public void Register_Closed_Beta_Explains_The_Invite_Only_Gate_Instead_Of_Raw_Error()
+    {
+        // t_827f1857 / ux-audit §4.3: the API answers 403 registration_closed
+        // for non-allowlisted emails. The user must get a comprehension panel
+        // with a way out — not the raw API copy, not a swallowed generic error.
+        StubClosedRegistration();
+        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var cut = RegisterWithReturnUrl(null);
+
+        // The gate is explained before the user even submits.
+        cut.Markup.Should().Contain("Beta cerrada: el acceso es por invitación.");
+
+        var inputs = cut.FindAll("input");
+        inputs[0].Change("new@healthspan.dev");
+        inputs[1].Change("correct-horse");
+        inputs[2].Change("correct-horse");
+
+        cut.Find("button:contains('Register')").Click();
+
+        cut.WaitForAssertion(() =>
+        {
+            cut.Markup.Should().Contain("Healthspan está en beta con acceso por invitación");
+            cut.Markup.Should().Contain("Solo los emails pre-aprobados pueden crear una cuenta");
+            cut.Find("a[href^='mailto:']").Should().NotBeNull();
+            // The form is replaced by the panel — no dead-end.
+            cut.FindAll("input").Should().BeEmpty();
+            // No raw API copy, no swallowed generic error.
+            cut.Markup.Should().NotContain("Registration is closed");
+            cut.Markup.Should().NotContain("An unknown error");
+        });
+
+        // Way out: the panel CTA returns to login (with the safe default returnUrl).
+        cut.Find("button:contains('Volver a iniciar sesión')").Click();
+        navigationManager.Uri.Should().EndWith("/login?returnUrl=%2Ftraining%2Ftoday");
     }
 
     [Fact]
