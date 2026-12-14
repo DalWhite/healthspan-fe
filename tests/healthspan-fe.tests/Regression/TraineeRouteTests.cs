@@ -54,4 +54,13 @@ public class TraineeRouteTests
         TraineeRoute.TypeDetailsRoute(21, Trainee)
             .Should().Be($"/exercises/types/21/details/{Trainee}");
     }
+
+    [Fact]
+    public void Results_Route_Targets_Results_Page()
+    {
+        TraineeRoute.Results(Trainee)
+            .Should().Be($"/trainees/{Trainee}/results");
+        TraineeRoute.Results("a b/c")
+            .Should().Be("/trainees/a%20b%2Fc/results");
+    }
 }
