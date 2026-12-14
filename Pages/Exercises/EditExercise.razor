@@ -8,24 +8,24 @@
 <PageTitle>@_title</PageTitle>
 
 <PageShell Narrow="true" Class="hs-exercise-edit-page">
-    <PageHeader Title="@ExerciseName" Subtitle="Edit entry">
+    <PageHeader Title="@ExerciseName" Subtitle="Editar entrada">
         <Actions>
             <MudIconButton Icon="@Icons.Material.Filled.ArrowBack"
                            Size="MudBlazor.Size.Small"
                            OnClick="GoBack"
-                           aria-label="Back" />
+                           aria-label="Volver" />
         </Actions>
     </PageHeader>
 
     @if (_isLoading)
     {
-        <LoadingState Message="Loading exercise..." />
+        <LoadingState Message="Cargando ejercicio..." />
     }
     else if (!string.IsNullOrWhiteSpace(_loadError))
     {
-        <ErrorState Title="Couldn't load this exercise"
+        <ErrorState Title="No se pudo cargar este ejercicio"
                     Message="@_loadError"
-                    ActionLabel="Back"
+                    ActionLabel="Volver"
                     OnAction="GoBack" />
     }
     else if (Exercise is not null)
@@ -54,13 +54,13 @@
                         class="hs-exercise-edit-button"
                         disabled="@_isSaving"
                         @onclick="GoBack">
-                    Back
+                    Atrás
                 </button>
                 <button type="button"
                         class="hs-exercise-edit-button is-danger"
                         disabled="@_isSaving"
                         @onclick="OpenDeleteConfirmation">
-                    Delete
+                    Eliminar
                 </button>
             </div>
 
@@ -69,10 +69,10 @@
                 <section class="hs-exercise-delete-confirmation"
                          role="alertdialog"
                          aria-labelledby="delete-exercise-title">
-                    <h2 id="delete-exercise-title">Delete this entry?</h2>
+                    <h2 id="delete-exercise-title">¿Eliminar esta entrada?</h2>
                     <p>
-                        This removes only this logged exercise.
-                        Your workout and exercise library stay intact.
+                        Esto elimina solo este ejercicio registrado.
+                        Tu entreno y tu biblioteca de ejercicios se mantienen intactos.
                     </p>
 
                     <div class="hs-exercise-edit-actions">
@@ -80,13 +80,13 @@
                                 class="hs-exercise-edit-button"
                                 disabled="@_isSaving"
                                 @onclick="CloseDeleteConfirmation">
-                            Cancel
+                            Cancelar
                         </button>
                         <button type="button"
                                 class="hs-exercise-edit-button is-danger-filled"
                                 disabled="@_isSaving"
                                 @onclick="DeleteExerciseAsync">
-                            @(_isSaving ? "Deleting..." : "Delete entry")
+                            @(_isSaving ? "Eliminando..." : "Eliminar entrada")
                         </button>
                     </div>
                 </section>
@@ -110,7 +110,7 @@
     private GetExerciseMetrics? _exerciseMetrics;
     private GetExerciseTypeResource[] _exerciseTypes = [];
     private decimal? _currentUserBodyWeight;
-    private string _title = "Edit exercise";
+    private string _title = "Editar ejercicio";
     private string? _loadError;
     private string? _actionError;
     private bool _isLoading = true;
@@ -119,7 +119,7 @@
     private string ExerciseName
         => Exercise?.Type?.Name is { Length: > 0 } name
             ? name
-            : "Exercise";
+            : "Ejercicio";
 
     protected override async Task OnInitializedAsync()
     {
@@ -146,10 +146,10 @@
             _exerciseTypes = await typesTask ?? [];
             _currentUserBodyWeight = await profileWeightTask;
             Exercise = await exerciseTask
-                ?? throw new InvalidOperationException("The exercise response was empty.");
+                ?? throw new InvalidOperationException("La respuesta del ejercicio estaba vacía.");
             _title = Exercise.Type?.Name is { Length: > 0 } name
-                ? $"Edit {name}"
-                : "Edit exercise";
+                ? $"Editar {name}"
+                : "Editar ejercicio";
             TitleService.Title = _title;
 
             var weightType = Exercise.Type?.WeightType
@@ -191,7 +191,7 @@
         catch
         {
             Exercise = null;
-            _loadError = "Check your connection and try again.";
+            _loadError = "Comprueba tu conexión e inténtalo de nuevo.";
         }
         finally
         {
@@ -204,7 +204,7 @@
         if (Exercise is null
             || !Guid.TryParse(ExerciseId, out var exerciseId))
         {
-            _actionError = "This exercise is unavailable.";
+            _actionError = "Este ejercicio no está disponible.";
             return;
         }
 
@@ -244,7 +244,7 @@
             {
                 _actionError = await HttpProblemDetailsReader.ReadMessageAsync(
                     response,
-                    "Couldn't update this exercise.");
+                    "No se pudo actualizar este ejercicio.");
                 return;
             }
 
@@ -252,7 +252,7 @@
         }
         catch
         {
-            _actionError = "Couldn't update this exercise.";
+            _actionError = "No se pudo actualizar este ejercicio.";
         }
         finally
         {
@@ -272,7 +272,7 @@
 
         if (!_workoutDate.HasValue)
         {
-            _actionError = "Choose a workout date.";
+            _actionError = "Elige una fecha de entreno.";
             return null;
         }
 
@@ -297,7 +297,7 @@
         {
             _actionError = await HttpProblemDetailsReader.ReadMessageAsync(
                 response,
-                "Couldn't prepare the workout for that date.");
+                "No se pudo preparar el entreno para esa fecha.");
             return null;
         }
 
@@ -305,7 +305,7 @@
             .ReadFromJsonAsync<GetWorkoutResource>();
         if (workout is null || workout.Id == Guid.Empty)
         {
-            _actionError = "The workout response was empty.";
+            _actionError = "La respuesta del entreno estaba vacía.";
             return null;
         }
 
@@ -352,7 +352,7 @@
             {
                 _actionError = await HttpProblemDetailsReader.ReadMessageAsync(
                     response,
-                    "Couldn't delete this exercise.");
+                    "No se pudo eliminar este ejercicio.");
                 return;
             }
 
@@ -360,7 +360,7 @@
         }
         catch
         {
-            _actionError = "Couldn't delete this exercise.";
+            _actionError = "No se pudo eliminar este ejercicio.";
         }
         finally
         {

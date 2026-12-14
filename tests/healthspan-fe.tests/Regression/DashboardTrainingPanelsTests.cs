@@ -216,8 +216,8 @@ public class DashboardTrainingPanelsTests : BlazorTestBase
 
         cut.WaitForAssertion(() =>
         {
-            Assert.Contains("Training overview unavailable", cut.Markup);
-            Assert.Contains("Needs attention", cut.Markup);
+            Assert.Contains("Resumen de entrenamiento no disponible", cut.Markup);
+            Assert.Contains("Requiere atención", cut.Markup);
             Assert.DoesNotContain("Health information could not be loaded.", cut.Markup);
         });
     }

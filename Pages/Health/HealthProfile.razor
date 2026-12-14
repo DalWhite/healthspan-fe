@@ -3,15 +3,15 @@
 @inject TitleService TitleService
 @inject ISnackbar Snackbar
 
-<PageTitle>Personal profile</PageTitle>
+<PageTitle>Perfil personal</PageTitle>
 
 <PageShell Narrow="true" Class="hs-personal-profile-page">
-    <PageHeader Title="Personal profile"
-                Subtitle="Date of birth and biological sex adjust health ranges." />
+    <PageHeader Title="Perfil personal"
+                Subtitle="La fecha de nacimiento y el sexo biológico ajustan los rangos de salud." />
 
     @if (_isLoading)
     {
-        <LoadingState Message="Loading profile..." />
+        <LoadingState Message="Cargando perfil..." />
     }
     else
     {
@@ -28,12 +28,12 @@
             <div class="hs-personal-profile-grid">
                 <MudTextField @bind-Value="_name"
                               id="health-profile-name"
-                              Label="Name"
+                              Label="Nombre"
                               Variant="Variant.Outlined"
                               Margin="Margin.Dense"
                               MaxLength="100" />
 
-                <MudDatePicker Label="Date of birth"
+                <MudDatePicker Label="Fecha de nacimiento"
                                id="health-profile-date-of-birth"
                                Date="_dateOfBirth"
                                DateChanged="OnDateOfBirthChanged"
@@ -49,19 +49,19 @@
 
                 <MudSelect T="HealthBiologicalSex"
                            id="health-profile-biological-sex"
-                           Label="Biological sex"
+                           Label="Sexo biológico"
                            @bind-Value="_biologicalSex"
                            Variant="Variant.Outlined"
                            Margin="Margin.Dense">
-                    <MudSelectItem Value="HealthBiologicalSex.Unknown">Not specified</MudSelectItem>
-                    <MudSelectItem Value="HealthBiologicalSex.Female">Female</MudSelectItem>
-                    <MudSelectItem Value="HealthBiologicalSex.Male">Male</MudSelectItem>
+                    <MudSelectItem Value="HealthBiologicalSex.Unknown">Sin especificar</MudSelectItem>
+                    <MudSelectItem Value="HealthBiologicalSex.Female">Mujer</MudSelectItem>
+                    <MudSelectItem Value="HealthBiologicalSex.Male">Hombre</MudSelectItem>
                 </MudSelect>
 
                 <MudNumericField T="int?"
                                  @bind-Value="_heightCm"
                                  id="health-profile-height-cm"
-                                 Label="Height (cm)"
+                                 Label="Altura (cm)"
                                  Min="80"
                                  Max="250"
                                  Variant="Variant.Outlined"
@@ -70,7 +70,7 @@
                 <MudNumericField T="int?"
                                  @bind-Value="_weightKg"
                                  id="health-profile-weight-kg"
-                                 Label="Current weight (kg)"
+                                 Label="Peso actual (kg)"
                                  Min="20"
                                  Max="500"
                                  Variant="Variant.Outlined"
@@ -82,7 +82,7 @@
                            Color="Color.Primary"
                            Disabled="_isSaving || _dateOfBirthError is not null"
                            OnClick="SaveAsync">
-                    @(_isSaving ? "Saving..." : "Save")
+                    @(_isSaving ? "Guardando..." : "Guardar")
                 </MudButton>
             </div>
         </div>
@@ -129,7 +129,7 @@
         }
         catch
         {
-            _errorMessage = "Profile could not be loaded.";
+            _errorMessage = "No se pudo cargar el perfil.";
         }
         finally
         {
@@ -212,22 +212,22 @@
             _loadedBiologicalSex = saved.BiologicalSex;
             Snackbar.Add(
                 rangeInputsChanged
-                    ? "Profile saved. Blood test ranges refreshed."
-                    : "Profile saved.",
+                    ? "Perfil guardado. Rangos de analítica actualizados."
+                    : "Perfil guardado.",
                 Severity.Success);
         }
         catch (HealthApiException ex)
             when (ex.Code == "date_of_birth_invalid")
         {
             // Backend rule mapped back onto the field. The typed date stays in
-            // the picker, so nothing the user wrote is lost.
-            _dateOfBirthError = string.IsNullOrWhiteSpace(ex.Message)
-                ? "Date of birth must be a date before today."
-                : ex.Message;
+            // the picker, so nothing the user wrote is lost. The backend detail
+            // text is English diagnostic data; the code is the contract and the
+            // UI only ever shows fixed Spanish copy.
+            _dateOfBirthError = "La fecha de nacimiento debe ser anterior a hoy.";
         }
         catch
         {
-            _errorMessage = "Profile could not be saved.";
+            _errorMessage = "No se pudo guardar el perfil.";
         }
         finally
         {

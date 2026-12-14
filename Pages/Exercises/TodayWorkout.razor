@@ -1296,20 +1296,20 @@
             if (!response.IsSuccessStatusCode)
             {
                 Snackbar.Add(
-                    "The training intent could not be saved. It will retry on the next sync.",
+                    "No se pudo guardar el entrenamiento. Se reintentará en la siguiente sincronización.",
                     Severity.Warning);
             }
         }
         catch (HttpRequestException)
         {
             Snackbar.Add(
-                "The training intent could not be saved. It will retry on the next sync.",
+                "No se pudo guardar el entrenamiento. Se reintentará en la siguiente sincronización.",
                 Severity.Warning);
         }
         catch (TaskCanceledException)
         {
             Snackbar.Add(
-                "Saving took too long. It will retry on the next sync.",
+                "Tardó demasiado en guardarse. Se reintentará en la siguiente sincronización.",
                 Severity.Warning);
         }
     }

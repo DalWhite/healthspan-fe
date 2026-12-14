@@ -45,7 +45,7 @@
             : "SIN CONEXIÓN",
         SyncUiStatus.Pending => $"PENDIENTE ({SyncStatus.PendingCount})",
         SyncUiStatus.Problem => "PROBLEMA (reintentar)",
-        _ => "SYNCED"
+        _ => "Sincronizado"
     };
 
     private string Tooltip => Status switch

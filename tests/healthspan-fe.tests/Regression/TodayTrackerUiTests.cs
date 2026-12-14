@@ -63,7 +63,7 @@ public class TodayTrackerUiTests : BlazorTestBase
                     {
                         "id": "{{workoutId}}",
                         "date": "{{DateTime.Today:yyyy-MM-dd}}",
-                        "type": "Training",
+                        "type": "Entrenamiento",
                         "exercises": [],
                         "blocks": [],
                         "recentExerciseTypeIds": []
@@ -113,7 +113,7 @@ public class TodayTrackerUiTests : BlazorTestBase
                 {
                     "id": "{{workoutId}}",
                     "date": "{{DateTime.Today:yyyy-MM-dd}}",
-                    "type": "Training",
+                    "type": "Entrenamiento",
                     "exercises": [],
                     "blocks": [
                         { "id": "{{blockId}}", "order": 1, "type": "Superset", "label": null, "rounds": 4, "exercises": [] }
@@ -128,7 +128,7 @@ public class TodayTrackerUiTests : BlazorTestBase
                 {
                     "id": "{{workoutId}}",
                     "date": "{{DateTime.Today:yyyy-MM-dd}}",
-                    "type": "Training",
+                    "type": "Entrenamiento",
                     "exercises": [],
                     "blocks": [],
                     "recentExerciseTypeIds": []
@@ -156,7 +156,7 @@ public class TodayTrackerUiTests : BlazorTestBase
                         {
                             "id": "{{workoutId}}",
                             "date": "{{DateTime.Today:yyyy-MM-dd}}",
-                            "type": "Training",
+                            "type": "Entrenamiento",
                             "exercises": [],
                             "blocks": [
                                 { "id": "{{blockId}}", "order": 1, "type": "Superset", "label": null, "rounds": 4, "exercises": [] }
@@ -213,7 +213,7 @@ public class TodayTrackerUiTests : BlazorTestBase
                     {
                         "id": "{{workoutId}}",
                         "date": "{{DateTime.Today:yyyy-MM-dd}}",
-                        "type": "Training",
+                        "type": "Entrenamiento",
                         "goal": "Power",
                         "modality": "Pliometria",
                         "exercises": [
@@ -282,7 +282,7 @@ public class TodayTrackerUiTests : BlazorTestBase
                     {
                         "id": "{{workoutId}}",
                         "date": "{{DateTime.Today:yyyy-MM-dd}}",
-                        "type": "Training",
+                        "type": "Entrenamiento",
                         "exercises": [
                             {
                                 "id": "{{Guid.NewGuid()}}",
@@ -334,7 +334,7 @@ public class TodayTrackerUiTests : BlazorTestBase
                     {
                         "id": "{{workoutId}}",
                         "date": "2026-10-20T00:00:00",
-                        "type": "Training",
+                        "type": "Entrenamiento",
                         "goal": "Hypertrophy",
                         "modality": "Fuerza",
                         "perceivedFatigue": 4,
@@ -349,7 +349,7 @@ public class TodayTrackerUiTests : BlazorTestBase
                 {
                     "id": "{{workoutId}}",
                     "date": "2026-10-20T00:00:00",
-                    "type": "Training",
+                    "type": "Entrenamiento",
                     "goal": "Hypertrophy",
                     "modality": "Fuerza",
                     "perceivedFatigue": 4,
@@ -391,9 +391,9 @@ public class TodayTrackerUiTests : BlazorTestBase
         cut.WaitForAssertion(() =>
         {
             // Trust infrastructure: the intent is visible without opening the workout.
-            cut.Markup.Should().Contain("Strength");
-            cut.Markup.Should().Contain("Build muscle");
-            cut.Markup.Should().Contain("Fatigue 4/5");
+            cut.Markup.Should().Contain("Fuerza");
+            cut.Markup.Should().Contain("Hipertrofia");
+            cut.Markup.Should().Contain("Fatiga 4/5");
         }, TimeSpan.FromSeconds(10));
 
         // Un solo clic, como el usuario: el toggle carga los detalles y
@@ -406,7 +406,7 @@ public class TodayTrackerUiTests : BlazorTestBase
         {
             cut.FindAll(".hs-workout-block-type")
                 .Select(node => node.TextContent.Trim())
-                .Should().Contain("Superset");
+                .Should().Contain("Superserie");
             cut.FindAll(".hs-workout-block-rounds")
                 .Select(node => node.TextContent.Trim())
                 .Should().Contain("4 rounds");

@@ -2,15 +2,15 @@
 @using Healthspan.Authentication
 @inject IAccountManagement Acct
 
-<PageTitle>Logout</PageTitle>
-<h1 class="hs-page-title">Signing out</h1>
+<PageTitle>Cerrar sesión</PageTitle>
+<h1 class="hs-page-title">Cerrando sesión</h1>
 
 <AuthorizeView @ref="authView">
     <Authorized>
-        <div class="alert alert-info">Logging you out...</div>
+        <div class="alert alert-info">Cerrando tu sesión...</div>
     </Authorized>
     <NotAuthorized>
-        <div class="alert alert-success">You're logged out. <a href="/login">Log in.</a></div>
+        <div class="alert alert-success">Tu sesión se ha cerrado. <a href="/login">Inicia sesión.</a></div>
     </NotAuthorized>
 </AuthorizeView>
 

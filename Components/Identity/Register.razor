@@ -5,14 +5,15 @@
 @inject IAccountManagement Acct
 @inject NavigationManager Navigation
 
-<PageTitle>Register</PageTitle>
+<PageTitle>Crear cuenta</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.Small" Class="mt-4">
-    <h1 class="hs-page-title">Register</h1>
+    <h1 class="hs-page-title">Crear cuenta</h1>
+    <MudText Typo="Typo.body2" Class="mt-1">Beta cerrada: el acceso es por invitación.</MudText>
 
     <AuthorizeView>
         <Authorized>
-            <MudAlert Severity="Severity.Success">You're already logged in as @context.User.Identity?.Name.</MudAlert>
+            <MudAlert Severity="Severity.Success">Ya has iniciado sesión como @context.User.Identity?.Name.</MudAlert>
         </Authorized>
         <NotAuthorized>
             @if (success)
@@ -41,9 +42,29 @@
                 else
                 {
                     <MudAlert Severity="Severity.Success">
-                        You successfully registered. Now you can <MudLink Href="login">login</MudLink>.
+                        Te has registrado correctamente. Ya puedes <MudLink Href="login">iniciar sesión</MudLink>.
                     </MudAlert>
                 }
+            }
+            else if (registrationClosed)
+            {
+                @* Closed beta (t_827f1857): the API answers 403
+                   registration_closed for non-allowlisted emails. Explain the
+                   gate and offer a way out instead of raw API copy. *@
+                <MudAlert Severity="Severity.Info" Class="hs-register-beta">
+                    <div class="hs-register-beta-title"><strong>Healthspan está en beta con acceso por invitación</strong></div>
+                    <div class="mt-2">
+                        Solo los emails pre-aprobados pueden crear una cuenta. Si recibiste una
+                        invitación, vuelve a intentarlo con el email de tu invitación.
+                    </div>
+                    <div class="mt-2">
+                        ¿Aún no tienes invitación?
+                        <a href="@BetaAccessMailto">Escríbenos para solicitar acceso</a>.
+                    </div>
+                    <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Primary"
+                               FullWidth="true" Class="mt-3"
+                               OnClick="GoToLoginWithReturnUrl">Volver a iniciar sesión</MudButton>
+                </MudAlert>
             }
             else
             {
@@ -55,18 +76,18 @@
                     }
                 }
                 <MudForm>
-                    <MudTextField Label="Email" Required="true" Placeholder="Enter your email address"
+                    <MudTextField Label="Correo electrónico" Required="true" Placeholder="Introduce tu correo electrónico"
                         Variant="Variant.Outlined" @bind-Value="email" InputType="InputType.Email" />
-                    <MudTextField Label="Password" Required="true" Placeholder="Enter your password"
+                    <MudTextField Label="Contraseña" Required="true" Placeholder="Introduce tu contraseña"
                         Variant="Variant.Outlined" InputType="@PasswordInput" Adornment="Adornment.End"
                         AdornmentIcon="@PasswordInputIcon" @bind-Value="password" Class="mt-2"
                         OnAdornmentClick="@ButtonTestclick" />
-                    <MudTextField Label="Retype password" Required="true" Placeholder="Re-enter your password"
+                    <MudTextField Label="Repetir contraseña" Required="true" Placeholder="Vuelve a introducir tu contraseña"
                         Variant="Variant.Outlined" InputType="@PasswordInput" Adornment="Adornment.End"
                         AdornmentIcon="@PasswordInputIcon" @bind-Value="confirmPassword" Class="mt-2"
                         OnAdornmentClick="@ButtonTestclick" />
                     <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Primary" OnClick="DoRegisterAsync" Class="mt-4">
-                        Register</MudButton>
+                        Crear cuenta</MudButton>
                 </MudForm>
             }
         </NotAuthorized>
@@ -76,6 +97,7 @@
 
 @code {
     private bool success, errors;
+    private bool registrationClosed;
     private string email = string.Empty;
     private string password = string.Empty;
     private string confirmPassword = string.Empty;
@@ -83,6 +105,13 @@
     bool isShow;
     InputType PasswordInput = InputType.Password;
     string PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
+
+    // Beta access-request contact (t_827f1857): the owner address from the API
+    // allowlist (healthspan-api appsettings Auth:AllowedAccounts). Swap for a
+    // dedicated support address when one exists.
+    private const string BetaAccessEmail = "david.alblanco@gmail.com";
+    private string BetaAccessMailto =>
+        $"mailto:{BetaAccessEmail}?subject={Uri.EscapeDataString("Solicitud de acceso a la beta de Healthspan")}";
 
     // D3: returnUrl arrives from the contextual login link and is validated
     // with the same rule as login (safe internal path only).
@@ -112,13 +141,13 @@
     }
     public async Task DoRegisterAsync()
     {
-        success = errors = false;
+        success = errors = registrationClosed = false;
         errorList = [];
 
         if (string.IsNullOrWhiteSpace(email))
         {
             errors = true;
-            errorList = ["Email is required."];
+            errorList = ["El correo electrónico es obligatorio."];
 
             return;
         }
@@ -126,7 +155,7 @@
         if (string.IsNullOrWhiteSpace(password))
         {
             errors = true;
-            errorList = ["Password is required."];
+            errorList = ["La contraseña es obligatoria."];
 
             return;
         }
@@ -134,7 +163,7 @@
         if (string.IsNullOrWhiteSpace(confirmPassword))
         {
             errors = true;
-            errorList = ["Please confirm your password."];
+            errorList = ["Confirma tu contraseña."];
 
             return;
         }
@@ -142,7 +171,7 @@
         if (password != confirmPassword)
         {
             errors = true;
-            errorList = ["Passwords don't match."];
+            errorList = ["Las contraseñas no coinciden."];
 
             return;
         }
@@ -154,10 +183,64 @@
             success = true;
             email = password = confirmPassword = string.Empty;
         }
+        else if (result.Code == "registration_closed")
+        {
+            // Closed beta: dedicated panel, never the raw API copy.
+            registrationClosed = true;
+        }
         else
         {
             errors = true;
-            errorList = result.ErrorList;
+            errorList = result.ErrorList.Select(DescribeRegisterError).Distinct().ToArray();
         }
+    }
+
+    // Identity returns generic validation wording. Restate each problem in
+    // plain language with the fix; unknown messages degrade to the raw copy.
+    private static string DescribeRegisterError(string serverError)
+    {
+        if (string.IsNullOrWhiteSpace(serverError))
+        {
+            return "No pudimos crear tu cuenta. Revisa tus datos e inténtalo de nuevo.";
+        }
+
+        if (serverError.Contains("non-alphanumeric", StringComparison.OrdinalIgnoreCase))
+        {
+            return "La contraseña debe incluir al menos un carácter especial.";
+        }
+
+        if (serverError.Contains("digit", StringComparison.OrdinalIgnoreCase))
+        {
+            return "La contraseña debe incluir al menos un número.";
+        }
+
+        if (serverError.Contains("uppercase", StringComparison.OrdinalIgnoreCase))
+        {
+            return "La contraseña debe incluir al menos una letra mayúscula.";
+        }
+
+        if (serverError.Contains("lowercase", StringComparison.OrdinalIgnoreCase))
+        {
+            return "La contraseña debe incluir al menos una letra minúscula.";
+        }
+
+        if (serverError.Contains("at least", StringComparison.OrdinalIgnoreCase) &&
+            serverError.Contains("characters", StringComparison.OrdinalIgnoreCase))
+        {
+            return "La contraseña debe tener al menos 6 caracteres.";
+        }
+
+        if (serverError.Contains("invalid email", StringComparison.OrdinalIgnoreCase))
+        {
+            return "El correo electrónico no es válido.";
+        }
+
+        if (serverError.Contains("already taken", StringComparison.OrdinalIgnoreCase) ||
+            serverError.Contains("already registered", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Ese correo ya tiene una cuenta. Inicia sesión con él.";
+        }
+
+        return serverError;
     }
 }

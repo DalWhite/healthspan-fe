@@ -76,7 +76,7 @@ public class CatalogConsumerRegressionTests : BlazorTestBase
     {
         // Review finding 3: an edit form whose parent type sits beyond page 1
         // used to validate the blur against the first page only and flag
-        // "The selected parent exercise type does not exist." over valid data.
+        // "El tipo de ejercicio padre seleccionado no existe." over valid data.
         MockPagedCatalog(MockHttp, TimeSpan.FromMilliseconds(400));
 
         var cut = Render<ExerciseTypeForm>(parameters => parameters
@@ -92,7 +92,7 @@ public class CatalogConsumerRegressionTests : BlazorTestBase
             .Should().BeTrue("the slim first page must paint before hydration completes");
 
         var parentInput = cut.FindAll(".mud-select")
-            .First(select => select.TextContent.Contains("Variation Of"))
+            .First(select => select.TextContent.Contains("Variación de"))
             .QuerySelector("input")!;
         parentInput.Blur();
 
@@ -106,7 +106,7 @@ public class CatalogConsumerRegressionTests : BlazorTestBase
 
         (await WaitUntil(() => appState.ExerciseTypesHydrated))
             .Should().BeTrue("background hydration must finish");
-        cut.Markup.Should().NotContain("does not exist",
+        cut.Markup.Should().NotContain("no existe",
             "a parent resolved from the full catalog must never show a parent error");
     }
 
@@ -132,7 +132,7 @@ public class CatalogConsumerRegressionTests : BlazorTestBase
             .Should().BeTrue("hydration must complete in background");
 
         cut.FindAll("button")
-            .First(button => button.TextContent.Contains("Filter"))
+            .First(button => button.TextContent.Contains("Filtrar"))
             .Click();
 
         ExerciseFilterDialog dialog = null!;

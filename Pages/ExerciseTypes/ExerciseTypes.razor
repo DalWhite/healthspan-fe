@@ -3,16 +3,16 @@
 @page "/training/library"
 @inject NavigationManager NavigationManager
 
-<PageTitle>Exercise Library</PageTitle>
+<PageTitle>Biblioteca</PageTitle>
 
 <PageShell>
-    <PageHeader Title="Exercise Library">
+    <PageHeader Title="Biblioteca">
         <Actions>
             <MudButton Variant="Variant.Filled"
                        Color="MudBlazor.Color.Primary"
                        StartIcon="@Icons.Material.Filled.Add"
                        OnClick="GoToCreate">
-                New exercise
+                Nuevo ejercicio
             </MudButton>
         </Actions>
     </PageHeader>
@@ -23,7 +23,7 @@
 @code {
     protected override void OnInitialized()
     {
-        TitleService.Title = "Exercise Library";
+        TitleService.Title = "Biblioteca";
     }
 
     private void GoToCreate()

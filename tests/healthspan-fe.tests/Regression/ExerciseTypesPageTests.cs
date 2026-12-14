@@ -27,8 +27,8 @@ public class ExerciseTypesPageTests : BlazorTestBase
         {
             cut.Markup.Should().Contain("Sit Up");
             cut.Markup.Should().Contain("bodyweight");
-            cut.Markup.Should().Contain("1 exercise");
-            cut.Markup.Should().Contain("Filters");
+            cut.Markup.Should().Contain("1 variante");
+            cut.Markup.Should().Contain("Filtros");
             cut.FindAll(".exercise-card").Should().HaveCount(1);
 
             // DESIGN.md §5.6: the card is one tap target — photo, canonical
@@ -42,9 +42,9 @@ public class ExerciseTypesPageTests : BlazorTestBase
             card.QuerySelector("img").GetAttribute("loading").Should().Be("lazy");
             card.QuerySelector("img").GetAttribute("decoding").Should().Be("async");
             cut.Find(".hs-et-card-meta").TextContent
-                .Should().Contain("1 variation", "variation count, not variation chips");
+                .Should().Contain("1 variante", "variation count, not variation chips");
 
-            cut.FindAll("button[aria-label='View stats']").Should().BeEmpty();
+            cut.FindAll("button[aria-label^='Ver estadísticas']").Should().BeEmpty();
             cut.FindAll(".hs-et-card-menu").Should().BeEmpty();
             cut.FindAll(".hs-et-variation-toggle").Should().BeEmpty();
             cut.FindAll("button[aria-label='Create exercise for today']").Should().BeEmpty();
@@ -59,13 +59,13 @@ public class ExerciseTypesPageTests : BlazorTestBase
         ConfigureCatalogResponses();
         var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
 
-        var search = cut.WaitForElement("input[placeholder='Search exercises, variations, or tags...']");
+        var search = cut.WaitForElement("input[placeholder='Busca ejercicios, variaciones o etiquetas...']");
         search.Input("not-in-this-catalog");
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("No matching exercises");
-            cut.Markup.Should().Contain("Clear filters");
+            cut.Markup.Should().Contain("Sin coincidencias");
+            cut.Markup.Should().Contain("Borrar filtros");
             cut.FindAll(".exercise-card").Should().BeEmpty();
         });
     }
@@ -81,7 +81,7 @@ public class ExerciseTypesPageTests : BlazorTestBase
         var cut = Render<
             healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         var search = cut.WaitForElement(
-            "input[placeholder='Search exercises, variations, or tags...']");
+            "input[placeholder='Busca ejercicios, variaciones o etiquetas...']");
         var appState = Services.GetRequiredService<AppStateService>();
         search.Input("Romanian");
 
@@ -103,7 +103,7 @@ public class ExerciseTypesPageTests : BlazorTestBase
 
         restored.WaitForAssertion(() =>
             restored.Find(
-                    "input[placeholder='Search exercises, variations, or tags...']")
+                    "input[placeholder='Busca ejercicios, variaciones o etiquetas...']")
                 .GetAttribute("value")
                 .Should().Be("Romanian"));
     }
@@ -154,7 +154,7 @@ public class ExerciseTypesPageTests : BlazorTestBase
 
         renderer.WaitForAssertion(() =>
         {
-            renderer.Markup.Should().Contain("Name is required.");
+            renderer.Markup.Should().Contain("El nombre es obligatorio.");
             renderer.Markup.Should().Contain("mud-input-error");
         }, timeout: TimeSpan.FromSeconds(10));
     }
@@ -172,7 +172,7 @@ public class ExerciseTypesPageTests : BlazorTestBase
 
         renderer.WaitForAssertion(() =>
         {
-            renderer.Markup.Should().Contain("Name must be at least 2 characters.");
+            renderer.Markup.Should().Contain("El nombre debe tener al menos 2 caracteres.");
         }, timeout: TimeSpan.FromSeconds(10));
     }
 
@@ -190,7 +190,7 @@ public class ExerciseTypesPageTests : BlazorTestBase
         // Debounced uniqueness check must surface the specific error next to the field.
         renderer.WaitForAssertion(() =>
         {
-            renderer.Markup.Should().Contain("'sit up' already exists. Pick a different name.");
+            renderer.Markup.Should().Contain("'sit up' ya existe. Elige otro nombre.");
         }, timeout: TimeSpan.FromSeconds(10));
     }
 
@@ -308,10 +308,10 @@ public class ExerciseTypesPageTests : BlazorTestBase
 
         renderer.WaitForAssertion(() =>
         {
-            renderer.Markup.Should().Contain("Select at least one primary muscle.");
+            renderer.Markup.Should().Contain("Selecciona al menos un músculo primario.");
             // The error must sit on the field control itself (inline), not in a card/snackbar alert.
             renderer.FindAll("div.mud-input-control.mud-input-error")
-                .Should().Contain(e => e.TextContent.Contains("Select at least one primary muscle."));
+                .Should().Contain(e => e.TextContent.Contains("Selecciona al menos un músculo primario."));
             renderer.FindAll(".mud-alert").Should().BeEmpty();
         }, timeout: TimeSpan.FromSeconds(20));
     }
@@ -326,7 +326,7 @@ public class ExerciseTypesPageTests : BlazorTestBase
         // Leave the muscles empty and leave the field: the inline error must appear on blur.
         BlurPrimaryMuscleSelect(renderer);
         renderer.WaitForAssertion(() =>
-            renderer.Markup.Should().Contain("Select at least one primary muscle."),
+            renderer.Markup.Should().Contain("Selecciona al menos un músculo primario."),
             timeout: TimeSpan.FromSeconds(20));
 
         // Make the name valid, then attempt to save.
@@ -337,9 +337,9 @@ public class ExerciseTypesPageTests : BlazorTestBase
 
         renderer.WaitForAssertion(() =>
         {
-            renderer.Markup.Should().Contain("Select at least one primary muscle.");
+            renderer.Markup.Should().Contain("Selecciona al menos un músculo primario.");
             renderer.FindAll("div.mud-input-control.mud-input-error")
-                .Should().Contain(e => e.TextContent.Contains("Select at least one primary muscle."));
+                .Should().Contain(e => e.TextContent.Contains("Selecciona al menos un músculo primario."));
             renderer.FindAll(".mud-alert").Should().BeEmpty();
         }, timeout: TimeSpan.FromSeconds(20));
 
@@ -361,7 +361,7 @@ public class ExerciseTypesPageTests : BlazorTestBase
         renderer.WaitForAssertion(() =>
         {
             renderer.FindAll("div.mud-input-control.mud-input-error")
-                .Should().NotContain(e => e.TextContent.Contains("Select at least one primary muscle."));
+                .Should().NotContain(e => e.TextContent.Contains("Selecciona al menos un músculo primario."));
         }, timeout: TimeSpan.FromSeconds(20));
     }
 
@@ -446,7 +446,7 @@ public class ExerciseTypesPageTests : BlazorTestBase
         renderer.WaitForAssertion(() =>
         {
             saveButton = renderer.FindAll("button")
-                .First(button => button.TextContent.Contains("Save Form"));
+                .First(button => button.TextContent.Contains("Guardar formulario"));
         }, timeout: TimeSpan.FromSeconds(10));
         saveButton.Click();
     }
@@ -460,7 +460,7 @@ public class ExerciseTypesPageTests : BlazorTestBase
     private static void WaitForSaveFormEnabled(Bunit.IRenderedComponent<Bunit.Rendering.ContainerFragment> renderer)
         => renderer.WaitForAssertion(
             () => renderer.FindAll("button")
-                .First(button => button.TextContent.Contains("Save Form"))
+                .First(button => button.TextContent.Contains("Guardar formulario"))
                 .HasAttribute("disabled").Should().BeFalse(),
             timeout: TimeSpan.FromSeconds(15));
 

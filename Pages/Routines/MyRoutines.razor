@@ -9,25 +9,25 @@
    explanations the coach wrote show up exactly as written. *@
 
 <PageShell>
-    <PageHeader Title="My routines"
-                Subtitle="Training plans your coach assigned to you. Follow them in Training › Today." />
+    <PageHeader Title="Mis rutinas"
+                Subtitle="Planes de entrenamiento que tu coach te asignó. Sígelos en Entrenamiento › Hoy." />
 
     @if (_loading)
     {
-        <LoadingState Message="Loading routines..." />
+        <LoadingState Message="Cargando rutinas..." />
     }
     else if (_error is not null)
     {
-        <ErrorState Title="Couldn't load your routines"
+        <ErrorState Title="No se pudieron cargar tus rutinas"
                     Message="@_error"
-                    ActionLabel="Retry"
+                    ActionLabel="Reintentar"
                     OnAction="LoadAsync" />
     }
     else if (_routines.Count == 0)
     {
         <EmptyState Icon="@Icons.Material.Filled.CalendarViewDay"
-                    Title="No routines yet"
-                    Subtitle="Your coach can assign one to you." />
+                    Title="Aún no hay rutinas"
+                    Subtitle="Tu coach puede asignarte una." />
     }
     else
     {
@@ -87,7 +87,7 @@
             {
                 _error = await HttpProblemDetailsReader.ReadMessageAsync(
                     response,
-                    "Your routines could not be loaded.");
+                    "No se pudieron cargar tus rutinas.");
                 return;
             }
 
@@ -96,11 +96,11 @@
         }
         catch (HttpRequestException)
         {
-            _error = "Your routines could not be loaded. Check your connection and try again.";
+            _error = "No se pudieron cargar tus rutinas. Comprueba tu conexión e inténtalo de nuevo.";
         }
         catch (TaskCanceledException)
         {
-            _error = "Loading your routines took too long. Please try again.";
+            _error = "Tardó demasiado en cargar tus rutinas. Inténtalo de nuevo.";
         }
         finally
         {

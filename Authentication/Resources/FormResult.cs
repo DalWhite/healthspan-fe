@@ -14,4 +14,11 @@ public class FormResult
     /// On failure, the problem details are parsed and returned in this array.
     /// </summary>
     public string[] ErrorList { get; set; } = [];
+
+    /// <summary>
+    /// Machine-readable code from the API problem details (e.g.
+    /// "registration_closed"), so the UI can render a purpose-built state
+    /// instead of raw API copy. Null when the API sends none.
+    /// </summary>
+    public string? Code { get; set; }
 }

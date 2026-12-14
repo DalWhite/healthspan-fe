@@ -135,15 +135,15 @@ public class NavigationFlowTests : BlazorTestBase
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("Health");
-            cut.Markup.Should().Contain("Training");
+            cut.Markup.Should().Contain("Salud");
+            cut.Markup.Should().Contain("Entrenamiento");
             // DESIGN.md §4: user-task terminology, no internal concepts.
             cut.Markup.Should().Contain("Hoy");
             cut.Markup.Should().Contain("Historial");
             cut.Markup.Should().Contain("Biblioteca");
-            cut.Markup.Should().Contain("Personal Profile");
-            cut.Markup.Should().Contain("Insights");
-            cut.Markup.Should().Contain("Account &amp; Settings");
+            cut.Markup.Should().Contain("Perfil personal");
+            cut.Markup.Should().Contain("Progreso");
+            cut.Markup.Should().Contain("Cuenta y ajustes");
             cut.FindAll("a").Should().Contain(link => link.GetAttribute("href") == "training/today");
             cut.FindAll("a").Should().Contain(link => link.GetAttribute("href") == "training/history");
             cut.FindAll("a").Should().Contain(link => link.GetAttribute("href") == "training/library");

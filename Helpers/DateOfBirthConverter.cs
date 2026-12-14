@@ -33,7 +33,7 @@ public sealed class DateOfBirthConverter : IReversibleConverter<DateTime?, strin
     public static DateTime MaxDateOfBirth => DateTime.Today.AddDays(-1);
 
     public const string UnparseableMessage =
-        "Enter a real date, for example 15/05/1990";
+        "Introduce una fecha real, por ejemplo 15/05/1990";
 
     /// <summary>
     /// Typed-error state. The page reads it after TextChanged to surface the
@@ -63,12 +63,12 @@ public sealed class DateOfBirthConverter : IReversibleConverter<DateTime?, strin
 
         if (date.Value.Date > MaxDateOfBirth)
         {
-            return "Date of birth must be a date before today.";
+            return "La fecha de nacimiento debe ser anterior a hoy.";
         }
 
         if (date.Value.Date < MinDateOfBirth)
         {
-            return $"Date of birth must be {MinDateOfBirth:yyyy-MM-dd} or later.";
+            return $"La fecha de nacimiento debe ser posterior a {MinDateOfBirth:yyyy-MM-dd}.";
         }
 
         return null;

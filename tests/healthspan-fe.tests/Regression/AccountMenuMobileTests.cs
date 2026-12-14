@@ -52,7 +52,7 @@ public class AccountMenuMobileTests : BlazorTestBase
             "the mobile sheet rules hang off the popover class; without it the menu falls back to the desktop dropdown");
 
         var button = cut.Find(".hs-topbar-account button");
-        button.GetAttribute("aria-label").Should().Be("Account and health sections",
+        button.GetAttribute("aria-label").Should().Be("Secciones de cuenta y salud",
             "the account button is icon-only; MudMenu has no AriaLabel parameter so the name must sit on the button itself");
     }
 
