@@ -136,7 +136,7 @@ public sealed class LocalMutator
             var block = await ResolveBlockAsync(blockById);
             if (block is null)
             {
-                return Problem(HttpStatusCode.NotFound, "Block not found.");
+                return Problem(HttpStatusCode.NotFound, "Bloque no encontrado.");
             }
 
             return await DeleteBlockAsync(block);
@@ -230,7 +230,7 @@ public sealed class LocalMutator
             var exercise = await ResolveExerciseAsync(exerciseById);
             if (exercise is null)
             {
-                return Problem(HttpStatusCode.NotFound, "Exercise not found.");
+                return Problem(HttpStatusCode.NotFound, "Ejercicio no encontrado.");
             }
 
             await _store.MarkExerciseDeletedAsync(exercise.ClientId);
@@ -323,7 +323,7 @@ public sealed class LocalMutator
     {
         if (body is null)
         {
-            return Problem(HttpStatusCode.BadRequest, "Invalid workout payload.");
+            return Problem(HttpStatusCode.BadRequest, "Datos del entreno no válidos.");
         }
 
         if (body.Goal is not null && TrainingIntent.ParseGoal(body.Goal) is null)
@@ -577,7 +577,7 @@ public sealed class LocalMutator
 
         if (exercise is null)
         {
-            return Problem(HttpStatusCode.NotFound, "Exercise not found.");
+            return Problem(HttpStatusCode.NotFound, "Ejercicio no encontrado.");
         }
 
         exercise.Series = body!.Series ?? exercise.Series;

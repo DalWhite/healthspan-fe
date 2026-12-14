@@ -134,7 +134,7 @@
     {
         var confirmed = await DialogService.ShowMessageBox(
             "Eliminar ejercicio",
-            $"Permanently delete '{_et?.Name}'? This action cannot be undone.",
+            $"¿Eliminar '{_et?.Name}' de forma permanente? Esta acción no se puede deshacer.",
             yesText: "Eliminar",
             cancelText: "Cancelar");
 

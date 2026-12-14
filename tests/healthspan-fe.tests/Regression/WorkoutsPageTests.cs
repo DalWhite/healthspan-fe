@@ -123,7 +123,7 @@ public class WorkoutsPageTests : BlazorTestBase
         cut.WaitForAssertion(() =>
         {
             cut.Markup.Should().Contain("Bench Press");
-            cut.Markup.Should().Contain("4 sets × 8 reps");
+            cut.Markup.Should().Contain("4 series × 8 repeticiones");
             cut.Markup.Should().Contain("80.0 kg");
             cut.Find("a.hs-workout-add-exercise")
                 .GetAttribute("href")

@@ -191,7 +191,56 @@
         else
         {
             errors = true;
-            errorList = result.ErrorList;
+            errorList = result.ErrorList.Select(DescribeRegisterError).Distinct().ToArray();
         }
+    }
+
+    // Identity returns generic validation wording. Restate each problem in
+    // plain language with the fix; unknown messages degrade to the raw copy.
+    private static string DescribeRegisterError(string serverError)
+    {
+        if (string.IsNullOrWhiteSpace(serverError))
+        {
+            return "No pudimos crear tu cuenta. Revisa tus datos e inténtalo de nuevo.";
+        }
+
+        if (serverError.Contains("non-alphanumeric", StringComparison.OrdinalIgnoreCase))
+        {
+            return "La contraseña debe incluir al menos un carácter especial.";
+        }
+
+        if (serverError.Contains("digit", StringComparison.OrdinalIgnoreCase))
+        {
+            return "La contraseña debe incluir al menos un número.";
+        }
+
+        if (serverError.Contains("uppercase", StringComparison.OrdinalIgnoreCase))
+        {
+            return "La contraseña debe incluir al menos una letra mayúscula.";
+        }
+
+        if (serverError.Contains("lowercase", StringComparison.OrdinalIgnoreCase))
+        {
+            return "La contraseña debe incluir al menos una letra minúscula.";
+        }
+
+        if (serverError.Contains("at least", StringComparison.OrdinalIgnoreCase) &&
+            serverError.Contains("characters", StringComparison.OrdinalIgnoreCase))
+        {
+            return "La contraseña debe tener al menos 6 caracteres.";
+        }
+
+        if (serverError.Contains("invalid email", StringComparison.OrdinalIgnoreCase))
+        {
+            return "El correo electrónico no es válido.";
+        }
+
+        if (serverError.Contains("already taken", StringComparison.OrdinalIgnoreCase) ||
+            serverError.Contains("already registered", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Ese correo ya tiene una cuenta. Inicia sesión con él.";
+        }
+
+        return serverError;
     }
 }

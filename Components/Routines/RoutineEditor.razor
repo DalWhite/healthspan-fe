@@ -342,11 +342,11 @@
         }
         else if (exercise.Sets is { } onlySets)
         {
-            parts.Add($"{onlySets} sets");
+            parts.Add($"{onlySets} series");
         }
         else if (exercise.Reps is { } onlyReps)
         {
-            parts.Add($"{onlyReps} reps");
+            parts.Add($"{onlyReps} repeticiones");
         }
 
         if (exercise.LoadKg is { } load && load > 0)
@@ -355,14 +355,14 @@
         }
         if (exercise.RestSeconds is { } rest && rest > 0)
         {
-            parts.Add($"{rest}s rest");
+            parts.Add($"{rest}s de descanso");
         }
 
-        return parts.Count == 0 ? "No targets set" : string.Join(" · ", parts);
+        return parts.Count == 0 ? "Sin objetivos" : string.Join(" · ", parts);
     }
 
     private static string FrequencyLabel(int frequency)
-        => frequency == 1 ? "1 day per week" : $"{frequency} days per week";
+        => frequency == 1 ? "1 día a la semana" : $"{frequency} días a la semana";
 
     private Task<IEnumerable<GetExerciseTypeResource>> SearchExerciseTypes(string value)
     {

@@ -31,7 +31,7 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
         cut.Find("button[aria-controls='exercise-section-history']").Click();
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("4 series × 8 reps");
+            cut.Markup.Should().Contain("4 series × 8 repeticiones");
             cut.Markup.Should().Contain("80.0 kg");
             cut.Find("a.hs-exercise-history-row")
                 .GetAttribute("href")
@@ -96,7 +96,7 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
         cut.Find("button[aria-controls='exercise-section-history']").Click();
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("3 series × 30 reps");
+            cut.Markup.Should().Contain("3 series × 30 repeticiones");
             cut.Markup.Should().NotContain("kg");
             cut.Markup.Should().NotContain("1RM");
         });

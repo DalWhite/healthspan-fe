@@ -72,7 +72,7 @@ public class RoutineEditorTests : BlazorTestBase
         var summary = cut.Find(".hs-routine-exercise-targets").TextContent;
         summary.Should().Contain("4 × 8");
         summary.Should().Contain("60 kg");
-        summary.Should().Contain("90s rest");
+        summary.Should().Contain("90s de descanso");
 
         // Targets are collapsed by default; the explanation is always visible.
         cut.FindAll(".hs-routine-exercise-fields").Should().BeEmpty();

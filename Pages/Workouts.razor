@@ -1354,12 +1354,12 @@
 
         if (exercise.Series.HasValue)
         {
-            parts.Add($"{exercise.Series.Value} sets");
+            parts.Add($"{exercise.Series.Value} series");
         }
 
         if (exercise.Repetitions.HasValue)
         {
-            parts.Add($"{exercise.Repetitions.Value} reps");
+            parts.Add($"{exercise.Repetitions.Value} repeticiones");
         }
 
         var prescription = string.Join(" × ", parts);

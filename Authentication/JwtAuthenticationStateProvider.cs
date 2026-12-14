@@ -50,7 +50,7 @@ public class JwtAuthenticationStateProvider : AuthenticationStateProvider, IAcco
     }
     public async Task<FormResult> RegisterAsync(string email, string password)
     {
-        string[] defaultDetail = ["An unknown error prevented registration from succeeding."];
+        string[] defaultDetail = ["No pudimos crear tu cuenta. Inténtalo de nuevo más tarde."];
 
         try
         {
@@ -113,13 +113,13 @@ public class JwtAuthenticationStateProvider : AuthenticationStateProvider, IAcco
         return new FormResult
         {
             Succeeded = false,
-            ErrorList = ["Invalid email and/or password."]
+            ErrorList = ["Correo y/o contraseña no válidos."]
         };
     }
 
     public async Task<FormResult> LoginWithGoogleAsync(string idToken)
     {
-        const string defaultError = "Unable to sign in with Google right now.";
+        const string defaultError = "No se pudo iniciar sesión con Google en este momento.";
 
         try
         {
