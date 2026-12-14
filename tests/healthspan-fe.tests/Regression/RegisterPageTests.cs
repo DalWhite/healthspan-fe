@@ -125,7 +125,7 @@ public class RegisterPageTests : BlazorTestBase
         // for non-allowlisted emails. The user must get a comprehension panel
         // with a way out — not the raw API copy, not a swallowed generic error.
         StubClosedRegistration();
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         var cut = RegisterWithReturnUrl(null);
 
         // The gate is explained before the user even submits.
