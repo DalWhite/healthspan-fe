@@ -34,7 +34,7 @@ public class ProfilePageTests : BlazorTestBase
                           "key": "upper-back",
                           "label": "Upper back",
                           "side": "back",
-                          "group": "Back",
+                          "group": "Volver",
                           "load": 2016,
                           "relativeLoad": 0.9
                         }
@@ -46,7 +46,7 @@ public class ProfilePageTests : BlazorTestBase
                           "label": "Upper strength",
                           "totalLoad": 5440,
                           "exerciseCount": 2,
-                          "focusGroups": [ "Chest", "Back" ],
+                          "focusGroups": [ "Chest", "Volver" ],
                           "exercises": [
                             {
                               "name": "Bench Press",
@@ -91,12 +91,12 @@ public class ProfilePageTests : BlazorTestBase
         // Polling wait instead of render-event WaitForAssertion (flaky under
         // full-suite load; see BlazorTestBase wait-ceiling note).
         cut.WaitForState(() =>
-            cut.Markup.Contains("Insights") && cut.Markup.Contains("Bench Press"));
+            cut.Markup.Contains("Progreso") && cut.Markup.Contains("Bench Press"));
 
-        cut.Markup.Should().Contain("Insights");
-        cut.Markup.Should().Contain("Muscle load");
-        cut.Markup.Should().Contain("Sessions");
-        cut.Markup.Should().Contain("Exercises");
+        cut.Markup.Should().Contain("Progreso");
+        cut.Markup.Should().Contain("Carga muscular");
+        cut.Markup.Should().Contain("Sesiones");
+        cut.Markup.Should().Contain("Ejercicios");
         cut.Markup.Should().Contain("Bench Press");
         cut.Markup.Should().Contain("Deadlift");
         cut.Markup.Should().Contain("4 x 8 @ 80 kg");
@@ -113,10 +113,10 @@ public class ProfilePageTests : BlazorTestBase
             .Respond("application/json", """{ "biologicalSex": 0 }""");
         var cut = RenderComponent<Profile>();
 
-        cut.WaitForState(() => cut.Markup.Contains("No training data yet"));
+        cut.WaitForState(() => cut.Markup.Contains("Aún no hay datos de entrenamiento"));
 
-        cut.Markup.Should().Contain("No training data yet");
+        cut.Markup.Should().Contain("Aún no hay datos de entrenamiento");
         cut.Markup.Should().Contain(
-            "Log a workout to start seeing weekly load");
+            "Registra un entreno para empezar a ver la carga semanal.");
     }
 }

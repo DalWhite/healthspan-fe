@@ -3,37 +3,37 @@
 @inject NavigationManager NavigationManager
 @inject TitleService TitleService
 
-<PageTitle>Trainee Training</PageTitle>
+<PageTitle>Entrenamiento del alumno</PageTitle>
 
 <PageShell>
-    <PageHeader Title="Trainee training">
+    <PageHeader Title="Entrenamiento del alumno">
         <Actions>
             <MudButton Variant="Variant.Filled"
                        Color="Color.Primary"
                        StartIcon="@Icons.Material.Filled.Add"
                        OnClick="GoToCreate">
-                Log exercise
+                Registrar ejercicio
             </MudButton>
         </Actions>
     </PageHeader>
 
     @if (_isLoading)
     {
-        <LoadingState Message="Loading workouts..." />
+        <LoadingState Message="Cargando entrenos..." />
     }
     else if (!string.IsNullOrWhiteSpace(_errorMessage))
     {
-        <ErrorState Title="Couldn't load trainee workouts"
+        <ErrorState Title="No se pudieron cargar los entrenos del alumno"
                     Message="@_errorMessage"
-                    ActionLabel="Retry"
+                    ActionLabel="Reintentar"
                     OnAction="RetryAsync" />
     }
     else if (_workouts.Count == 0)
     {
         <EmptyState Icon="@Icons.Material.Filled.CalendarToday"
-                    Title="No workouts yet"
-                    Subtitle="Log the trainee's first exercise when ready."
-                    ActionLabel="Log exercise"
+                    Title="Aún no hay entrenos"
+                    Subtitle="Registra el primer ejercicio del alumno cuando esté listo."
+                    ActionLabel="Registrar ejercicio"
                     OnAction="GoToCreate" />
     }
     else
@@ -56,7 +56,7 @@
                             @onclick="() => ToggleWorkoutAsync(workout)">
                         <span class="hs-workout-date-block">
                             <span class="hs-workout-date">@FormatWorkoutDate(workout.Date)</span>
-                            <span class="hs-workout-type">@(workout.Type ?? "Workout")</span>
+                            <span class="hs-workout-type">@(workout.Type ?? "Entreno")</span>
                         </span>
 
                         <span class="hs-workout-summary-block">
@@ -88,7 +88,7 @@
                         <div id="@detailsId" class="hs-workout-detail">
                             @if (_detailsLoading.Contains(workout.Id))
                             {
-                                <LoadingState Message="Loading workout..." Size="Size.Small" />
+                                <LoadingState Message="Cargando entreno..." Size="Size.Small" />
                             }
                             else if (_detailErrors.TryGetValue(workout.Id, out var detailError))
                             {
@@ -97,7 +97,7 @@
                                     <MudButton Variant="Variant.Text"
                                                Size="Size.Small"
                                                OnClick="() => LoadWorkoutDetailsAsync(workout.Id)">
-                                        Retry
+                                        Reintentar
                                     </MudButton>
                                 </div>
                             }
@@ -108,7 +108,7 @@
                                     {
                                         <div class="hs-workout-exercise-row">
                                             <div class="hs-workout-exercise-copy">
-                                                <span class="hs-workout-exercise-name">@(exercise.Name ?? "Exercise")</span>
+                                                <span class="hs-workout-exercise-name">@(exercise.Name ?? "Ejercicio")</span>
                                                 <span class="hs-workout-exercise-prescription">@FormatExercisePrescription(exercise)</span>
                                                 @if (exercise.Tags.Count > 0)
                                                 {
@@ -117,7 +117,7 @@
                                             </div>
                                             <a class="hs-workout-edit-link"
                                                href="@BuildExerciseEditRoute(exercise.Id)"
-                                               aria-label="@($"Edit {exercise.Name ?? "exercise"}")">
+                                               aria-label="@($"Editar {exercise.Name ?? "ejercicio"}")">
                                                 <MudIcon Icon="@Icons.Material.Filled.Edit" />
                                             </a>
                                         </div>
@@ -127,7 +127,7 @@
                                 <div class="hs-workout-detail-actions">
                                     <a class="hs-workout-action hs-workout-add-exercise"
                                        href="@BuildAddExerciseRoute(detail)">
-                                        Add exercise
+                                        Añadir ejercicio
                                     </a>
                                 </div>
                             }
@@ -144,7 +144,7 @@
                            Color="Color.Primary"
                            Disabled="_isLoadingMore"
                            OnClick="LoadMoreAsync">
-                    @(_isLoadingMore ? "Loading..." : "Load more")
+                    @(_isLoadingMore ? "Cargando…" : "Cargar más")
                 </MudButton>
             </div>
         }
@@ -172,7 +172,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        TitleService.Title = "Trainee Training";
+        TitleService.Title = "Entrenamiento del alumno";
         await LoadHistoryAsync(append: false);
     }
 
@@ -203,7 +203,7 @@
         }
         catch
         {
-            _errorMessage = "Check access and connection, then try again.";
+            _errorMessage = "Comprueba el acceso y la conexión, e inténtalo de nuevo.";
         }
         finally
         {
@@ -241,7 +241,7 @@
         }
         catch
         {
-            _detailErrors[workoutId] = "Couldn't load this workout.";
+            _detailErrors[workoutId] = "No se pudo cargar este entreno.";
         }
         finally
         {
@@ -280,14 +280,14 @@
     private static string FormatWorkoutDate(DateTime? date)
         => date?.Date switch
         {
-            null => "Date unavailable",
-            var value when value == DateTime.Today => "Today",
-            var value when value == DateTime.Today.AddDays(-1) => "Yesterday",
-            var value => value.Value.ToString("ddd, d MMM yyyy")
+            null => "Fecha no disponible",
+            var value when value == DateTime.Today => "Hoy",
+            var value when value == DateTime.Today.AddDays(-1) => "Ayer",
+            var value => EsFormat.WeekdayShortDayMonthYear(value.Value)
         };
 
     private static string FormatWorkoutCount(int count)
-        => count == 1 ? "1 workout" : $"{count} workouts";
+        => count == 1 ? "1 entreno" : $"{count} entrenos";
 
     private static string FormatExerciseCount(int count)
         => count == 1 ? "1 exercise" : $"{count} exercises";

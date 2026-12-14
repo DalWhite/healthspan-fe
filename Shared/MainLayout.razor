@@ -29,34 +29,34 @@
                    unmatched attribute on the wrapper div, so the icon-only account
                    button had no accessible name. aria-label splats onto the button. *@
                 <MudIconButton Icon="@Icons.Material.Filled.Person"
-                               aria-label="Account and health sections" />
+                               aria-label="Secciones de cuenta y salud" />
             </ActivatorContent>
             @* Href, not OnClick: MudMenuItem handles a tap through its touch path
                (@ontouchend), and that path only honours Href or OnTouch — an OnClick-only
                item closes the sheet on a phone without ever navigating. Href is SPA
                navigation (NavigationManager under the hood) and works for click and tap. *@
             <ChildContent>
-                <MudMenuItem Href="/health/dashboard">Health dashboard</MudMenuItem>
-                <MudMenuItem Href="/health/blood-tests">Blood Tests</MudMenuItem>
-                <MudMenuItem Href="/health/biomarkers">Biomarkers</MudMenuItem>
-                <MudMenuItem Href="/health/assessments">Assessments</MudMenuItem>
-                <MudMenuItem Href="/health/profile">Personal Profile</MudMenuItem>
+                <MudMenuItem Href="/health/dashboard">Panel de salud</MudMenuItem>
+                <MudMenuItem Href="/health/blood-tests">Analíticas</MudMenuItem>
+                <MudMenuItem Href="/health/biomarkers">Biomarcadores</MudMenuItem>
+                <MudMenuItem Href="/health/assessments">Evaluaciones</MudMenuItem>
+                <MudMenuItem Href="/health/profile">Perfil personal</MudMenuItem>
                 @if (_isTrainer)
                 {
-                    <MudMenuItem Href="/trainees">Trainees</MudMenuItem>
+                    <MudMenuItem Href="/trainees">Alumnos</MudMenuItem>
                 }
-                <MudMenuItem Href="/settings">Account &amp; Settings</MudMenuItem>
+                <MudMenuItem Href="/settings">Cuenta y ajustes</MudMenuItem>
                 <MudMenuItem Href="/logout">Cerrar sesión</MudMenuItem>
             </ChildContent>
         </MudMenu>
     </header>
 
-    <aside class="hs-sidebar" aria-label="Primary navigation">
+    <aside class="hs-sidebar" aria-label="Navegación principal">
         <div class="hs-sidebar-brand">
             <div class="hs-brand-mark" aria-hidden="true">H</div>
             <div>
                 <MudText Typo="Typo.h6" Class="hs-brand-name">Healthspan</MudText>
-                <MudText Typo="Typo.caption" Class="hs-brand-caption">Health + training</MudText>
+                <MudText Typo="Typo.caption" Class="hs-brand-caption">Salud + entrenamiento</MudText>
             </div>
         </div>
         <MudButton Variant="Variant.Filled"
@@ -82,7 +82,7 @@
         </CascadingValue>
     </main>
 
-    <nav class="hs-bottom-nav" aria-label="Primary navigation">
+    <nav class="hs-bottom-nav" aria-label="Navegación principal">
         <NavLink href="/training/today" class="hs-bottom-nav-link" Match="NavLinkMatch.All">
             <MudIcon Icon="@Icons.Material.Filled.Home" Size="MudBlazor.Size.Small" />
             <span>Hoy</span>
@@ -107,7 +107,7 @@
         </button>
         <NavLink href="/training/insights" class="hs-bottom-nav-link" Match="NavLinkMatch.All">
             <MudIcon Icon="@Icons.Material.Filled.Insights" Size="MudBlazor.Size.Small" />
-            <span>Insights</span>
+            <span>Progreso</span>
         </NavLink>
         <NavLink href="/training/library" class="hs-bottom-nav-link" Match="NavLinkMatch.Prefix">
             <MudIcon Icon="@Icons.Material.Filled.MenuBook" Size="MudBlazor.Size.Small" />

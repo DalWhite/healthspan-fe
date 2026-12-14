@@ -63,8 +63,8 @@
 
     private static string FormatSessionDate(DateTime value)
         => value == default
-            ? "No date"
-            : value.ToString("ddd dd MMM yyyy");
+            ? "Sin fecha"
+            : EsFormat.WeekdayShortDayMonthYear(value);
 
     private static string FormatLoad(double load)
         => load <= 0
@@ -97,6 +97,6 @@
 
         return secondary.Count > 0
             ? string.Join(", ", secondary)
-            : "Muscle target not mapped";
+            : "Grupo muscular sin asignar";
     }
 }

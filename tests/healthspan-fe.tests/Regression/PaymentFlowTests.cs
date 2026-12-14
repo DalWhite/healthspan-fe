@@ -421,7 +421,7 @@ public class PaymentFlowTests : BlazorTestBase
             TimeSpan.FromSeconds(15));
 
         // A5: lista de lo desbloqueado + fecha de renovación.
-        cut.Markup.Should().Contain("Análisis avanzado de entrenamiento (Insights) desbloqueado");
+        cut.Markup.Should().Contain("Análisis avanzado de entrenamiento (Progreso) desbloqueado");
         cut.Markup.Should().Contain("Renovación el");
     }
 
@@ -618,13 +618,13 @@ public class PaymentFlowTests : BlazorTestBase
             TimeSpan.FromSeconds(20));
         // D1 mide justamente que el contenido sigue ahí junto al aviso: hay que
         // esperar su render antes de aseverarlo, no asumir que llegó con la card.
-        cut.WaitForState(() => cut.Markup.Contains("No training data yet"),
+        cut.WaitForState(() => cut.Markup.Contains("Aún no hay datos de entrenamiento"),
             TimeSpan.FromSeconds(20));
 
         // La card es un aviso con CTA; el contenido de la página sigue visible (D1).
         cut.Markup.Should().Contain("gratis para siempre");
         cut.Find("a.hs-paywall-cta").GetAttribute("href").Should().Be("premium");
-        cut.Markup.Should().Contain("No training data yet");
+        cut.Markup.Should().Contain("Aún no hay datos de entrenamiento");
     }
 
     [Fact]
@@ -634,7 +634,7 @@ public class PaymentFlowTests : BlazorTestBase
         MockSubscription(SubscriptionJson);
 
         var cut = RenderComponent<Profile>();
-        cut.WaitForState(() => cut.Markup.Contains("No training data yet"));
+        cut.WaitForState(() => cut.Markup.Contains("Aún no hay datos de entrenamiento"));
 
         cut.Markup.Should().NotContain("Análisis avanzado con Premium");
     }
@@ -647,7 +647,7 @@ public class PaymentFlowTests : BlazorTestBase
             .Respond(HttpStatusCode.InternalServerError);
 
         var cut = RenderComponent<Profile>();
-        cut.WaitForState(() => cut.Markup.Contains("No training data yet"));
+        cut.WaitForState(() => cut.Markup.Contains("Aún no hay datos de entrenamiento"));
 
         // Sin confirmación no se interrumpe el análisis (matriz §4).
         cut.Markup.Should().NotContain("Análisis avanzado con Premium");

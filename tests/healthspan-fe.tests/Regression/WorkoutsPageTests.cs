@@ -102,7 +102,7 @@ public class WorkoutsPageTests : BlazorTestBase
         var cut = RenderComponent<Workouts>();
 
         cut.WaitForAssertion(() =>
-            cut.Markup.Should().Contain("No workouts yet"));
+            cut.Markup.Should().Contain("Aún no hay entrenos"));
     }
 
     [Fact]
@@ -115,15 +115,15 @@ public class WorkoutsPageTests : BlazorTestBase
         var cut = RenderComponent<Workouts>();
 
         cut.WaitForAssertion(() =>
-            cut.Find("button[aria-label='Show Push workout details']")
+            cut.Find("button[aria-label='Mostrar detalles del entreno Push']")
                 .Should().NotBeNull());
 
-        cut.Find("button[aria-label='Show Push workout details']").Click();
+        cut.Find("button[aria-label='Mostrar detalles del entreno Push']").Click();
 
         cut.WaitForAssertion(() =>
         {
             cut.Markup.Should().Contain("Bench Press");
-            cut.Markup.Should().Contain("4 sets × 8 reps");
+            cut.Markup.Should().Contain("4 series × 8 repeticiones");
             cut.Markup.Should().Contain("80.0 kg");
             cut.Find("a.hs-workout-add-exercise")
                 .GetAttribute("href")
@@ -149,8 +149,8 @@ public class WorkoutsPageTests : BlazorTestBase
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("Couldn't load your workouts");
-            cut.Markup.Should().Contain("Retry");
+            cut.Markup.Should().Contain("No se pudieron cargar tus entrenos");
+            cut.Markup.Should().Contain("Reintentar");
         });
     }
 
@@ -165,17 +165,17 @@ public class WorkoutsPageTests : BlazorTestBase
 
         cut.WaitForAssertion(() =>
             cut.FindAll("button")
-                .Should().Contain(button => button.TextContent.Contains("Load more")));
+                .Should().Contain(button => button.TextContent.Contains("Cargar más")));
 
         cut.FindAll("button")
-            .Single(button => button.TextContent.Contains("Load more"))
+            .Single(button => button.TextContent.Contains("Cargar más"))
             .Click();
 
         cut.WaitForAssertion(() =>
         {
             cut.FindAll(".hs-workout-session-card").Should().HaveCount(2);
             cut.Markup.Should().Contain("Pull");
-            cut.Markup.Should().Contain("2 workouts");
+            cut.Markup.Should().Contain("2 entrenos");
         });
     }
 
@@ -195,13 +195,13 @@ public class WorkoutsPageTests : BlazorTestBase
 
         cut.WaitForAssertion(() =>
             cut.FindAll(".hs-workout-action")
-                .Should().Contain(button => button.TextContent.Trim() == "Edit workout"));
+                .Should().Contain(button => button.TextContent.Trim() == "Editar entreno"));
         cut.FindAll(".hs-workout-action")
-            .Single(button => button.TextContent.Trim() == "Edit workout")
+            .Single(button => button.TextContent.Trim() == "Editar entreno")
             .Click();
 
         cut.WaitForAssertion(() =>
-            cut.Find("[role='dialog']").TextContent.Should().Contain("Edit workout"));
+            cut.Find("[role='dialog']").TextContent.Should().Contain("Editar entreno"));
         cut.Find("#edit-workout-date").Change("2025-06-03");
         cut.Find("#edit-workout-type").Change("Upper body");
         cut.Find(".hs-workout-sheet form").Submit();
@@ -210,7 +210,7 @@ public class WorkoutsPageTests : BlazorTestBase
         {
             cut.FindAll("[role='dialog']").Should().BeEmpty();
             cut.Markup.Should().Contain("Upper body");
-            cut.Markup.Should().Contain("Workout updated.");
+            cut.Markup.Should().Contain("Entreno actualizado.");
         });
     }
 
@@ -228,25 +228,25 @@ public class WorkoutsPageTests : BlazorTestBase
 
         cut.WaitForAssertion(() =>
             cut.FindAll(".hs-workout-action")
-                .Should().Contain(button => button.TextContent.Trim() == "Delete"));
+                .Should().Contain(button => button.TextContent.Trim() == "Eliminar"));
         cut.FindAll(".hs-workout-action")
-            .Single(button => button.TextContent.Trim() == "Delete")
+            .Single(button => button.TextContent.Trim() == "Eliminar")
             .Click();
 
         cut.WaitForAssertion(() =>
         {
             cut.Find("[role='dialog']").TextContent
-                .Should().Contain("permanently deletes the workout and its");
+                .Should().Contain("elimina permanentemente el entreno y sus");
             cut.Find("[role='dialog']").TextContent
-                .Should().Contain("1 logged exercise record");
+                .Should().Contain("1 registro de ejercicio");
         });
         cut.Find(".hs-workout-sheet-button.is-danger").Click();
 
         cut.WaitForAssertion(() =>
         {
             cut.FindAll(".hs-workout-session-card").Should().BeEmpty();
-            cut.Markup.Should().Contain("No workouts yet");
-            cut.Markup.Should().Contain("Workout deleted.");
+            cut.Markup.Should().Contain("Aún no hay entrenos");
+            cut.Markup.Should().Contain("Entreno eliminado.");
         });
     }
 
@@ -267,15 +267,15 @@ public class WorkoutsPageTests : BlazorTestBase
 
         cut.WaitForAssertion(() =>
             cut.FindAll(".hs-workout-action")
-                .Should().Contain(button => button.TextContent.Trim() == "Delete"));
+                .Should().Contain(button => button.TextContent.Trim() == "Eliminar"));
         cut.FindAll(".hs-workout-action")
-            .Single(button => button.TextContent.Trim() == "Delete")
+            .Single(button => button.TextContent.Trim() == "Eliminar")
             .Click();
 
         cut.WaitForAssertion(() =>
         {
             cut.Find("[role='dialog']").TextContent
-                .Should().Contain("Delete workout?");
+                .Should().Contain("¿Eliminar entreno?");
             cut.Find(".hs-workout-sheet-button.is-danger")
                 .Should().NotBeNull();
         });
@@ -330,7 +330,7 @@ public class WorkoutsPageTests : BlazorTestBase
               "type": "Pull",
               "exerciseCount": 1,
               "totalVolume": 3000,
-              "leadingMuscles": ["Back"],
+              "leadingMuscles": ["Volver"],
               "exercises": []
             }
             """;
@@ -366,7 +366,7 @@ public class WorkoutsPageTests : BlazorTestBase
         // Waits never dispatch events (see the note in the duplication tests):
         // the wait is followed by the click outside the predicate.
         cut.WaitForElement(
-                "button[aria-label='Show Push workout details']",
+                "button[aria-label='Mostrar detalles del entreno Push']",
                 TimeSpan.FromSeconds(20))
             .Click();
     }
@@ -408,9 +408,9 @@ public class WorkoutsPageTests : BlazorTestBase
         ExpandPushWorkout(cut);
 
         cut.WaitForState(
-            () => FindWorkoutAction(cut, "Duplicate") is not null,
+            () => FindWorkoutAction(cut, "Duplicar") is not null,
             TimeSpan.FromSeconds(60));
-        FindWorkoutAction(cut, "Duplicate")!.Click();
+        FindWorkoutAction(cut, "Duplicar")!.Click();
 
         cut.WaitForElement(
                 ".hs-workout-sheet-actions .is-primary",
@@ -425,7 +425,7 @@ public class WorkoutsPageTests : BlazorTestBase
             navigationManager.Uri.Should().EndWith("/training/today");
             Services.GetRequiredService<ISnackbar>()
                 .ShownSnackbars
-                .Should().Contain(snackbar => snackbar.Message == "Workout copied to today.");
+                .Should().Contain(snackbar => snackbar.Message == "Entreno copiado a hoy.");
         }, TimeSpan.FromSeconds(60));
     }
 
@@ -451,9 +451,9 @@ public class WorkoutsPageTests : BlazorTestBase
         ExpandPushWorkout(cut);
 
         cut.WaitForState(
-            () => FindWorkoutAction(cut, "Duplicate") is not null,
+            () => FindWorkoutAction(cut, "Duplicar") is not null,
             TimeSpan.FromSeconds(20));
-        FindWorkoutAction(cut, "Duplicate")!.Click();
+        FindWorkoutAction(cut, "Duplicar")!.Click();
 
         cut.WaitForElement("#duplicate-workout-date", TimeSpan.FromSeconds(20))
             .Change("2025-06-10");
@@ -466,7 +466,7 @@ public class WorkoutsPageTests : BlazorTestBase
             // The sheet is closed and the user stays on their copy, not on a list.
             navigationManager.Uri.Should().EndWith("/training/history");
             cut.FindAll(".hs-workout-sheet").Should().BeEmpty();
-            cut.Markup.Should().Contain("Workout duplicated.");
+            cut.Markup.Should().Contain("Entreno duplicado.");
 
             var copyCard = cut.Find(
                 $"[id='workout-card-{DuplicatedWorkoutId:N}']");

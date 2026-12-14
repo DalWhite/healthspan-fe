@@ -1,39 +1,39 @@
 @page "/trainees/{TraineeId}/routines"
 @inject HttpClient Http
 
-@* Trainer view: the routines assigned to one trainee. "New routine" opens the
+@* Trainer view: the routines assigned to one trainee. "Nueva rutina" opens the
    shared editor with the trainee as the target user. *@
 
 <PageShell>
-    <PageHeader Title="@($"{_traineeName}'s routines")"
-                Subtitle="Build a training plan for this trainee. They will see it in their own routine view.">
+    <PageHeader Title="@($"Rutinas de {_traineeName}")"
+                Subtitle="Crea un plan de entrenamiento para este alumno. Lo verá en su propia vista de rutinas.">
         <Actions>
             <MudButton Href="@($"/trainees/{TraineeId}/routines/new")"
                        Variant="Variant.Filled"
                        Color="Color.Primary"
                        StartIcon="@Icons.Material.Filled.Add"
-                       aria-label="New routine">
-                New routine
+                       aria-label="Nueva rutina">
+                Nueva rutina
             </MudButton>
         </Actions>
     </PageHeader>
 
     @if (_loading)
     {
-        <LoadingState Message="Loading routines..." />
+        <LoadingState Message="Cargando rutinas..." />
     }
     else if (_error is not null)
     {
-        <ErrorState Title="Couldn't load routines"
+        <ErrorState Title="No se pudieron cargar las rutinas"
                     Message="@_error"
-                    ActionLabel="Retry"
+                    ActionLabel="Reintentar"
                     OnAction="LoadAsync" />
     }
     else if (_routines.Count == 0)
     {
         <EmptyState Icon="@Icons.Material.Filled.CalendarViewDay"
-                    Title="No routines yet"
-                    Subtitle="@($"Create the first routine for {_traineeName}.")" />
+                    Title="Aún no hay rutinas"
+                    Subtitle="@($"Crea la primera rutina para {_traineeName}.")" />
     }
     else
     {
@@ -47,8 +47,8 @@
                                    Variant="Variant.Text"
                                    Size="Size.Medium"
                                    StartIcon="@Icons.Material.Filled.Edit"
-                                   aria-label="@($"Edit {routine.Name}")">
-                            Edit
+                                   aria-label="@($"Editar {routine.Name}")">
+                            Editar
                         </MudButton>
                     </div>
 
@@ -91,7 +91,7 @@
             {
                 _error = await HttpProblemDetailsReader.ReadMessageAsync(
                     traineeResponse,
-                    "This trainee could not be loaded.");
+                    "No se pudo cargar este alumno.");
                 return;
             }
 
@@ -103,7 +103,7 @@
             {
                 _error = await HttpProblemDetailsReader.ReadMessageAsync(
                     routinesResponse,
-                    "The routines could not be loaded.");
+                    "No se pudieron cargar las rutinas.");
                 return;
             }
 
@@ -111,11 +111,11 @@
         }
         catch (HttpRequestException)
         {
-            _error = "The routines could not be loaded. Check your connection and try again.";
+            _error = "No se pudieron cargar las rutinas. Comprueba tu conexión e inténtalo de nuevo.";
         }
         catch (TaskCanceledException)
         {
-            _error = "Loading the routines took too long. Please try again.";
+            _error = "Tardó demasiado en cargar las rutinas. Inténtalo de nuevo.";
         }
         finally
         {

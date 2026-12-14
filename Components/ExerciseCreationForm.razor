@@ -87,7 +87,7 @@
                              Value="_exercise.Repetitions"
                              ValueChanged="@(value => { _exercise.Repetitions = value; _prescriptionTouched = true; })"
                              id="exercise-reps"
-                             Label="Reps"
+                             Label="Repeticiones"
                              Variant="Variant.Outlined"
                              Margin="Margin.Dense"
                              InputType="InputType.Number"
@@ -251,7 +251,7 @@
     [Parameter] public bool ShowDatePicker { get; set; } = true;
     [Parameter] public bool ShowQuickPicks { get; set; }
     [Parameter] public bool UseWorkoutSessionEndpoint { get; set; }
-    [Parameter] public string SubmitLabel { get; set; } = "Save exercise";
+    [Parameter] public string SubmitLabel { get; set; } = "Guardar ejercicio";
     [Parameter] public IReadOnlyCollection<int> RecentExerciseTypeIds { get; set; } = Array.Empty<int>();
     [Parameter] public IReadOnlyList<WorkoutSessionExerciseResource>? PrescriptionHints { get; set; }
     [Parameter] public Func<Task<Guid>>? WorkoutIdResolver { get; set; }
@@ -480,7 +480,7 @@
 
         if (_selectedType is null)
         {
-            _submissionError = "Choose an exercise before saving.";
+            _submissionError = "Elige un ejercicio antes de guardar.";
             return;
         }
 
@@ -501,7 +501,7 @@
             if (workoutId == Guid.Empty)
             {
                 _submissionError ??=
-                    "We couldn't prepare today's workout. Please try again.";
+                    "No se pudo preparar el entreno de hoy. Inténtalo de nuevo.";
                 return;
             }
 
@@ -533,7 +533,7 @@
                 _submissionError =
                     await HttpProblemDetailsReader.ReadMessageAsync(
                         response,
-                        "The exercise could not be saved. Please try again.");
+                        "No se pudo guardar el ejercicio. Inténtalo de nuevo.");
                 return;
             }
 
@@ -543,7 +543,7 @@
                 updatedSession = await response.Content.ReadFromJsonAsync<WorkoutSessionResource>();
                 if (updatedSession is null)
                 {
-                    _submissionError = "The workout response was incomplete. Please try again.";
+                    _submissionError = "La respuesta del entreno estaba incompleta. Inténtalo de nuevo.";
                     return;
                 }
 
@@ -580,7 +580,7 @@
                             _submissionError =
                                 await HttpProblemDetailsReader.ReadMessageAsync(
                                     extraResponse,
-                                    "The exercise could not be saved. Please try again.");
+                                    "No se pudo guardar el ejercicio. Inténtalo de nuevo.");
                             return;
                         }
 
@@ -618,15 +618,15 @@
         }
         catch (HttpRequestException)
         {
-            _submissionError = "The exercise could not be saved. Check your connection and try again.";
+            _submissionError = "No se pudo guardar el ejercicio. Comprueba tu conexión e inténtalo de nuevo.";
         }
         catch (TaskCanceledException)
         {
-            _submissionError = "Saving took too long. Please try again.";
+            _submissionError = "Tardó demasiado en guardarse. Inténtalo de nuevo.";
         }
         catch (JsonException)
         {
-            _submissionError = "The server returned an incomplete response. Please try again.";
+            _submissionError = "El servidor devolvió una respuesta incompleta. Inténtalo de nuevo.";
         }
         finally
         {
@@ -649,14 +649,14 @@
         using var resp = await Http.PostAsJsonAsync("/Workouts", newWorkout);
         if (!resp.IsSuccessStatusCode)
         {
-            _submissionError = "The workout could not be prepared. Please try again.";
+            _submissionError = "No se pudo preparar el entreno. Inténtalo de nuevo.";
             return Guid.Empty;
         }
 
         var created = await resp.Content.ReadFromJsonAsync<GetWorkoutResource>();
         if (created?.Id == null)
         {
-            _submissionError = "The workout response was incomplete. Please try again.";
+            _submissionError = "La respuesta del entreno estaba incompleta. Inténtalo de nuevo.";
             return Guid.Empty;
         }
         return created.Id;

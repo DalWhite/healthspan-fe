@@ -106,7 +106,7 @@ public sealed class CsvImportTracker : IDisposable
         }
         catch (Exception)
         {
-            return (false, ["Could not reach the server. Check your connection and try again."]);
+            return (false, ["No se pudo contactar con el servidor. Comprueba tu conexión e inténtalo de nuevo."]);
         }
 
         using (response)
@@ -118,14 +118,14 @@ public sealed class CsvImportTracker : IDisposable
 
             if (!response.IsSuccessStatusCode)
             {
-                return (false, ["Import failed. Please check your file and try again."]);
+                return (false, ["La importación falló. Revisa el archivo e inténtalo de nuevo."]);
             }
 
             var body = await response.Content.ReadAsStringAsync();
             var dto = TryParseJson<ImportAcceptedDto>(body);
             if (dto?.JobId is null)
             {
-                return (false, ["Import failed. Please check your file and try again."]);
+                return (false, ["La importación falló. Revisa el archivo e inténtalo de nuevo."]);
             }
 
             JobId = dto.JobId;
@@ -374,7 +374,7 @@ public sealed class CsvImportTracker : IDisposable
             return [dto.Detail!];
         }
         return string.IsNullOrWhiteSpace(body)
-            ? ["Import failed. Please check your file and try again."]
+            ? ["La importación falló. Revisa el archivo e inténtalo de nuevo."]
             : [body.Trim('"', ' ')];
     }
 

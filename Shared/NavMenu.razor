@@ -2,26 +2,26 @@
 @inject AppStateService AppState
 
 <MudNavMenu Class="hs-nav-menu">
-    <MudNavGroup Title="Health" Icon="@Icons.Material.Filled.MonitorHeart" Expanded="true">
+    <MudNavGroup Title="Salud" Icon="@Icons.Material.Filled.MonitorHeart" Expanded="true">
         <MudNavLink Href="health/dashboard" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.SpaceDashboard">
-            Dashboard
+            Panel
         </MudNavLink>
 
         <MudNavLink Href="health/blood-tests" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Biotech">
-            Blood Tests
+            Analíticas
         </MudNavLink>
 
         <MudNavLink Href="health/biomarkers" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.QueryStats">
-            Biomarkers
+            Biomarcadores
         </MudNavLink>
 
         <MudNavLink Href="health/assessments" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.FactCheck">
-            Assessments
+            Evaluaciones
         </MudNavLink>
 
     </MudNavGroup>
 
-    <MudNavGroup Title="Training" Icon="@Icons.Material.Filled.FitnessCenter" Expanded="true">
+    <MudNavGroup Title="Entrenamiento" Icon="@Icons.Material.Filled.FitnessCenter" Expanded="true">
         <MudNavLink Href="training/today" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.AddCircle">
             Hoy
         </MudNavLink>
@@ -39,7 +39,7 @@
         </MudNavLink>
 
         <MudNavLink Href="training/insights" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Insights">
-            Insights
+            Progreso
         </MudNavLink>
     </MudNavGroup>
 
@@ -54,16 +54,18 @@
 
     @if (_isTrainer)
     {
+        @* "Coaching": término de IA de producto definido en docs/frontend-ux-improvement-plan.md
+           (grupo trainer-only). Excepción marca/producto del alcance t_e05cdff8 §4. *@
         <MudNavGroup Title="Coaching" Icon="@Icons.Material.Filled.Groups">
             <MudNavLink Href="trainees" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.People">
-                Trainees
+                Alumnos
             </MudNavLink>
         </MudNavGroup>
     }
 
-    <MudNavGroup Title="Account" Icon="@Icons.Material.Filled.AccountCircle">
+    <MudNavGroup Title="Cuenta" Icon="@Icons.Material.Filled.AccountCircle">
         <MudNavLink Href="health/profile" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Badge">
-            Personal Profile
+            Perfil personal
         </MudNavLink>
 
         <MudNavLink Href="billing" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.WorkspacePremium">
@@ -71,7 +73,7 @@
         </MudNavLink>
 
         <MudNavLink Href="settings" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Settings">
-            Account &amp; Settings
+            Cuenta y ajustes
         </MudNavLink>
     </MudNavGroup>
 </MudNavMenu>

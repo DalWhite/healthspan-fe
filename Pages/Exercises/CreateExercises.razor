@@ -30,7 +30,7 @@
                        Variant="Variant.Outlined"
                        Class="mt-4 rounded-button"
                        OnClick="NavigateBack">
-                @(HasExistingWorkout ? "Done" : "Back to history")
+                @(HasExistingWorkout ? "Hecho" : "Volver al historial")
             </MudButton>
         </MudContainer>
     </MudPaper>
@@ -52,8 +52,8 @@
     private bool HasExistingWorkout
         => WorkoutId.HasValue && WorkoutId.Value != Guid.Empty;
     private DateTime InitialWorkoutDate => WorkoutDate?.Date ?? DateTime.Today;
-    private string PageTitleText => HasExistingWorkout ? "Add to workout" : "Log Exercise";
-    private string SubmitLabel => HasExistingWorkout ? "Add exercise" : "Save exercise";
+    private string PageTitleText => HasExistingWorkout ? "Añadir al entreno" : "Registrar ejercicio";
+    private string SubmitLabel => HasExistingWorkout ? "Añadir ejercicio" : "Guardar ejercicio";
 
     protected override async Task OnInitializedAsync()
     {
@@ -84,7 +84,7 @@
 
     private Task HandleExerciseAdded(AddExerciseResource _)
     {
-        Snackbar.Add("Exercise added successfully!", Severity.Success);
+        Snackbar.Add("Ejercicio añadido.", Severity.Success);
         if (!HasExistingWorkout)
         {
             NavigateBack();

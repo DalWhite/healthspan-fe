@@ -7,7 +7,7 @@
 
 @if (_isLoading)
 {
-    <LoadingState Message="Loading exercises..." />
+    <LoadingState Message="Cargando ejercicios..." />
 }
 else
 {
@@ -17,7 +17,7 @@ else
             <section class="hs-et-toolbar">
                 <MudTextField Value="_search"
                               ValueChanged="@((string value) => OnSearchChanged(value))"
-                              Placeholder="Search exercises, variations, or tags..."
+                              Placeholder="Busca ejercicios, variaciones o etiquetas..."
                               Adornment="Adornment.Start"
                               AdornmentIcon="@Icons.Material.Filled.Search"
                               IconSize="MudBlazor.Size.Medium"
@@ -37,7 +37,7 @@ else
                                aria-expanded="@_showFilters.ToString().ToLowerInvariant()"
                                aria-controls="exercise-library-filters"
                                Class="hs-et-filter-toggle">
-                        <span>Filters</span>
+                        <span>Filtros</span>
                         @if (ActiveFilterCount > 0)
                         {
                             <span>&nbsp;(@ActiveFilterCount)</span>
@@ -51,7 +51,7 @@ else
                         <MudSelect T="string"
                                    Value="_selectedMuscleGroup"
                                    ValueChanged="OnMuscleGroupChanged"
-                                   Label="Muscle group"
+                                   Label="Grupo muscular"
                                    Clearable="true"
                                    Dense="true"
                                    Variant="Variant.Outlined">
@@ -64,7 +64,7 @@ else
                         <MudSelect T="string"
                                    Value="_selectedEquipment"
                                    ValueChanged="OnEquipmentChanged"
-                                   Label="Equipment"
+                                   Label="Equipo"
                                    Clearable="true"
                                    Dense="true"
                                    Variant="Variant.Outlined">
@@ -77,7 +77,7 @@ else
                         <MudSelect T="string"
                                    Value="_selectedMovement"
                                    ValueChanged="OnMovementChanged"
-                                   Label="Movement"
+                                   Label="Movimiento"
                                    Clearable="true"
                                    Dense="true"
                                    Variant="Variant.Outlined">
@@ -93,7 +93,7 @@ else
                                        Value="_favouritesOnlyFilter"
                                        ValueChanged="OnFavouritesFilterChanged"
                                        Color="Color.Primary"
-                                       Label="Favorites only"
+                                       Label="Solo favoritos"
                                        Class="hs-et-favourite-filter" />
                         }
                     </div>
@@ -101,7 +101,7 @@ else
 
                 @if (HasActiveFilters)
                 {
-                    <div class="hs-et-active-filters" aria-label="Active exercise filters">
+                    <div class="hs-et-active-filters" aria-label="Filtros de ejercicio activos">
                         @if (!string.IsNullOrWhiteSpace(_selectedMuscleGroup))
                         {
                             <MudChip Size="MudBlazor.Size.Small" OnClose="ClearMuscleGroup">@_selectedMuscleGroup</MudChip>
@@ -116,11 +116,11 @@ else
                         }
                         @if (_favouritesOnlyFilter && !FavouritesOnly)
                         {
-                            <MudChip Size="MudBlazor.Size.Small" OnClose="ClearFavouritesFilter">Favorites</MudChip>
+                            <MudChip Size="MudBlazor.Size.Small" OnClose="ClearFavouritesFilter">Favoritos</MudChip>
                         }
 
                         <MudButton Variant="Variant.Text" Size="MudBlazor.Size.Small" OnClick="ClearFilters">
-                            Clear
+                            Limpiar
                         </MudButton>
                     </div>
                 }
@@ -147,7 +147,7 @@ else
                     <MudCard Class="exercise-card hs-et-card"
                              role="link"
                              tabindex="0"
-                             aria-label="@($"View {exercise.Name} stats")"
+                             aria-label="@($"Ver estadísticas de {exercise.Name}")"
                              @onclick="() => OnCardClick(exercise)"
                              @onkeydown="args => OnCardKeyDown(args, exercise)">
                         <div class="hs-et-card-media">
@@ -181,7 +181,7 @@ else
 
             @if (TotalPages > 1)
             {
-                <nav class="hs-et-pagination" aria-label="Exercise library pages">
+                <nav class="hs-et-pagination" aria-label="Páginas de la biblioteca de ejercicios">
                     <MudPagination Count="@TotalPages"
                                    Selected="@_page"
                                    SelectedChanged="OnPageChanged"
@@ -238,9 +238,9 @@ else
     private List<GetExerciseTypeResource> PageExercises
         => _visibleMainExercises.Skip((_page - 1) * PageSize).Take(PageSize).ToList();
 
-    private string EmptyStateTitle => HasQueryOrFilters ? "No matching exercises" : "No exercises yet";
-    private string EmptyStateSubtitle => HasQueryOrFilters ? "Change or clear the current filters." : "Add your first exercise to the library.";
-    private string EmptyStateActionLabel => HasQueryOrFilters ? "Clear filters" : "Add exercise";
+    private string EmptyStateTitle => HasQueryOrFilters ? "Sin coincidencias" : "Aún no hay ejercicios";
+    private string EmptyStateSubtitle => HasQueryOrFilters ? "Cambia o borra los filtros actuales." : "Añade tu primer ejercicio a la biblioteca.";
+    private string EmptyStateActionLabel => HasQueryOrFilters ? "Borrar filtros" : "Añadir ejercicio";
     private bool ShouldPersistLibraryState
         => TraineeId is null && !FavouritesOnly;
 
@@ -287,7 +287,7 @@ else
         catch
         {
             _all = Array.Empty<GetExerciseTypeResource>();
-            Snackbar.Add("Couldn't load your exercises.", Severity.Error);
+            Snackbar.Add("No se pudieron cargar tus ejercicios.", Severity.Error);
         }
 
         RebuildVariationIndex();
@@ -471,7 +471,7 @@ else
     }
 
     private static string FormatVariationCount(int variationCount)
-        => variationCount == 1 ? "1 variation" : $"{variationCount} variations";
+        => variationCount == 1 ? "1 variante" : $"{variationCount} variantes";
 
     // The grid pages main exercises only, so the counter reports what this view
     // can actually show: rows already loaded minus variations. The server total
@@ -481,17 +481,17 @@ else
     {
         if (count == 0)
         {
-            return "0 exercises";
+            return "0 ejercicios";
         }
 
         if (TotalPages <= 1)
         {
-            return count == 1 ? "1 exercise" : $"{count} exercises";
+            return count == 1 ? "1 ejercicio" : $"{count} ejercicios";
         }
 
         var from = (_page - 1) * PageSize + 1;
         var to = Math.Min(count, _page * PageSize);
-        return $"Showing {from}–{to} of {count} exercises";
+        return $"Mostrando {from}–{to} de {count} ejercicios";
     }
 
     private async Task OnPageChanged(int page)

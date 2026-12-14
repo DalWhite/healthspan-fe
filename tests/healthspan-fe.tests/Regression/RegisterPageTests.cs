@@ -63,7 +63,7 @@ public class RegisterPageTests : BlazorTestBase
         inputs[1].Change("correct-horse");
         inputs[2].Change("correct-horse");
 
-        cut.Find("button:contains('Register')").Click();
+        cut.Find("button:contains('Crear cuenta')").Click();
 
         cut.WaitForAssertion(() =>
         {
@@ -84,7 +84,7 @@ public class RegisterPageTests : BlazorTestBase
         inputs[1].Change("correct-horse");
         inputs[2].Change("correct-horse");
 
-        cut.Find("button:contains('Register')").Click();
+        cut.Find("button:contains('Crear cuenta')").Click();
 
         cut.WaitForAssertion(() =>
             cut.Find("button:contains('Iniciar sesión y volver')").Should().NotBeNull());
@@ -107,14 +107,14 @@ public class RegisterPageTests : BlazorTestBase
         inputs[1].Change("correct-horse");
         inputs[2].Change("correct-horse");
 
-        cut.Find("button:contains('Register')").Click();
+        cut.Find("button:contains('Crear cuenta')").Click();
 
         cut.WaitForAssertion(() =>
         {
             // Same validation contract as login: no contextual CTA for an
             // external returnUrl — the generic success copy is shown instead.
             cut.Markup.Should().NotContain("Iniciar sesión y volver");
-            cut.Markup.Should().Contain("You successfully registered.");
+            cut.Markup.Should().Contain("Te has registrado correctamente.");
         });
     }
 
@@ -136,7 +136,7 @@ public class RegisterPageTests : BlazorTestBase
         inputs[1].Change("correct-horse");
         inputs[2].Change("correct-horse");
 
-        cut.Find("button:contains('Register')").Click();
+        cut.Find("button:contains('Crear cuenta')").Click();
 
         cut.WaitForAssertion(() =>
         {
@@ -166,11 +166,11 @@ public class RegisterPageTests : BlazorTestBase
         inputs[1].Change("correct-horse");
         inputs[2].Change("correct-horse");
 
-        cut.Find("button:contains('Register')").Click();
+        cut.Find("button:contains('Crear cuenta')").Click();
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("You successfully registered.");
+            cut.Markup.Should().Contain("Te has registrado correctamente.");
             cut.Markup.Should().NotContain("Vista protegida");
         });
     }

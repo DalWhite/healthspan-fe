@@ -15,7 +15,7 @@
             <span class="hs-today-exercise-tracker">
                 @if (HasAttempts)
                 {
-                    <span class="hs-today-exercise-attempts" aria-label="@($"{CompletedAttempts} of {Attempts} attempts done")">
+                    <span class="hs-today-exercise-attempts" aria-label="@($"{CompletedAttempts} de {Attempts} intentos completados")">
                         @($"{CompletedAttempts}/{Attempts} done")
                     </span>
                 }
@@ -32,14 +32,14 @@
             <MudButton Variant="@(Completed ? Variant.Text : Variant.Filled)"
                        Size="Size.Small"
                        Color="MudBlazor.Color.Primary"
-                       aria-label="Mark one attempt done"
+                       aria-label="Marcar intento completado"
                        OnClick="@(() => OnCompleteAttempt.InvokeAsync(Exercise))">
-                @(Completed ? "All done" : "+1 done")
+                @(Completed ? "Completado" : "+1 hecho")
             </MudButton>
         }
         <a class="hs-workout-edit-link hs-today-exercise-edit-link"
            href="@EditRoute"
-           aria-label="@($"Edit {Exercise.Name ?? "exercise"} entry")">
+           aria-label="@($"Editar entrada de {Exercise.Name ?? "ejercicio"}")">
             <MudIcon Icon="@Icons.Material.Filled.Edit"
                      aria-hidden="true" />
         </a>
@@ -82,7 +82,7 @@
         // detail instead of showing a fake "0 x 0".
         if (exercise.Series is null && exercise.Repetitions is null)
         {
-            return "Add sets and reps";
+            return "Añade series y repeticiones";
         }
 
         var sets = exercise.Series ?? 0;

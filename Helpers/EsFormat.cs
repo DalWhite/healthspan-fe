@@ -38,6 +38,26 @@ public static class EsFormat
     // "dddd, d 'de' MMMM" — "lunes, 26 de octubre"
     public static string WeekdayDayMonthFull(DateOnly date) =>
         $"{Weekday(date.DayOfWeek)}, {date.Day} de {MonthsFull[date.Month - 1]}";
+    public static string WeekdayDayMonthFull(DateTime date) => WeekdayDayMonthFull(DateOnly.FromDateTime(date));
+
+    // "MMM yyyy" — "dic 2026" (es-ES months are lowercase).
+    public static string MonthYear(DateTime date) => $"{MonthsAbbr[date.Month - 1]} {date.Year}";
+
+    // "MMMM 'de' yyyy" — "diciembre de 2026".
+    public static string MonthYearFull(DateTime date) => $"{MonthsFull[date.Month - 1]} de {date.Year}";
+
+    // "ddd d MMM yyyy" — "lun 26 oct 2026".
+    public static string WeekdayShortDayMonthYear(DateOnly date) =>
+        $"{WeekdayShortDayMonth(date)} {date.Year}";
+    public static string WeekdayShortDayMonthYear(DateTime date) => WeekdayShortDayMonthYear(DateOnly.FromDateTime(date));
+
+    // "ddd d MMM" — "lun 26 oct".
+    public static string WeekdayShortDayMonth(DateOnly date) =>
+        $"{WeekdaysAbbr[date.DayOfWeek == DayOfWeek.Sunday ? 6 : (int)date.DayOfWeek - 1]} {DayMonth(date)}";
+    public static string WeekdayShortDayMonth(DateTime date) => WeekdayShortDayMonth(DateOnly.FromDateTime(date));
+
+    private static readonly string[] WeekdaysAbbr =
+        ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"];
 
     // es-ES decimal separator (comma) via invariant formatting.
     public static string Decimal(decimal value, string format) =>

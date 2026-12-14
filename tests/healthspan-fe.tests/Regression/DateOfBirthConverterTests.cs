@@ -87,7 +87,7 @@ public sealed class DateOfBirthConverterTests : IDisposable
         int year, int month, int day)
         => DateOfBirthConverter
             .Validate(new DateTime(year, month, day))
-            .Should().Be("Date of birth must be 1900-01-01 or later.");
+            .Should().Be("La fecha de nacimiento debe ser posterior a 1900-01-01.");
 
     [Theory]
     [InlineData(2099, 1, 1)]
@@ -95,14 +95,14 @@ public sealed class DateOfBirthConverterTests : IDisposable
         int year, int month, int day)
         => DateOfBirthConverter
             .Validate(new DateTime(year, month, day))
-            .Should().Be("Date of birth must be a date before today.");
+            .Should().Be("La fecha de nacimiento debe ser anterior a hoy.");
 
     // QA repro (t_343b882e): today used to be accepted, producing age 0.
     [Fact]
     public void Today_Is_Refused_Yesterday_Is_The_Last_Accepted_Date()
     {
         DateOfBirthConverter.Validate(DateTime.Today)
-            .Should().Be("Date of birth must be a date before today.");
+            .Should().Be("La fecha de nacimiento debe ser anterior a hoy.");
 
         DateOfBirthConverter.Validate(DateOfBirthConverter.MaxDateOfBirth)
             .Should().BeNull();
@@ -117,13 +117,13 @@ public sealed class DateOfBirthConverterTests : IDisposable
     public void The_Messages_Match_What_The_Backend_Returns()
     {
         DateOfBirthConverter.Validate(DateTime.Today)
-            .Should().Be("Date of birth must be a date before today.");
+            .Should().Be("La fecha de nacimiento debe ser anterior a hoy.");
 
         DateOfBirthConverter.Validate(new DateTime(1899, 12, 31))
-            .Should().Be("Date of birth must be 1900-01-01 or later.");
+            .Should().Be("La fecha de nacimiento debe ser posterior a 1900-01-01.");
 
         DateOfBirthConverter.UnparseableMessage
-            .Should().Be("Enter a real date, for example 15/05/1990");
+            .Should().Be("Introduce una fecha real, por ejemplo 15/05/1990");
     }
 
     private static CultureInfo[] Cultures =>

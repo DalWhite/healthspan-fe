@@ -170,7 +170,7 @@ public class TouchTargetHarnessTests : BlazorTestBase
         history.WaitForAssertion(
             () => history.FindAll(".hs-workout-session-toggle").Count.Should().BeGreaterThan(0),
             TimeSpan.FromSeconds(10));
-        history.Find("button[aria-label='Show Push workout details']").Click();
+        history.Find("button[aria-label='Mostrar detalles del entreno Push']").Click();
         history.WaitForAssertion(
             () => history.FindAll(".hs-workout-action").Count.Should().BeGreaterThan(0),
             TimeSpan.FromSeconds(10));

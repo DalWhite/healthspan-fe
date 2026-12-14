@@ -33,14 +33,14 @@ public static class ExerciseTagText
         if (normalized.Count > MaximumCount)
         {
             yield return new ValidationResult(
-                $"Use no more than {MaximumCount} training tags.",
+                $"Usa como máximo {MaximumCount} etiquetas de entrenamiento.",
                 [nameof(AddExerciseResource.Tags)]);
         }
 
         if (normalized.Any(tag => tag.Length > MaximumLength))
         {
             yield return new ValidationResult(
-                $"Training tags must be {MaximumLength} characters or fewer.",
+                $"Las etiquetas de entrenamiento deben tener como máximo {MaximumLength} caracteres.",
                 [nameof(AddExerciseResource.Tags)]);
         }
     }

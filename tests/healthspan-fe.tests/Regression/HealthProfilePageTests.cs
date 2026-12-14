@@ -38,11 +38,11 @@ public sealed class HealthProfilePageTests : BlazorTestBase
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("Personal profile");
+            cut.Markup.Should().Contain("Perfil personal");
             cut.Markup.Should().Contain("David");
-            cut.Markup.Should().Contain("Current weight");
+            cut.Markup.Should().Contain("Peso actual");
             cut.FindAll("button")
-                .Should().Contain(button => button.TextContent.Contains("Save"));
+                .Should().Contain(button => button.TextContent.Contains("Guardar"));
         }, WaitCeiling);
     }
 
@@ -57,9 +57,9 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         cut.WaitForAssertion(() =>
         {
             cut.Markup.Should().Contain(
-                "Profile could not be loaded");
+                "No se pudo cargar el perfil.");
             cut.FindAll("button")
-                .Should().Contain(button => button.TextContent.Contains("Save"));
+                .Should().Contain(button => button.TextContent.Contains("Guardar"));
         }, WaitCeiling);
     }
 
@@ -77,7 +77,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         PickDate(cut, DateTime.Today);
 
         cut.WaitForAssertion(() => cut.Markup
-            .Should().Contain("Date of birth must be a date before today."),
+            .Should().Contain("La fecha de nacimiento debe ser anterior a hoy."),
             WaitCeiling);
 
         SaveButton(cut).HasAttribute("disabled").Should().BeTrue();
@@ -94,7 +94,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         PickDate(cut, DateTime.Today.AddDays(30));
 
         cut.WaitForAssertion(() => cut.Markup
-            .Should().Contain("Date of birth must be a date before today."),
+            .Should().Contain("La fecha de nacimiento debe ser anterior a hoy."),
             WaitCeiling);
 
         SaveButton(cut).HasAttribute("disabled").Should().BeTrue();
@@ -111,7 +111,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         PickDate(cut, new DateTime(1899, 12, 31));
 
         cut.WaitForAssertion(() => cut.Markup
-            .Should().Contain("Date of birth must be 1900-01-01 or later."),
+            .Should().Contain("La fecha de nacimiento debe ser posterior a 1900-01-01."),
             WaitCeiling);
 
         SaveButton(cut).HasAttribute("disabled").Should().BeTrue();
@@ -129,7 +129,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         cut.WaitForAssertion(() =>
         {
             cut.Markup.Should()
-                .Contain("Date of birth must be a date before today.");
+                .Contain("La fecha de nacimiento debe ser anterior a hoy.");
             SaveButton(cut).HasAttribute("disabled").Should().BeTrue();
         }, WaitCeiling);
 
@@ -158,12 +158,12 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         {
             saves.Should().HaveCount(1);
             cut.Markup.Should()
-                .Contain("Date of birth must be a date before today.");
+                .Contain("La fecha de nacimiento debe ser anterior a hoy.");
         }, WaitCeiling);
 
         // NN/g rule 5: the problem is named next to the field, never as a
         // generic "could not be saved" alert.
-        cut.Markup.Should().NotContain("Profile could not be saved.");
+        cut.Markup.Should().NotContain("No se pudo guardar el perfil.");
     }
 
     [Fact]
@@ -188,14 +188,14 @@ public sealed class HealthProfilePageTests : BlazorTestBase
             saves[0].Should().Contain("1990-01-01");
         }, WaitCeiling);
 
-        cut.Markup.Should().NotContain("Date of birth must be");
+        cut.Markup.Should().NotContain("La fecha de nacimiento debe ser");
     }
 
     // --- Date of birth: the text the user types (t_85f07bff) --------------
     //
     // The field is editable, so typed text is the real risk: MudBlazor's
     // default converter dropped anything it could not parse, the page saved
-    // with "Profile saved." and the DB kept DateOfBirth = NULL.
+    // with "Perfil guardado." and the DB kept DateOfBirth = NULL.
 
     [Fact]
     public async Task Typed_Date_Of_Birth_Is_Saved_Instead_Of_Dropped()
@@ -263,7 +263,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
             DateOfBirthInput(cut).GetAttribute("value")
                 .Should().Be("garbage");
             // The problem is named next to the field, not in a generic toast.
-            DateOfBirthMessage(cut).Should().Contain("Enter a real date");
+            DateOfBirthMessage(cut).Should().Contain("Introduce una fecha real");
             DateOfBirthInput(cut).GetAttribute("aria-invalid")
                 .Should().Be("true");
             SaveButton(cut).HasAttribute("disabled").Should().BeTrue();
@@ -272,7 +272,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         SaveButton(cut).Click();
 
         bodies.Should().BeEmpty();
-        cut.Markup.Should().NotContain("Profile saved.");
+        cut.Markup.Should().NotContain("Perfil guardado.");
     }
 
     // A date without a year is not a date. A lenient parse completes the
@@ -298,14 +298,14 @@ public sealed class HealthProfilePageTests : BlazorTestBase
 
         await Until(() =>
         {
-            DateOfBirthMessage(cut).Should().Contain("Enter a real date");
+            DateOfBirthMessage(cut).Should().Contain("Introduce una fecha real");
             SaveButton(cut).HasAttribute("disabled").Should().BeTrue();
         }, () => PickerHtml(cut));
 
         SaveButton(cut).Click();
 
         bodies.Should().BeEmpty();
-        cut.Markup.Should().NotContain("Profile saved.");
+        cut.Markup.Should().NotContain("Perfil guardado.");
     }
 
     [Fact]
@@ -324,16 +324,16 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         await Until(() =>
         {
             DateOfBirthMessage(cut)
-                .Should().Contain("must be a date before today");
+                .Should().Contain("debe ser anterior a hoy");
             SaveButton(cut).HasAttribute("disabled").Should().BeTrue();
         }, () => PickerHtml(cut));
 
         bodies.Should().BeEmpty();
-        cut.Markup.Should().NotContain("Profile saved.");
+        cut.Markup.Should().NotContain("Perfil guardado.");
     }
 
     // The form must not accept a date the backend would refuse: that used to
-    // end in the generic "Profile could not be saved." alert.
+    // end in the generic "No se pudo guardar el perfil." alert.
     [Fact]
     public async Task Date_Of_Birth_Before_1900_Is_Refused_On_The_Field()
     {
@@ -350,14 +350,14 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         await Until(() =>
         {
             DateOfBirthMessage(cut)
-                .Should().Contain("1900-01-01 or later");
+                .Should().Contain("La fecha de nacimiento debe ser posterior a 1900-01-01");
             SaveButton(cut).HasAttribute("disabled").Should().BeTrue();
         }, () => PickerHtml(cut));
 
         SaveButton(cut).Click();
 
         bodies.Should().BeEmpty();
-        cut.Markup.Should().NotContain("Profile could not be saved.");
+        cut.Markup.Should().NotContain("No se pudo guardar el perfil.");
     }
 
     [Fact]
@@ -372,7 +372,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
 
         await TypeDateOfBirthAsync(cut, "garbage");
         await Until(() => DateOfBirthMessage(cut)
-            .Should().Contain("Enter a real date"), () => PickerHtml(cut));
+            .Should().Contain("Introduce una fecha real"), () => PickerHtml(cut));
 
         await TypeDateOfBirthAsync(cut, "1990-05-15");
 
@@ -541,5 +541,5 @@ public sealed class HealthProfilePageTests : BlazorTestBase
 
     private static IElement SaveButton(IRenderedFragment cut)
         => cut.FindAll("button")
-            .Single(button => button.TextContent.Contains("Save"));
+            .Single(button => button.TextContent.Contains("Guardar"));
 }

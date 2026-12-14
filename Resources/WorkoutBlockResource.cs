@@ -23,7 +23,7 @@ public static class WorkoutBlockTypeLabels
     public static string Label(this WorkoutBlockType type) => type switch
     {
         WorkoutBlockType.Normal => "Normal",
-        WorkoutBlockType.Superset => "Superset",
+        WorkoutBlockType.Superset => "Superserie",
         WorkoutBlockType.Circuito => "Circuit",
         WorkoutBlockType.EMOM => "EMOM",
         WorkoutBlockType.AMRAP => "AMRAP",
@@ -71,8 +71,8 @@ public sealed class AddWorkoutBlockResource
     public Guid? ClientEntityId { get; set; }
     public int Order { get; set; } = 1;
     public string Type { get; set; } = nameof(WorkoutBlockType.Normal);
-    [StringLength(100, ErrorMessage = "Block name must be 100 characters or less")]
+    [StringLength(100, ErrorMessage = "El nombre del bloque debe tener como máximo 100 caracteres")]
     public string? Label { get; set; }
-    [Range(1, 100, ErrorMessage = "Rounds must be between 1 and 100")]
+    [Range(1, 100, ErrorMessage = "Las rondas deben estar entre 1 y 100")]
     public int? Rounds { get; set; }
 }

@@ -84,7 +84,7 @@ public class UniversalTrackerOfflineTests
         var created = await mutator.TryHandleAsync(Post("/workouts", new
         {
             date = new DateTime(2026, 10, 21, 12, 0, 0),
-            type = "Training",
+            type = "Entrenamiento",
             goal = "Hypertrophy",
             secondaryGoals = new[] { "Strength" },
             modality = "Fuerza"
@@ -137,13 +137,13 @@ public class UniversalTrackerOfflineTests
             Patch($"/workouts/{workoutId}", new { goal = "Flexibility" }));
         badGoal!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await BodyAsync(badGoal)).GetProperty("title").GetString()
-            .Should().Contain("training goal");
+            .Should().Contain("Objetivo de entrenamiento");
 
         var badFatigue = await mutator.TryHandleAsync(
             Patch($"/workouts/{workoutId}", new { perceivedFatigue = 9 }));
         badFatigue!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await BodyAsync(badFatigue)).GetProperty("title").GetString()
-            .Should().Contain("between 1 and 5");
+            .Should().Contain("entre 1 y 5");
 
         var stored = await store.GetWorkoutAsync(workoutId);
         stored!.Goal.Should().BeNull();
@@ -195,7 +195,7 @@ public class UniversalTrackerOfflineTests
 
         response!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await BodyAsync(response)).GetProperty("title").GetString()
-            .Should().Contain("block type");
+            .Should().Contain("tipo de bloque");
 
         (await store.GetBlocksForWorkoutAsync(workoutId)).Should().BeEmpty();
         (await store.PeekQueueAsync(10))
@@ -398,7 +398,7 @@ public class UniversalTrackerOfflineTests
         var created = await mutator.TryHandleAsync(Post("/workouts", new
         {
             date = new DateTime(2026, 10, 21, 12, 0, 0),
-            type = "Training",
+            type = "Entrenamiento",
             goal = "Power",
             modality = "Pliometria"
         }));
@@ -446,7 +446,7 @@ public class UniversalTrackerOfflineTests
             Post($"/Workouts/{workoutId}/Blocks", new { type = "Marathon" }));
         upper!.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await BodyAsync(upper)).GetProperty("title").GetString()
-            .Should().Contain("block type");
+            .Should().Contain("tipo de bloque");
 
         // An extra segment must NOT match any route (null from the handler).
         (await mutator.TryHandleAsync(
@@ -465,7 +465,7 @@ public class UniversalTrackerOfflineTests
         var created = await mutator.TryHandleAsync(Post("/workouts", new
         {
             date = new DateTime(2026, 10, 21, 12, 0, 0),
-            type = "Training"
+            type = "Entrenamiento"
         }));
         return (await BodyAsync(created)).GetProperty("id").GetGuid();
     }

@@ -78,13 +78,13 @@ public sealed class LocalMutator
             var workout = await ResolveWorkoutAsync(sessionAdd);
             if (workout is null)
             {
-                return Problem(HttpStatusCode.NotFound, "Workout not found.");
+                return Problem(HttpStatusCode.NotFound, "Entreno no encontrado.");
             }
 
             var body = await ReadJsonAsync<AddExerciseBody>(request);
             if (body is null)
             {
-                return Problem(HttpStatusCode.BadRequest, "Invalid exercise payload.");
+                return Problem(HttpStatusCode.BadRequest, "Datos del ejercicio no válidos.");
             }
 
             await AddExerciseAsync(workout, body);
@@ -97,13 +97,13 @@ public sealed class LocalMutator
             var source = await ResolveWorkoutAsync(duplicate);
             if (source is null)
             {
-                return Problem(HttpStatusCode.NotFound, "Workout not found.");
+                return Problem(HttpStatusCode.NotFound, "Entreno no encontrado.");
             }
 
             var body = await ReadJsonAsync<DuplicateBody>(request);
             if (body is null || body.Date is null)
             {
-                return Problem(HttpStatusCode.BadRequest, "Date is required.");
+                return Problem(HttpStatusCode.BadRequest, "La fecha es obligatoria.");
             }
 
             return JsonResponse(await DuplicateWorkoutAsync(
@@ -117,14 +117,14 @@ public sealed class LocalMutator
             var workout = await ResolveWorkoutAsync(blockAdd);
             if (workout is null)
             {
-                return Problem(HttpStatusCode.NotFound, "Workout not found.");
+                return Problem(HttpStatusCode.NotFound, "Entreno no encontrado.");
             }
 
             var body = await ReadJsonAsync<AddBlockBody>(request);
             if (body is null || WorkoutBlockTypeLabels.Parse(body.Type) is null)
             {
                 return Problem(HttpStatusCode.BadRequest,
-                    "Choose a block type: Normal, Superset, Circuito, EMOM, AMRAP, Tabata or Ronda.");
+                    "Elige un tipo de bloque: Normal, Superset, Circuito, EMOM, AMRAP, Tabata o Ronda.");
             }
 
             return JsonResponse(await AddBlockAsync(workout, body));
@@ -136,7 +136,7 @@ public sealed class LocalMutator
             var block = await ResolveBlockAsync(blockById);
             if (block is null)
             {
-                return Problem(HttpStatusCode.NotFound, "Block not found.");
+                return Problem(HttpStatusCode.NotFound, "Bloque no encontrado.");
             }
 
             return await DeleteBlockAsync(block);
@@ -171,7 +171,7 @@ public sealed class LocalMutator
             {
                 var workout = await ResolveWorkoutAsync(workoutById);
                 return workout is null
-                    ? Problem(HttpStatusCode.NotFound, "Workout not found.")
+                    ? Problem(HttpStatusCode.NotFound, "Entreno no encontrado.")
                     : await ServeWorkoutDetailAsync(workout);
             }
 
@@ -180,7 +180,7 @@ public sealed class LocalMutator
                 var workout = await ResolveWorkoutAsync(workoutById);
                 if (workout is null)
                 {
-                    return Problem(HttpStatusCode.NotFound, "Workout not found.");
+                    return Problem(HttpStatusCode.NotFound, "Entreno no encontrado.");
                 }
 
                 var body = await ReadJsonAsync<PatchWorkoutBody>(request);
@@ -192,7 +192,7 @@ public sealed class LocalMutator
                 var workout = await ResolveWorkoutAsync(workoutById);
                 if (workout is null)
                 {
-                    return Problem(HttpStatusCode.NotFound, "Workout not found.");
+                    return Problem(HttpStatusCode.NotFound, "Entreno no encontrado.");
                 }
 
                 await _store.MarkWorkoutDeletedAsync(workout.ClientId);
@@ -211,7 +211,7 @@ public sealed class LocalMutator
                 var body = await ReadJsonAsync<AddExerciseBody>(request);
                 if (body is null)
                 {
-                    return Problem(HttpStatusCode.BadRequest, "Invalid exercise payload.");
+                    return Problem(HttpStatusCode.BadRequest, "Datos del ejercicio no válidos.");
                 }
 
                 return await AddExerciseStandaloneAsync(body);
@@ -230,7 +230,7 @@ public sealed class LocalMutator
             var exercise = await ResolveExerciseAsync(exerciseById);
             if (exercise is null)
             {
-                return Problem(HttpStatusCode.NotFound, "Exercise not found.");
+                return Problem(HttpStatusCode.NotFound, "Ejercicio no encontrado.");
             }
 
             await _store.MarkExerciseDeletedAsync(exercise.ClientId);
@@ -300,7 +300,7 @@ public sealed class LocalMutator
             : null;
         if (workout is null)
         {
-            return Problem(HttpStatusCode.NotFound, "Workout not found.");
+            return Problem(HttpStatusCode.NotFound, "Entreno no encontrado.");
         }
 
         workout.Type = string.IsNullOrWhiteSpace(body!.Type) ? workout.Type : body.Type;
@@ -323,23 +323,23 @@ public sealed class LocalMutator
     {
         if (body is null)
         {
-            return Problem(HttpStatusCode.BadRequest, "Invalid workout payload.");
+            return Problem(HttpStatusCode.BadRequest, "Datos del entreno no válidos.");
         }
 
         if (body.Goal is not null && TrainingIntent.ParseGoal(body.Goal) is null)
         {
-            return Problem(HttpStatusCode.BadRequest, "Unknown training goal.");
+            return Problem(HttpStatusCode.BadRequest, "Objetivo de entrenamiento desconocido.");
         }
 
         if (body.Modality is not null && TrainingIntent.ParseModality(body.Modality) is null)
         {
-            return Problem(HttpStatusCode.BadRequest, "Unknown training modality.");
+            return Problem(HttpStatusCode.BadRequest, "Modalidad desconocida.");
         }
 
         if (body.PerceivedFatigue is not null && !PerceivedFatigue.IsValid(body.PerceivedFatigue))
         {
             return Problem(HttpStatusCode.BadRequest,
-                "Perceived fatigue must be between 1 and 5.");
+                "La fatiga percibida debe estar entre 1 y 5.");
         }
 
         if (body.Goal is not null)
@@ -577,7 +577,7 @@ public sealed class LocalMutator
 
         if (exercise is null)
         {
-            return Problem(HttpStatusCode.NotFound, "Exercise not found.");
+            return Problem(HttpStatusCode.NotFound, "Ejercicio no encontrado.");
         }
 
         exercise.Series = body!.Series ?? exercise.Series;
