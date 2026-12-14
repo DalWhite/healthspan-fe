@@ -28,13 +28,13 @@
                              Label="Series"
                              Variant="Variant.Outlined"
                              Margin="Margin.Dense"
-                             InputType="InputType.Number" />
+ />
 
             <MudNumericField @bind-Value="Exercise.Repetitions"
                              Label="Repeticiones"
                              Variant="Variant.Outlined"
                              Margin="Margin.Dense"
-                             InputType="InputType.Number" />
+ />
 
             @if (Exercise.WeightType == ExerciseWeightType.BodyWeight)
             {
@@ -42,14 +42,12 @@
                                  Label="Peso corporal (kg)"
                                  Variant="Variant.Outlined"
                                  Margin="Margin.Dense"
-                                 InputType="InputType.Number"
                                  Immediate="true" />
 
                 <MudNumericField @bind-Value="Exercise.AddedWeight"
                                  Label="Peso añadido (kg)"
                                  Variant="Variant.Outlined"
                                  Margin="Margin.Dense"
-                                 InputType="InputType.Number"
                                  Immediate="true" />
             }
             else if (Exercise.WeightType != ExerciseWeightType.None)
@@ -59,7 +57,7 @@
                                  Variant="Variant.Outlined"
                                  Margin="Margin.Dense"
                                  Step=".5M"
-                                 InputType="InputType.Number" />
+ />
             }
         </div>
 
@@ -76,7 +74,6 @@
             <MudButton Color="MudBlazor.Color.Primary"
                        Variant="Variant.Filled"
                        Disabled="@IsSaving"
-                       Loading="@IsSaving"
                        OnClick="TriggerSubmit">
                 Guardar cambios
             </MudButton>
@@ -115,7 +112,7 @@
         }
     }
 
-    private Task<IEnumerable<GetExerciseTypeResource>> SearchExerciseTypes(string value)
+    private Task<IEnumerable<GetExerciseTypeResource>> SearchExerciseTypes(string? value, CancellationToken cancellationToken)
     {
         var all = ExerciseTypes?.AsEnumerable() ?? Enumerable.Empty<GetExerciseTypeResource>();
         var results = string.IsNullOrWhiteSpace(value)

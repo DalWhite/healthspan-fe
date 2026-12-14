@@ -30,14 +30,14 @@
         <div class="d-flex flex-wrap mt-2">
             @if (_selectedExerciseTypeId.HasValue && !string.IsNullOrWhiteSpace(_selectedExerciseTypeLabel))
             {
-                <MudChip Class="mr-2 mb-1" Variant="Variant.Filled" Color="MudBlazor.Color.Primary"
+                <MudChip T="string" Class="mr-2 mb-1" Variant="Variant.Filled" Color="MudBlazor.Color.Primary"
                          Size="MudBlazor.Size.Small" OnClose="ClearExerciseTypeFilter">
                     Ejercicio: @_selectedExerciseTypeLabel
                 </MudChip>
             }
             @foreach (var muscle in _selectedMuscleGroups)
             {
-                <MudChip Class="mr-2 mb-1" Variant="Variant.Filled" Color="MudBlazor.Color.Secondary"
+                <MudChip T="string" Class="mr-2 mb-1" Variant="Variant.Filled" Color="MudBlazor.Color.Secondary"
                          Size="MudBlazor.Size.Small" OnClose="() => RemoveMuscleFilter(muscle)">
                     Muscle: @muscle
                 </MudChip>
@@ -88,14 +88,14 @@ else
                         <div class="d-flex flex-wrap gap-1">
                             @foreach (var muscleGroup in volumeSummary.Take(3))
                             {
-                                <MudChip Color="MudBlazor.Color.Error" Variant="Variant.Filled"
+                                <MudChip T="string" Color="MudBlazor.Color.Error" Variant="Variant.Filled"
                                          Size="MudBlazor.Size.Small" Class="hs-volume-chip">
                                     @muscleGroup.Key: @muscleGroup.Value.ToString("0.#") kg
                                 </MudChip>
                             }
                             @if (volumeSummary.Count > 3)
                             {
-                                <MudChip Color="MudBlazor.Color.Default" Variant="Variant.Filled"
+                                <MudChip T="string" Color="MudBlazor.Color.Default" Variant="Variant.Filled"
                                          Size="MudBlazor.Size.Small" Class="hs-volume-chip">
                                     +@(volumeSummary.Count - 3) more
                                 </MudChip>
@@ -131,11 +131,11 @@ else
                                         <MudIconButton Icon="@Icons.Material.Filled.TrendingUp"
                                                        Color="MudBlazor.Color.Primary" Size="MudBlazor.Size.Small" Variant="Variant.Filled"
                                                        OnClick="() => GoToExerciseTypeDetails(exerciseType?.Id)"
-                                                       Title="Ver historial y tendencias" />
+                                                       title="Ver historial y tendencias" />
                                         <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                                        Color="MudBlazor.Color.Secondary" Size="MudBlazor.Size.Small" Variant="Variant.Filled"
                                                        OnClick="() => GoToEditExercise(exerciseId)"
-                                                       Title="Editar ejercicio" />
+                                                       title="Editar ejercicio" />
                                     </div>
                                 </div>
 
@@ -149,13 +149,13 @@ else
                                     @foreach (var exercise in exerciseTypeGroup.Take(3))
                                     {
                                         <div class="d-flex flex-wrap gap-2 mt-2">
-                                            <MudChip Variant="Variant.Outlined" Size="MudBlazor.Size.Small" Class="hs-rep-chip">
+                                            <MudChip T="string" Variant="Variant.Outlined" Size="MudBlazor.Size.Small" Class="hs-rep-chip">
                                                 @($"{exercise.Series} sets")
                                             </MudChip>
-                                            <MudChip Variant="Variant.Outlined" Size="MudBlazor.Size.Small" Class="hs-rep-chip">
+                                            <MudChip T="string" Variant="Variant.Outlined" Size="MudBlazor.Size.Small" Class="hs-rep-chip">
                                                 @($"{exercise.Repetitions} reps")
                                             </MudChip>
-                                            <MudChip Variant="Variant.Outlined" Size="MudBlazor.Size.Small" Class="hs-rep-chip">
+                                            <MudChip T="string" Variant="Variant.Outlined" Size="MudBlazor.Size.Small" Class="hs-rep-chip">
                                                 @($"{exercise.Weight} kg")
                                             </MudChip>
                                         </div>
@@ -315,7 +315,7 @@ else
         var dialog = await DialogService.ShowAsync<ExerciseFilterDialog>("Filtrar ejercicios", parameters, options);
         var result = await dialog.Result;
 
-        if (!result.Canceled && result.Data is FilterSettings filterSettings)
+        if (result is not null && !result.Canceled && result.Data is FilterSettings filterSettings)
         {
             _selectedExerciseTypeId = filterSettings.ExerciseTypeId;
             _selectedExerciseTypeLabel = filterSettings.ExerciseTypeLabel;

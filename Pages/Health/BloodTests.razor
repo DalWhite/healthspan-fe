@@ -60,20 +60,19 @@
             <MudFileUpload T="IBrowserFile"
                            Accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.bmp"
                            FilesChanged="OnFileSelected">
-                <ButtonTemplate>
-                    <MudButton HtmlTag="label"
-                               Variant="Variant.Outlined"
+                <CustomContent>
+                    <MudButton Variant="Variant.Outlined"
                                Color="Color.Primary"
                                FullWidth="true"
                                Class="hs-dropzone-btn"
-                               for="@context">
+                               OnClick="@context.OpenFilePickerAsync">
                         <MudIcon Icon="@Icons.Material.Filled.UploadFile" />
                         <span>
                             @(_selectedFile?.Name
                                 ?? "Elige un PDF o imagen")
                         </span>
                     </MudButton>
-                </ButtonTemplate>
+                </CustomContent>
             </MudFileUpload>
 
             @if (_selectedFile is not null)
@@ -116,7 +115,6 @@
                            Color="Color.Primary"
                            FullWidth="true"
                            Disabled="@(_selectedFile is null || _fileError is not null || _isUploading)"
-                           Loading="_isUploading"
                            OnClick="UploadAsync">
                     @(_isUploading ? "Subiendo informe" : "Subir informe")
                 </MudButton>
@@ -188,7 +186,6 @@
                 <MudButton Variant="Variant.Filled"
                            Color="Color.Primary"
                            Disabled="_isCreatingManual"
-                           Loading="_isCreatingManual"
                            OnClick="CreateManualAsync">
                     Guardar analítica
                 </MudButton>

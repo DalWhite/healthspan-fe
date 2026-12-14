@@ -48,7 +48,7 @@ public class ExercisePhotoFallbackTests : BlazorTestBase
             ]
             """);
 
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         cut.WaitForAssertion(
             () => cut.FindAll(".hs-et-card-photo").Should().HaveCount(1),
             timeout: System.TimeSpan.FromSeconds(10));
@@ -81,7 +81,7 @@ public class ExercisePhotoFallbackTests : BlazorTestBase
             ]
             """);
 
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         cut.WaitForAssertion(
             () => cut.FindAll(".hs-et-card-photo img").Should().HaveCount(1),
             timeout: System.TimeSpan.FromSeconds(10));
@@ -110,7 +110,7 @@ public class ExercisePhotoFallbackTests : BlazorTestBase
         MockHttp.When("/Exercises?exerciseTypeId=31").Respond("application/json", "[]");
         MockHttp.When("/api/muscles").Respond("application/json", "[]");
 
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypeDetails>(
+        var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypeDetails>(
             parameters => parameters.Add(p => p.ExerciseTypeId, 31));
 
         cut.WaitForElement(".hs-exercise-hero-media");

@@ -30,7 +30,6 @@
                                    Color="Color.Default"
                                    StartIcon="@Icons.Material.Filled.PictureAsPdf"
                                    Disabled="_isLoadingDocument"
-                                   Loading="_isLoadingDocument"
                                    OnClick="OpenDocumentAsync">
                             Report
                         </MudButton>
@@ -320,7 +319,6 @@
             <MudButton Variant="Variant.Filled"
                        Color="Color.Primary"
                        Disabled="@(_isSubmitting || ValidationIssueCount > 0 || !CanEdit)"
-                       Loading="_isSubmitting"
                        OnClick="SubmitAsync">
                 @SubmitLabel
             </MudButton>

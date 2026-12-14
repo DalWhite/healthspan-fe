@@ -31,17 +31,16 @@ public class TodayTrackerUiTests : BlazorTestBase
     /// visible so a click is never applied twice.
     /// </summary>
     private void ClickButtonUntil<TComponent>(
-        Bunit.IRenderedComponentBase<TComponent> cut,
+        Bunit.IRenderedComponent<TComponent> cut,
         string buttonText,
         Func<bool> actionIsVisible)
         where TComponent : Microsoft.AspNetCore.Components.IComponent
     {
-        var queries = (Bunit.IRenderedFragment)cut;
 
         for (var attempt = 0; attempt < 6 && !actionIsVisible(); attempt++)
         {
-            cut.SetParametersAndRender();
-            queries.FindAll("button")
+            cut.Render();
+            cut.FindAll("button")
                 .Single(button => button.TextContent.Trim() == buttonText)
                 .Click();
         }
@@ -75,7 +74,7 @@ public class TodayTrackerUiTests : BlazorTestBase
             .WithContent("""{"goal":"Hypertrophy","modality":null}""")
             .Respond("application/json", "{}");
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         cut.WaitForAssertion(() => cut.Markup.Should().Contain("Hipertrofia"), TimeSpan.FromSeconds(10));
 
@@ -168,7 +167,7 @@ public class TodayTrackerUiTests : BlazorTestBase
                 };
             });
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         // Wait for the loaded session, not just the form: Today still has a request
         // in flight before that, and its render would replace the clicked node.
@@ -246,7 +245,7 @@ public class TodayTrackerUiTests : BlazorTestBase
                 };
             });
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         cut.WaitForAssertion(() =>
         {
@@ -302,7 +301,7 @@ public class TodayTrackerUiTests : BlazorTestBase
                 ]
                 """);
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         cut.WaitForAssertion(() =>
         {
@@ -387,7 +386,7 @@ public class TodayTrackerUiTests : BlazorTestBase
                 }
                 """);
 
-        var cut = RenderComponent<Workouts>();
+        var cut = Render<Workouts>();
 
         cut.WaitForAssertion(() =>
         {

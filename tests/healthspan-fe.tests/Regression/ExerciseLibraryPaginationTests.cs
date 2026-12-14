@@ -34,7 +34,7 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
         ConfigureLargeCatalog();
 
         var stopwatch = Stopwatch.StartNew();
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         cut.WaitForAssertion(
             () => cut.FindAll(".exercise-card").Should().HaveCount(PageSize),
             timeout: TimeSpan.FromSeconds(30));
@@ -52,7 +52,7 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
     public void LargeLibrary_CardImages_AreLazyLoaded_NotEagerBackgrounds()
     {
         ConfigureLargeCatalog();
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         cut.WaitForAssertion(
             () => cut.FindAll(".exercise-card").Should().HaveCount(PageSize),
             timeout: TimeSpan.FromSeconds(30));
@@ -74,7 +74,7 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
     public void Paging_NextPage_Replaces_The_Rendered_Slice()
     {
         ConfigureLargeCatalog();
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         cut.WaitForAssertion(
             () => cut.FindAll(".exercise-card").Should().HaveCount(PageSize),
             timeout: TimeSpan.FromSeconds(30));
@@ -98,7 +98,7 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
         ConfigureLargeCatalog();
         var appState = Services.GetRequiredService<AppStateService>();
 
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         cut.WaitForAssertion(
             () => cut.FindAll(".exercise-card").Should().HaveCount(PageSize),
             timeout: TimeSpan.FromSeconds(30));
@@ -110,7 +110,7 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
 
         // Landing back from an exercise detail page must return to the page the user was on,
         // not to the top of the catalog.
-        var restored = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var restored = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         restored.WaitForAssertion(() =>
         {
             restored.Find(".hs-et-card-title").TextContent.Trim().Should().Be("Exercise 081");
@@ -122,7 +122,7 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
     public void Search_Resets_To_First_Page_And_Filters_The_Full_Catalog()
     {
         ConfigureLargeCatalog();
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         cut.WaitForAssertion(
             () => cut.FindAll(".exercise-card").Should().HaveCount(PageSize),
             timeout: TimeSpan.FromSeconds(30));
@@ -190,7 +190,7 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
             ]
             """);
 
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         cut.WaitForAssertion(
             () => cut.FindAll(".exercise-card").Should().HaveCount(1),
             timeout: TimeSpan.FromSeconds(10));
@@ -199,17 +199,21 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
         cut.Markup.Should().Contain("1 ejercicio");
     }
 
-    private void ClickPage(IRenderedFragment renderer, string pageNumber)
+    private void ClickPage<TComponent>(IRenderedComponent<TComponent> renderer, string pageNumber)
+        where TComponent : Microsoft.AspNetCore.Components.IComponent
     {
         renderer.WaitForElements($"button[aria-label='Page {pageNumber}']", TimeSpan.FromSeconds(10));
         renderer.Find($"button[aria-label='Page {pageNumber}']").Click();
     }
 
-    private void SelectEquipment(IRenderedFragment renderer, string option)
+    private void SelectEquipment<TComponent>(IRenderedComponent<TComponent> renderer, string option)
+        where TComponent : Microsoft.AspNetCore.Components.IComponent
     {
         renderer.WaitForElements("div.mud-input-control.mud-select", TimeSpan.FromSeconds(10));
         var equipmentSelect = renderer.FindAll("div.mud-input-control.mud-select")[1];
-        equipmentSelect.Click();
+        // MudBlazor 9: the select control opens its popover on onmousedown, not onclick
+        // (a raw Click() raises MissingEventHandlerException).
+        equipmentSelect.MouseDown();
 
         renderer.WaitForAssertion(
             () => renderer.FindAll(".mud-list-item").Should().NotBeEmpty(),

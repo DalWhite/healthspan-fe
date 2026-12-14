@@ -13,7 +13,7 @@
     <div class="hs-profile-focus-strip hs-profile-focus-strip-tight">
         @foreach (var focus in Session.FocusGroups)
         {
-            <MudChip Color="Color.Primary"
+            <MudChip T="string" Color="Color.Primary"
                      Variant="Variant.Outlined"
                      Size="Size.Small">@focus</MudChip>
         }

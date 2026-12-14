@@ -24,7 +24,7 @@ public sealed class AssessmentsLabelWiringTests : BlazorTestBase
         "[{\"adaptation\":0,\"displayName\":null,\"description\":null}," +
         "{\"adaptation\":3,\"displayName\":\"Strength\",\"description\":null}]";
 
-    private IRenderedFragment RenderAssessments()
+    private Bunit.IRenderedComponent<Assessments> RenderAssessments()
     {
         MockHttp.When("/GalpinAssessments/catalog")
             .Respond("application/json", CatalogJson);
@@ -33,7 +33,7 @@ public sealed class AssessmentsLabelWiringTests : BlazorTestBase
         MockHttp.When("/GalpinAssessments/trends/*")
             .Respond("application/json", "null");
 
-        var cut = RenderComponent<Assessments>();
+        var cut = Render<Assessments>();
 
         cut.WaitForAssertion(() =>
         {
@@ -43,7 +43,7 @@ public sealed class AssessmentsLabelWiringTests : BlazorTestBase
         return cut;
     }
 
-    private static void AssertLabelWired(IRenderedFragment cut, string selector, string id, string expectedLabel)
+    private static void AssertLabelWired(Bunit.IRenderedComponent<Assessments> cut, string selector, string id, string expectedLabel)
     {
         cut.FindAll(selector).Should().HaveCount(1, $"{selector} must exist (id must land on the field)");
         var label = cut.Find($"label[for=\"{id}\"]");

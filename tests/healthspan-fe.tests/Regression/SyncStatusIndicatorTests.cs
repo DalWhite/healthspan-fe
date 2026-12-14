@@ -19,7 +19,7 @@ public class SyncStatusIndicatorTests : BlazorTestBase
         // Design: no badge when everything is saved. The "Sincronizado"
         // defensive label (default branch of the Label switch) never reaches
         // the DOM because the chip is not rendered in the Synced state.
-        var cut = RenderComponent<SyncStatusIndicator>();
+        var cut = Render<SyncStatusIndicator>();
 
         cut.FindAll("span.hs-sync-status").Should().BeEmpty();
         cut.Markup.Should().NotContain("SYNCED");
@@ -30,7 +30,7 @@ public class SyncStatusIndicatorTests : BlazorTestBase
     {
         OfflineStatus.MarkOffline();
 
-        var cut = RenderComponent<SyncStatusIndicator>();
+        var cut = Render<SyncStatusIndicator>();
         var chip = cut.Find("span.hs-sync-status");
 
         chip.TextContent.Should().Contain("SIN CONEXIÓN");
@@ -45,7 +45,7 @@ public class SyncStatusIndicatorTests : BlazorTestBase
         OfflineStatus.MarkOffline();
         OfflineStatus.SetPendingCount(3);
 
-        var cut = RenderComponent<SyncStatusIndicator>();
+        var cut = Render<SyncStatusIndicator>();
 
         cut.Find("span.hs-sync-status").TextContent.Should().Contain("PENDIENTE (3)");
     }
@@ -55,7 +55,7 @@ public class SyncStatusIndicatorTests : BlazorTestBase
     {
         OfflineStatus.SetSyncing(true);
 
-        var cut = RenderComponent<SyncStatusIndicator>();
+        var cut = Render<SyncStatusIndicator>();
 
         cut.Find("span.hs-sync-status").TextContent.Should().Contain("SINCRONIZANDO…");
     }
@@ -65,7 +65,7 @@ public class SyncStatusIndicatorTests : BlazorTestBase
     {
         OfflineStatus.MarkSyncProblem(true);
 
-        var cut = RenderComponent<SyncStatusIndicator>();
+        var cut = Render<SyncStatusIndicator>();
 
         cut.Find("span.hs-sync-status").TextContent.Should().Contain("PROBLEMA (reintentar)");
     }

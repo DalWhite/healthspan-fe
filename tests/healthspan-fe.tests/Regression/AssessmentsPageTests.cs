@@ -20,7 +20,7 @@ public sealed class AssessmentsPageTests : BlazorTestBase
             .When("/GalpinAssessments/latest")
             .Respond("application/json", "null");
 
-        var cut = RenderComponent<Assessments>();
+        var cut = Render<Assessments>();
 
         cut.WaitForAssertion(() =>
         {

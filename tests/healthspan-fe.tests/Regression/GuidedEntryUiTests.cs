@@ -19,7 +19,7 @@ public class GuidedEntryUiTests : BlazorTestBase
     [Fact]
     public void FrameA_RendersPlanTitleMetaThumbsAndStartCta()
     {
-        var cut = RenderComponent<ActivationCard>(parameters => parameters
+        var cut = Render<ActivationCard>(parameters => parameters
             .Add(x => x.State, GuidedEntryState.Ready)
             .Add(x => x.RoutineName, "Empuje")
             .Add(x => x.MetaLine, "5 ejercicios · 14 series")
@@ -41,7 +41,7 @@ public class GuidedEntryUiTests : BlazorTestBase
     [Fact]
     public void CoachChip_OnlyWhenSigned_AndPenIconIsAriaHidden()
     {
-        var signed = RenderComponent<ActivationCard>(parameters => parameters
+        var signed = Render<ActivationCard>(parameters => parameters
             .Add(x => x.State, GuidedEntryState.Ready)
             .Add(x => x.RoutineName, "Tirón")
             .Add(x => x.CoachSigned, true)
@@ -54,7 +54,7 @@ public class GuidedEntryUiTests : BlazorTestBase
         chipText.Should().Be("✍ FIRMADO POR LAURA");
         signed.Find(".hs-signed-chip-icon").GetAttribute("aria-hidden").Should().Be("true");
 
-        var unsigned = RenderComponent<ActivationCard>(parameters => parameters
+        var unsigned = Render<ActivationCard>(parameters => parameters
             .Add(x => x.State, GuidedEntryState.Ready)
             .Add(x => x.RoutineName, "Tirón")
             .Add(x => x.CoachSigned, false)
@@ -66,7 +66,7 @@ public class GuidedEntryUiTests : BlazorTestBase
     [Fact]
     public void SessionActive_RendersContinueCta()
     {
-        var cut = RenderComponent<ActivationCard>(parameters => parameters
+        var cut = Render<ActivationCard>(parameters => parameters
             .Add(x => x.State, GuidedEntryState.Ready)
             .Add(x => x.RoutineName, "Empuje")
             .Add(x => x.SessionActive, true));
@@ -78,7 +78,7 @@ public class GuidedEntryUiTests : BlazorTestBase
     public void PlanEmpty_RendersLiteralCopyAndRoutinesCta()
     {
         var seenRoutines = false;
-        var cut = RenderComponent<ActivationCard>(parameters => parameters
+        var cut = Render<ActivationCard>(parameters => parameters
             .Add(x => x.State, GuidedEntryState.PlanEmpty)
             .Add(x => x.OnSeeRoutines, EventCallback.Factory.Create(this, () => seenRoutines = true)));
 
@@ -95,7 +95,7 @@ public class GuidedEntryUiTests : BlazorTestBase
     [Fact]
     public void Loading_RendersLoadingCopy()
     {
-        var cut = RenderComponent<ActivationCard>(parameters => parameters
+        var cut = Render<ActivationCard>(parameters => parameters
             .Add(x => x.State, GuidedEntryState.Loading));
 
         cut.Find(".hs-guided-loading").TextContent.Trim().Should().Be("Cargando entrenamiento…");
@@ -105,7 +105,7 @@ public class GuidedEntryUiTests : BlazorTestBase
     public void Error_RendersMessageAndRetry()
     {
         var started = 0;
-        var cut = RenderComponent<ActivationCard>(parameters => parameters
+        var cut = Render<ActivationCard>(parameters => parameters
             .Add(x => x.State, GuidedEntryState.Error)
             .Add(x => x.ErrorMessage, "No se pudo cargar el plan de hoy.")
             .Add(x => x.OnStart, EventCallback.Factory.Create(this, () => started++)));
@@ -121,7 +121,7 @@ public class GuidedEntryUiTests : BlazorTestBase
     public void CompletedCard_RendersLiteralCopyAndHistoryCta_NoNewSession()
     {
         var sawHistory = false;
-        var cut = RenderComponent<CompletedCard>(parameters => parameters
+        var cut = Render<CompletedCard>(parameters => parameters
             .Add(x => x.OnSeeHistory, EventCallback.Factory.Create(this, () => sawHistory = true)));
 
         cut.Find("h2").TextContent.Trim().Should().Be("Fin del entreno — ya está en tu Historial");

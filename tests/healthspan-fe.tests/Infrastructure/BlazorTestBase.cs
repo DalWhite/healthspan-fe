@@ -19,11 +19,19 @@ namespace healthspan_fe.tests.Infrastructure;
 /// Registers common services (MudBlazor, MockHttp, TitleService, AppStateService etc.)
 /// so individual test classes can focus on the component under test.
 /// </summary>
-public abstract class BlazorTestBase : TestContext
+public abstract class BlazorTestBase : BunitContext, IAsyncLifetime
 {
     protected MockHttpMessageHandler MockHttp { get; }
     protected TitleService TitleService { get; }
-    protected TestAuthorizationContext AuthContext { get; }
+    protected Bunit.TestDoubles.BunitAuthorizationContext AuthContext { get; }
+
+    // MudBlazor 9 registers services that only implement IAsyncDisposable
+    // (e.g. PointerEventsNoneService). xUnit calls the synchronous Dispose()
+    // otherwise, which throws InvalidOperationException while tearing down
+    // the DI container. Route disposal through BunitContext's async path.
+    Task IAsyncLifetime.InitializeAsync() => Task.CompletedTask;
+
+    async Task IAsyncLifetime.DisposeAsync() => await DisposeAsync();
 
     // Offline stack (FE2, t_625ea032): exposed so tests can enqueue through
     // the real GuidedSessionSyncService and drain through the real SyncEngine
@@ -115,20 +123,24 @@ public abstract class BlazorTestBase : TestContext
         Services.AddMudServices(MudAppConfig.Configure);
 
         // Auth
-        AuthContext = this.AddTestAuthorization();
+        AuthContext = this.AddAuthorization();
         AuthContext.SetAuthorized("test@healthspan.dev");
 
         // MudBlazor needs JSInterop stubs
-        JSInterop.SetupVoid("mudPopover.initialize", _ => true);
-        JSInterop.SetupVoid("mudScrollManager.lockScroll", _ => true);
-        JSInterop.SetupVoid("mudScrollManager.unlockScroll", _ => true);
-        JSInterop.SetupVoid("mudKeyInterceptor.connect", _ => true);
-        JSInterop.SetupVoid("mudKeyInterceptor.disconnect", _ => true);
-        JSInterop.SetupVoid("mudElementRef.saveFocus", _ => true);
-        JSInterop.SetupVoid("mudElementRef.restoreFocus", _ => true);
-        JSInterop.SetupVoid("mudScrollSpy.spying", _ => true);
-        JSInterop.SetupVoid("mudScrollSpy.unspy", _ => true);
-        JSInterop.SetupVoid("mudResizeListener.listenForResize", _ => true);
+        // bUnit 2.x: a matched SetupVoid with no configured result throws
+        // JSRuntimeInvocationNotSet when invoked (JSRuntimeMode.Loose only
+        // covers *unmatched* calls), so every MudBlazor interop stub must be
+        // completed with an explicit void result.
+        JSInterop.SetupVoid("mudPopover.initialize", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudScrollManager.lockScroll", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudScrollManager.unlockScroll", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudKeyInterceptor.connect", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudKeyInterceptor.disconnect", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudElementRef.saveFocus", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudElementRef.restoreFocus", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudScrollSpy.spying", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudScrollSpy.unspy", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudResizeListener.listenForResize", _ => true).SetVoidResult();
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
 }

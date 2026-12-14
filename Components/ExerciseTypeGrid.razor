@@ -104,19 +104,19 @@ else
                     <div class="hs-et-active-filters" aria-label="Filtros de ejercicio activos">
                         @if (!string.IsNullOrWhiteSpace(_selectedMuscleGroup))
                         {
-                            <MudChip Size="MudBlazor.Size.Small" OnClose="ClearMuscleGroup">@_selectedMuscleGroup</MudChip>
+                            <MudChip T="string" Size="MudBlazor.Size.Small" OnClose="ClearMuscleGroup">@_selectedMuscleGroup</MudChip>
                         }
                         @if (!string.IsNullOrWhiteSpace(_selectedEquipment))
                         {
-                            <MudChip Size="MudBlazor.Size.Small" OnClose="ClearEquipment">@_selectedEquipment</MudChip>
+                            <MudChip T="string" Size="MudBlazor.Size.Small" OnClose="ClearEquipment">@_selectedEquipment</MudChip>
                         }
                         @if (!string.IsNullOrWhiteSpace(_selectedMovement))
                         {
-                            <MudChip Size="MudBlazor.Size.Small" OnClose="ClearMovement">@_selectedMovement</MudChip>
+                            <MudChip T="string" Size="MudBlazor.Size.Small" OnClose="ClearMovement">@_selectedMovement</MudChip>
                         }
                         @if (_favouritesOnlyFilter && !FavouritesOnly)
                         {
-                            <MudChip Size="MudBlazor.Size.Small" OnClose="ClearFavouritesFilter">Favoritos</MudChip>
+                            <MudChip T="string" Size="MudBlazor.Size.Small" OnClose="ClearFavouritesFilter">Favoritos</MudChip>
                         }
 
                         <MudButton Variant="Variant.Text" Size="MudBlazor.Size.Small" OnClick="ClearFilters">

@@ -522,7 +522,7 @@
 
     private async Task TriggerSubmit()
     {
-        await form.Validate();
+        await form.ValidateAsync();
 
         // Surface per-field inline errors for the same rules the backend enforces.
         var nameOk = ValidateNameInline();

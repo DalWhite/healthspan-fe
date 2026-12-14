@@ -7,7 +7,6 @@
             </MudText>
             <MudSlider T="int" Value="Value" ValueChanged="@(value => Value = value)"
                       Min="@PerceivedFatigue.Min" Max="@PerceivedFatigue.Max" Step="1"
-                      TickLabels="@TickLabels" TickPos="TickPos.Bottom" FullWidth="true"
                       aria-label="Fatiga percibida de 1 a 5" />
         </MudContainer>
     </DialogContent>
@@ -18,7 +17,7 @@
 </MudDialog>
 
 @code {
-    [CascadingParameter] MudDialogInstance MudDialog { get; set; } = default!;
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
 
     [Parameter] public int? InitialFatigue { get; set; }
 

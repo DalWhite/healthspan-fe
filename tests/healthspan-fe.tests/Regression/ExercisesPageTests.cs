@@ -39,7 +39,7 @@ public class ExercisesPageTests : BlazorTestBase
                 }
             """);
 
-        var cut = RenderComponent<Exercises>();
+        var cut = Render<Exercises>();
 
         cut.WaitForAssertion(() =>
         {
@@ -58,10 +58,10 @@ public class ExercisesPageTests : BlazorTestBase
                 ]
             """);
 
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo("https://localhost/exercises/create?exerciseTypeId=21");
 
-        var cut = RenderComponent<CreateExercises>();
+        var cut = Render<CreateExercises>();
 
         cut.WaitForAssertion(() =>
         {
@@ -97,10 +97,10 @@ public class ExercisesPageTests : BlazorTestBase
         MockHttp.When(HttpMethod.Post, "/Exercises")
             .Respond(HttpStatusCode.Created, "application/json", "{}");
 
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo("https://localhost/exercises/create?exerciseTypeId=21");
 
-        var cut = RenderComponent<CreateExercises>();
+        var cut = Render<CreateExercises>();
 
         cut.WaitForAssertion(() =>
         {
@@ -144,13 +144,13 @@ public class ExercisesPageTests : BlazorTestBase
             """);
 
         var navigationManager =
-            Services.GetRequiredService<FakeNavigationManager>();
+            Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo(
             $"https://localhost/exercises/create?workoutId={workoutId}" +
             "&date=2025-06-02&exerciseTypeId=21" +
             "&returnUrl=%2Ftraining%2Fhistory");
 
-        var cut = RenderComponent<CreateExercises>();
+        var cut = Render<CreateExercises>();
 
         cut.WaitForAssertion(() =>
         {
@@ -202,10 +202,10 @@ public class ExercisesPageTests : BlazorTestBase
         var updateRequest = MockHttp.When(HttpMethod.Put, "/exercises")
             .Respond(HttpStatusCode.OK, "application/json", "{}");
 
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo($"https://localhost/exercises/edit/{exerciseId}");
 
-        var cut = RenderComponent<EditExercise>(parameters => parameters
+        var cut = Render<EditExercise>(parameters => parameters
             .Add(component => component.ExerciseId, exerciseId.ToString()));
 
         cut.WaitForAssertion(() =>
@@ -231,10 +231,10 @@ public class ExercisesPageTests : BlazorTestBase
         var deleteRequest = MockHttp.When(HttpMethod.Delete, $"/exercises/{exerciseId}")
             .Respond(HttpStatusCode.NoContent);
 
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo($"https://localhost/exercises/edit/{exerciseId}");
 
-        var cut = RenderComponent<EditExercise>(parameters => parameters
+        var cut = Render<EditExercise>(parameters => parameters
             .Add(component => component.ExerciseId, exerciseId.ToString()));
 
         cut.WaitForAssertion(() =>
@@ -278,10 +278,10 @@ public class ExercisesPageTests : BlazorTestBase
                 }
                 """);
 
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo($"https://localhost/exercises/edit/{exerciseId}");
 
-        var cut = RenderComponent<EditExercise>(parameters => parameters
+        var cut = Render<EditExercise>(parameters => parameters
             .Add(component => component.ExerciseId, exerciseId.ToString()));
 
         cut.WaitForAssertion(() =>
@@ -314,11 +314,11 @@ public class ExercisesPageTests : BlazorTestBase
         MockHttp.When(HttpMethod.Put, "/exercises")
             .Respond(HttpStatusCode.OK, "application/json", "{}");
 
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo(
             $"https://localhost/training/history/{exerciseId}/edit?returnUrl=%2Ftraining%2Flibrary%2F21%3Fsection%3Dhistory");
 
-        var cut = RenderComponent<EditExercise>(parameters => parameters
+        var cut = Render<EditExercise>(parameters => parameters
             .Add(component => component.ExerciseId, exerciseId.ToString()));
 
         cut.WaitForAssertion(() =>

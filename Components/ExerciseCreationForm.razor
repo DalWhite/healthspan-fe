@@ -80,7 +80,6 @@
                              Label="Series"
                              Variant="Variant.Outlined"
                              Margin="Margin.Dense"
-                             InputType="InputType.Number"
                              HideSpinButtons="true" />
 
             <MudNumericField T="int?"
@@ -90,7 +89,6 @@
                              Label="Repeticiones"
                              Variant="Variant.Outlined"
                              Margin="Margin.Dense"
-                             InputType="InputType.Number"
                              HideSpinButtons="true" />
 
             @if (_exercise.WeightType == ExerciseWeightType.BodyWeight)
@@ -100,7 +98,6 @@
                                  Label="Peso corporal (kg)"
                                  Variant="Variant.Outlined"
                                  Margin="Margin.Dense"
-                                 InputType="InputType.Number"
                                  Immediate="true"
                                  HideSpinButtons="true" />
 
@@ -109,7 +106,6 @@
                                  Label="Peso añadido (kg)"
                                  Variant="Variant.Outlined"
                                  Margin="Margin.Dense"
-                                 InputType="InputType.Number"
                                  Immediate="true"
                                  HideSpinButtons="true" />
             }
@@ -121,7 +117,6 @@
                                  Variant="Variant.Outlined"
                                  Margin="Margin.Dense"
                                  Step=".5M"
-                                 InputType="InputType.Number"
                                  HideSpinButtons="true" />
             }
         </div>
@@ -182,7 +177,7 @@
                                      Max="100"
                                      Variant="Variant.Outlined"
                                      Margin="Margin.Dense"
-                                     InputType="InputType.Number" />
+ />
 
                     <div class="hs-today-chip-row" role="group" aria-label="Intención de calidad">
                         @foreach (var intent in QualityIntentChoices)
@@ -233,8 +228,7 @@
             <MudButton OnClick="OnSaveClick"
                        Color="MudBlazor.Color.Primary"
                        Variant="Variant.Filled"
-                       Disabled="@_isSaving"
-                       Loading="@_isSaving">
+                       Disabled="@_isSaving">
                 @SubmitLabel
             </MudButton>
         </div>
@@ -359,7 +353,7 @@
         }
     }
 
-    private Task<IEnumerable<GetExerciseTypeResource>> SearchExerciseTypes(string value)
+    private Task<IEnumerable<GetExerciseTypeResource>> SearchExerciseTypes(string? value, CancellationToken cancellationToken)
     {
         var all = ExerciseTypes?.AsEnumerable() ?? Enumerable.Empty<GetExerciseTypeResource>();
         var results = string.IsNullOrWhiteSpace(value)

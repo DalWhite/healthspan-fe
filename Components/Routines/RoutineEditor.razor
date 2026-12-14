@@ -39,7 +39,6 @@
                       Label="Para qué es esta rutina (opcional)"
                       Variant="Variant.Outlined"
                       Margin="Margin.Dense"
-                      MultiLine="true"
                       Lines="2"
                       ReadOnly="ReadOnly"
                       Class="mb-4" />
@@ -162,7 +161,6 @@
                                                   HelperText="Por qué y cómo hacer este ejercicio. El alumno lo ve en su rutina."
                                                   Variant="Variant.Outlined"
                                                   Margin="Margin.Dense"
-                                                  MultiLine="true"
                                                   Lines="2" />
                                 </div>
                             }
@@ -200,7 +198,6 @@
                        Size="Size.Medium"
                        StartIcon="@Icons.Material.Filled.Save"
                        Disabled="@_isSaving"
-                       Loading="@_isSaving"
                        OnClick="SaveAsync">
                 @(_isSaving ? "Guardando..." : "Guardar rutina")
             </MudButton>
@@ -364,7 +361,7 @@
     private static string FrequencyLabel(int frequency)
         => frequency == 1 ? "1 día a la semana" : $"{frequency} días a la semana";
 
-    private Task<IEnumerable<GetExerciseTypeResource>> SearchExerciseTypes(string value)
+    private Task<IEnumerable<GetExerciseTypeResource>> SearchExerciseTypes(string? value, CancellationToken cancellationToken)
     {
         var all = ExerciseTypes.AsEnumerable();
         var results = string.IsNullOrWhiteSpace(value)

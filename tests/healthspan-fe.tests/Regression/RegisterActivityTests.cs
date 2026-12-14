@@ -80,7 +80,7 @@ public class RegisterActivityTests : BlazorTestBase
             });
     }
 
-    private void Render() => _cut = RenderComponent<RegisterActivity>();
+    private void Render() => _cut = Render<RegisterActivity>();
 
     private void FillSaunaForm(
         string duration = "20",

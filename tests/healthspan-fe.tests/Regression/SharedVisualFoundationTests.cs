@@ -12,7 +12,7 @@ public class SharedVisualFoundationTests : BlazorTestBase
     [Fact]
     public void PageHeader_Marks_TitleOnly_Headers_For_Compact_Mobile_Rendering()
     {
-        var cut = RenderComponent<PageHeader>(parameters => parameters
+        var cut = Render<PageHeader>(parameters => parameters
             .Add(component => component.Title, "Historial"));
 
         cut.Find("header").ClassList.Should().Contain("hs-page-header-title-only");
@@ -22,7 +22,7 @@ public class SharedVisualFoundationTests : BlazorTestBase
     [Fact]
     public void PageShell_Composes_Responsive_Width_Classes()
     {
-        var cut = RenderComponent<PageShell>(parameters => parameters
+        var cut = Render<PageShell>(parameters => parameters
             .Add(component => component.Narrow, true)
             .Add(component => component.Class, "test-page")
             .AddChildContent("Content"));
@@ -36,7 +36,7 @@ public class SharedVisualFoundationTests : BlazorTestBase
     [Fact]
     public void PageToolbar_Exposes_An_Accessible_Label()
     {
-        var cut = RenderComponent<PageToolbar>(parameters => parameters
+        var cut = Render<PageToolbar>(parameters => parameters
             .Add(component => component.AriaLabel, "History filters")
             .AddChildContent("Controls"));
 
@@ -48,7 +48,7 @@ public class SharedVisualFoundationTests : BlazorTestBase
     public void ErrorState_Announces_The_Error_And_Invokes_Its_Action()
     {
         var actionInvoked = false;
-        var cut = RenderComponent<ErrorState>(parameters => parameters
+        var cut = Render<ErrorState>(parameters => parameters
             .Add(component => component.Title, "Could not load")
             .Add(component => component.Message, "Try again.")
             .Add(component => component.ActionLabel, "Reintentar")
@@ -62,7 +62,7 @@ public class SharedVisualFoundationTests : BlazorTestBase
     [Fact]
     public void LoadingState_Always_Has_An_Announced_Label()
     {
-        var cut = RenderComponent<LoadingState>();
+        var cut = Render<LoadingState>();
 
         cut.Find("[role='status']").TextContent.Should().Contain("Cargando");
     }

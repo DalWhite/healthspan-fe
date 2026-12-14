@@ -132,7 +132,7 @@
 
     private async Task ConfirmDeleteAsync()
     {
-        var confirmed = await DialogService.ShowMessageBox(
+        var confirmed = await DialogService.ShowMessageBoxAsync(
             "Eliminar ejercicio",
             $"¿Eliminar '{_et?.Name}' de forma permanente? Esta acción no se puede deshacer.",
             yesText: "Eliminar",

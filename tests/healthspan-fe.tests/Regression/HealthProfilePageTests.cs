@@ -34,7 +34,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
     {
         RespondWithProfile("1989-06-15");
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
 
         cut.WaitForAssertion(() =>
         {
@@ -52,7 +52,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         MockHttp.When("/HealthProfile")
             .Throw(new HttpRequestException("offline"));
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
 
         cut.WaitForAssertion(() =>
         {
@@ -73,7 +73,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         RespondWithProfile("1989-06-15");
         var saves = MockSaveEndpoint();
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
         PickDate(cut, DateTime.Today);
 
         cut.WaitForAssertion(() => cut.Markup
@@ -90,7 +90,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         RespondWithProfile("1989-06-15");
         var saves = MockSaveEndpoint();
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
         PickDate(cut, DateTime.Today.AddDays(30));
 
         cut.WaitForAssertion(() => cut.Markup
@@ -107,7 +107,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         RespondWithProfile("1989-06-15");
         var saves = MockSaveEndpoint();
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
         PickDate(cut, new DateTime(1899, 12, 31));
 
         cut.WaitForAssertion(() => cut.Markup
@@ -124,7 +124,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         RespondWithProfile(DateTime.Today.ToString("yyyy-MM-dd"));
         var saves = MockSaveEndpoint();
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
 
         cut.WaitForAssertion(() =>
         {
@@ -150,7 +150,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
             }
             """);
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
         WaitForForm(cut);
         SaveButton(cut).Click();
 
@@ -172,7 +172,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         RespondWithProfile("1989-06-15");
         var saves = MockSaveEndpoint();
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
         PickDate(cut, new DateTime(1990, 1, 1));
 
         cut.WaitForAssertion(
@@ -204,7 +204,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/HealthProfile")
             .Respond("application/json", EmptyProfile);
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
         await Until(() => DateOfBirthInput(cut).GetAttribute("value")
             .Should().BeNullOrEmpty());
 
@@ -229,7 +229,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/HealthProfile")
             .Respond("application/json", EmptyProfile);
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
         await Until(() => DateOfBirthInput(cut).GetAttribute("value")
             .Should().BeNullOrEmpty());
 
@@ -251,7 +251,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/HealthProfile")
             .Respond("application/json", EmptyProfile);
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
         await Until(() => DateOfBirthInput(cut).GetAttribute("value")
             .Should().BeNullOrEmpty());
 
@@ -290,7 +290,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/HealthProfile")
             .Respond("application/json", EmptyProfile);
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
         await Until(() => DateOfBirthInput(cut).GetAttribute("value")
             .Should().BeNullOrEmpty());
 
@@ -315,7 +315,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/HealthProfile")
             .Respond("application/json", EmptyProfile);
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
         await Until(() => DateOfBirthInput(cut).GetAttribute("value")
             .Should().BeNullOrEmpty());
 
@@ -341,7 +341,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/HealthProfile")
             .Respond("application/json", EmptyProfile);
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
         await Until(() => DateOfBirthInput(cut).GetAttribute("value")
             .Should().BeNullOrEmpty());
 
@@ -366,7 +366,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/HealthProfile")
             .Respond("application/json", EmptyProfile);
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
         await Until(() => DateOfBirthInput(cut).GetAttribute("value")
             .Should().BeNullOrEmpty());
 
@@ -390,7 +390,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/HealthProfile")
             .Respond("application/json", EmptyProfile);
 
-        var cut = RenderComponent<HealthProfilePage>();
+        var cut = Render<HealthProfilePage>();
         await Until(() => DateOfBirthInput(cut).GetAttribute("value")
             .Should().BeNullOrEmpty());
 
@@ -455,7 +455,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
         return bodies;
     }
 
-    private static void WaitForForm(IRenderedFragment cut)
+    private static void WaitForForm(Bunit.IRenderedComponent<HealthProfilePage> cut)
         => cut.WaitForState(
             () => !cut.Markup.Contains("Loading profile"),
             WaitCeiling);
@@ -464,7 +464,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
     // calendar: that is the page's contract with the control for a value that
     // never went through the converter.
     private static void PickDate(
-        IRenderedFragment cut,
+        Bunit.IRenderedComponent<HealthProfilePage> cut,
         DateTime date)
     {
         WaitForForm(cut);
@@ -480,7 +480,7 @@ public sealed class HealthProfilePageTests : BlazorTestBase
     /// leaves the field, never while they are still typing.
     /// </summary>
     private static async Task TypeDateOfBirthAsync(
-        IRenderedFragment cut, string text)
+        Bunit.IRenderedComponent<HealthProfilePage> cut, string text)
     {
         // MudDatePicker ignores a SetDate that arrives within 100ms of the
         // previous one (MudBlazor #7866), and the profile load sets the date
@@ -527,19 +527,19 @@ public sealed class HealthProfilePageTests : BlazorTestBase
             failure);
     }
 
-    private static string PickerHtml(IRenderedFragment cut)
+    private static string PickerHtml(Bunit.IRenderedComponent<HealthProfilePage> cut)
         => cut.Find(".mud-picker").OuterHtml;
 
-    private static IElement DateOfBirthInput(IRenderedFragment cut)
+    private static IElement DateOfBirthInput(Bunit.IRenderedComponent<HealthProfilePage> cut)
         => cut.Find(".mud-picker input");
 
-    private static string DateOfBirthMessage(IRenderedFragment cut)
+    private static string DateOfBirthMessage(Bunit.IRenderedComponent<HealthProfilePage> cut)
         => string.Join(" ", cut
             .FindAll(".mud-picker .mud-input-control-helper-container")
             .Select(element => element.TextContent))
             .Trim();
 
-    private static IElement SaveButton(IRenderedFragment cut)
+    private static IElement SaveButton(Bunit.IRenderedComponent<HealthProfilePage> cut)
         => cut.FindAll("button")
             .Single(button => button.TextContent.Contains("Guardar"));
 }

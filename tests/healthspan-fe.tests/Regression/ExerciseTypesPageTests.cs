@@ -21,7 +21,7 @@ public class ExerciseTypesPageTests : BlazorTestBase
     {
         ConfigureCatalogResponses();
 
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
 
         cut.WaitForAssertion(() =>
         {
@@ -57,7 +57,7 @@ public class ExerciseTypesPageTests : BlazorTestBase
     public void Search_WithNoMatch_ShowsFilterAwareEmptyState()
     {
         ConfigureCatalogResponses();
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
 
         var search = cut.WaitForElement("input[placeholder='Busca ejercicios, variaciones o etiquetas...']");
         search.Input("not-in-this-catalog");
@@ -75,10 +75,10 @@ public class ExerciseTypesPageTests : BlazorTestBase
     {
         ConfigureCatalogResponses();
         var navigationManager =
-            Services.GetRequiredService<FakeNavigationManager>();
+            Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo("https://localhost/training/library");
 
-        var cut = RenderComponent<
+        var cut = Render<
             healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         var search = cut.WaitForElement(
             "input[placeholder='Busca ejercicios, variaciones o etiquetas...']");
@@ -98,7 +98,7 @@ public class ExerciseTypesPageTests : BlazorTestBase
 
         cut.Dispose();
         navigationManager.NavigateTo("https://localhost/training/library");
-        var restored = RenderComponent<
+        var restored = Render<
             healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
 
         restored.WaitForAssertion(() =>
@@ -132,7 +132,7 @@ public class ExerciseTypesPageTests : BlazorTestBase
                 ]
             """);
 
-        var cut = RenderComponent<TrainedExerciseTypes>();
+        var cut = Render<TrainedExerciseTypes>();
 
         cut.WaitForAssertion(() =>
         {
@@ -365,7 +365,7 @@ public class ExerciseTypesPageTests : BlazorTestBase
         }, timeout: TimeSpan.FromSeconds(20));
     }
 
-    private IRenderedFragment RenderCreatePage()
+    private Bunit.IRenderedComponent<Bunit.Rendering.ContainerFragment> RenderCreatePage()
         => Render(builder =>
         {
             builder.OpenComponent<MudPopoverProvider>(0);
@@ -374,7 +374,7 @@ public class ExerciseTypesPageTests : BlazorTestBase
             builder.CloseComponent();
         });
 
-    private static void SelectPrimaryMuscle(IRenderedFragment renderer, string muscleName)
+    private static void SelectPrimaryMuscle(Bunit.IRenderedComponent<Bunit.Rendering.ContainerFragment> renderer, string muscleName)
     {
         IElement primarySelect = null;
         renderer.WaitForAssertion(() =>
@@ -383,7 +383,7 @@ public class ExerciseTypesPageTests : BlazorTestBase
             selects.Count.Should().BeGreaterThan(1);
             primarySelect = selects[1];
         }, timeout: TimeSpan.FromSeconds(10));
-        primarySelect.Click();
+        primarySelect.MouseDown();
 
         // Open the popover, then click the option directly (a click issued inside a
         // WaitForAssertion retry loop can be swallowed by MudSelect's popover re-render).
@@ -404,17 +404,18 @@ public class ExerciseTypesPageTests : BlazorTestBase
         // Close the multi-select popover and confirm it is gone before submitting.
         // An open popover makes the Save click race MudSelect's focus-out re-render,
         // which intermittently deadlocks the submit chain on the bUnit sync context.
-        primarySelect.Click();
+        primarySelect.MouseDown();
         renderer.WaitForAssertion(
             () => renderer.FindAll(".mud-list-item").Should().BeEmpty(),
             timeout: TimeSpan.FromSeconds(10));
     }
 
-    private static void BlurPrimaryMuscleSelect(IRenderedFragment renderer)
+    private static void BlurPrimaryMuscleSelect(Bunit.IRenderedComponent<Bunit.Rendering.ContainerFragment> renderer)
     {
-        // MudSelect only raises OnBlur when its dropdown closes (CloseMenu -> OnBlur), not on a
-        // raw input blur (its inner input is readonly). Open then close the dropdown without
-        // selecting anything: that is the user "leaving the field" and must surface the inline error.
+        // MudBlazor 9: CloseMenu re-focuses the input, so closing the dropdown alone never raises
+        // OnBlur. The select's outer element listens for focusout and only forwards to OnBlur when
+        // the menu is already closed, so the user "leaving the field" is a focusout event after
+        // the dropdown has closed — that is what surfaces the inline error.
         IElement primarySelect = null;
         renderer.WaitForAssertion(() =>
         {
@@ -423,17 +424,23 @@ public class ExerciseTypesPageTests : BlazorTestBase
             primarySelect = selects[1];
         }, timeout: TimeSpan.FromSeconds(10));
 
-        primarySelect.Click();
+        primarySelect.MouseDown();
         renderer.WaitForAssertion(
             () => renderer.FindAll(".mud-list-item").Should().NotBeEmpty(),
             timeout: TimeSpan.FromSeconds(10));
-        primarySelect.Click();
+        primarySelect.MouseDown();
         renderer.WaitForAssertion(
             () => renderer.FindAll(".mud-list-item").Should().BeEmpty(),
             timeout: TimeSpan.FromSeconds(10));
+
+        // bUnit registers Blazor events under their on-form name; TriggerEvent("focusout")
+        // resolves to "blazor:focusout" and matches nothing. FocusOut() dispatches the
+        // correctly-named "onfocusout" event, which bubbles to MudSelect's outer div
+        // (@onfocusout) and forwards to OnBlur only once the menu is closed.
+        primarySelect.FocusOut();
     }
 
-    private static void ClickSaveForm(IRenderedFragment renderer)
+    private static void ClickSaveForm(Bunit.IRenderedComponent<Bunit.Rendering.ContainerFragment> renderer)
     {
         IElement saveButton = null;
         renderer.WaitForAssertion(() =>
@@ -450,7 +457,7 @@ public class ExerciseTypesPageTests : BlazorTestBase
     // MudButton is a silent no-op, the submit POST never fires, and the downstream
     // WaitForAssertion burns its whole timeout. Tests that expect a real submit must
     // gate on this explicit precondition instead of incidental timing.
-    private static void WaitForSaveFormEnabled(IRenderedFragment renderer)
+    private static void WaitForSaveFormEnabled(Bunit.IRenderedComponent<Bunit.Rendering.ContainerFragment> renderer)
         => renderer.WaitForAssertion(
             () => renderer.FindAll("button")
                 .First(button => button.TextContent.Contains("Guardar formulario"))

@@ -69,7 +69,6 @@
                                Color="MudBlazor.Color.Primary"
                                StartIcon="@Icons.Custom.Brands.Google"
                                Disabled="@(!GoogleButtonEnabled)"
-                               Loading="@googleBusy"
                                OnClick="StartGoogleLoginAsync"
                                FullWidth="true"
                                Class="hs-google-primary mt-4">
@@ -136,7 +135,6 @@
                                    Color="MudBlazor.Color.Secondary"
                                    StartIcon="@Icons.Custom.Brands.Google"
                                    Disabled="@(!GoogleButtonEnabled)"
-                                   Loading="@googleBusy"
                                    OnClick="StartGoogleLoginAsync"
                                    FullWidth="true"
                                    Class="google-button rounded-button">
@@ -297,7 +295,7 @@
 
         // Field errors are inline under each field; the form only blocks the
         // call when something is actually wrong with what was typed.
-        await _form.Validate();
+        await _form.ValidateAsync();
         if (!_form.IsValid)
         {
             return;
