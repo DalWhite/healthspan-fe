@@ -36,7 +36,7 @@ public class TraineeResultsPageTests : BlazorTestBase
     private IRenderedComponent<TraineeResults> RenderPage(string traineeId = TraineeId)
     {
         Services.AddSingleton<IResultsClient>(new ResultsFixtures());
-        return RenderComponent<TraineeResults>(p => p.Add(x => x.TraineeId, traineeId));
+        return Render<TraineeResults>(p => p.Add(x => x.TraineeId, traineeId));
     }
 
     /// <summary>Drives the month selector like a user (native input, onchange).</summary>
@@ -56,7 +56,7 @@ public class TraineeResultsPageTests : BlazorTestBase
         Services.AddSingleton<IResultsClient>(
             new StubResultsClient(monthTcs.Task, seriesTcs.Task, Task.FromResult<string?>(null)));
 
-        var cut = RenderComponent<TraineeResults>(p => p.Add(x => x.TraineeId, TraineeId));
+        var cut = Render<TraineeResults>(p => p.Add(x => x.TraineeId, TraineeId));
 
         // Spec §4: 209/172/266px reserved at 390px until month AND series land.
         cut.FindAll(".hs-results-card.hs-results-skeleton")
@@ -225,14 +225,14 @@ public class TraineeResultsPageTests : BlazorTestBase
     {
         Services.AddSingleton<IResultsClient>(new ResultsFixtures());
 
-        var cut = RenderComponent<TraineeResults>(p => p.Add(x => x.TraineeId, TraineeId));
+        var cut = Render<TraineeResults>(p => p.Add(x => x.TraineeId, TraineeId));
         WaitForCards(cut);
         SelectMonth(cut, "2026-09");
 
         cut.WaitForAssertion(() =>
             cut.Find(".hs-page-subtitle").TextContent.Should().Be("septiembre 2026 · Ana López"));
 
-        var anonymous = RenderComponent<TraineeResults>(p => p.Add(x => x.TraineeId, "t-desconocido"));
+        var anonymous = Render<TraineeResults>(p => p.Add(x => x.TraineeId, "t-desconocido"));
         WaitForCards(anonymous);
         anonymous.WaitForAssertion(() =>
             anonymous.Find(".hs-page-subtitle").TextContent.Should().Be("diciembre 2026"));
@@ -252,7 +252,7 @@ public class TraineeResultsPageTests : BlazorTestBase
     {
         var client = new CountingResultsClient();
         Services.AddSingleton<IResultsClient>(client);
-        var cut = RenderComponent<TraineeResults>(p => p.Add(x => x.TraineeId, TraineeId));
+        var cut = Render<TraineeResults>(p => p.Add(x => x.TraineeId, TraineeId));
 
         cut.WaitForState(() => client.MonthCalls == 1 && client.SeriesCalls == 1);
 
@@ -270,7 +270,7 @@ public class TraineeResultsPageTests : BlazorTestBase
     {
         var client = new FlakyResultsClient();
         Services.AddSingleton<IResultsClient>(client);
-        var cut = RenderComponent<TraineeResults>(p => p.Add(x => x.TraineeId, TraineeId));
+        var cut = Render<TraineeResults>(p => p.Add(x => x.TraineeId, TraineeId));
 
         cut.WaitForState(() => cut.FindAll(".hs-error-state").Count == 1);
         cut.Find(".hs-error-state button").TextContent.Should().Be("Reintentar");
@@ -289,10 +289,10 @@ public class TraineeResultsPageTests : BlazorTestBase
             Task.FromResult(EmptySeries(TraineeId)),
             Task.FromResult<string?>(null)));
 
-        var cut = RenderComponent<TraineeResults>(p => p.Add(x => x.TraineeId, TraineeId));
+        var cut = Render<TraineeResults>(p => p.Add(x => x.TraineeId, TraineeId));
 
         cut.WaitForState(() => cut.FindAll(".hs-empty-state").Count == 1);
-        cut.Find(".hs-empty-state").TextContent.Should().Contain("No results found");
+        cut.Find(".hs-empty-state").TextContent.Should().Contain("Sin resultados");
     }
 
     [Fact]
@@ -303,7 +303,7 @@ public class TraineeResultsPageTests : BlazorTestBase
             Task.FromResult(EmptySeries(TraineeId)),
             Task.FromResult<string?>(null)));
 
-        var cut = RenderComponent<TraineeResults>(p => p.Add(x => x.TraineeId, TraineeId));
+        var cut = Render<TraineeResults>(p => p.Add(x => x.TraineeId, TraineeId));
 
         cut.WaitForState(() => cut.FindAll(".hs-empty-state").Count == 1);
     }
@@ -317,8 +317,8 @@ public class TraineeResultsPageTests : BlazorTestBase
             .Respond("application/json",
                 """[{"id":"7c1d0e2a-9b3f-4a5c-8d6e-1f2a3b4c5d6e","name":"Ana López"}]""");
 
-        var navigation = (FakeNavigationManager)Services.GetRequiredService<NavigationManager>();
-        var cut = RenderComponent<Trainees>();
+        var navigation = (Bunit.TestDoubles.BunitNavigationManager)Services.GetRequiredService<NavigationManager>();
+        var cut = Render<Trainees>();
 
         cut.WaitForAssertion(() => cut.FindAll("button")
             .Should().Contain(b => b.TextContent.Trim() == "Results"));
