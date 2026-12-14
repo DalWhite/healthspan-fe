@@ -45,7 +45,7 @@ public class ExerciseFormLabelWiringTests : BlazorTestBase
 
         AssertLabelWired(cut, "exercise-type", "Ejercicio");
         AssertLabelWired(cut, "exercise-series", "Series");
-        AssertLabelWired(cut, "exercise-reps", "Reps");
+        AssertLabelWired(cut, "exercise-reps", "Repeticiones");
         AssertLabelWired(cut, "exercise-weight", "Peso (kg)");
     }
 
@@ -67,7 +67,7 @@ public class ExerciseFormLabelWiringTests : BlazorTestBase
 
         AssertLabelWired(cut, "exercise-type", "Ejercicio");
         AssertLabelWired(cut, "exercise-series", "Series");
-        AssertLabelWired(cut, "exercise-reps", "Reps");
+        AssertLabelWired(cut, "exercise-reps", "Repeticiones");
         AssertLabelWired(cut, "exercise-body-weight", "Peso corporal (kg)");
         AssertLabelWired(cut, "exercise-added-weight", "Peso añadido (kg)");
     }

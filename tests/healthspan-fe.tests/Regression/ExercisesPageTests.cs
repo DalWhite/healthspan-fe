@@ -43,7 +43,7 @@ public class ExercisesPageTests : BlazorTestBase
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("No exercises found");
+            cut.Markup.Should().Contain("No se encontraron ejercicios");
         }, timeout: TimeSpan.FromSeconds(3));
     }
 
@@ -137,7 +137,7 @@ public class ExercisesPageTests : BlazorTestBase
                 {
                     "id": "{{workoutId}}",
                     "date": "2025-06-02",
-                    "type": "Training",
+                    "type": "Entrenamiento",
                     "exercises": [],
                     "recentExerciseTypeIds": []
                 }
@@ -154,7 +154,7 @@ public class ExercisesPageTests : BlazorTestBase
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("Add to workout");
+            cut.Markup.Should().Contain("Añadir al entreno");
             var form = cut.FindComponent<ExerciseCreationForm>().Instance;
             form.WorkoutId.Should().Be(workoutId);
             form.InitialDate.Should().Be(new DateTime(2025, 6, 2));
@@ -175,7 +175,7 @@ public class ExercisesPageTests : BlazorTestBase
             MockHttp.GetMatchCount(addRequest).Should().Be(6));
 
         cut.FindAll("button")
-            .Single(button => button.TextContent.Trim() == "Done")
+            .Single(button => button.TextContent.Trim() == "Hecho")
             .Click();
         cut.WaitForAssertion(() =>
             navigationManager.Uri.Should().EndWith("/training/history"));
@@ -209,10 +209,10 @@ public class ExercisesPageTests : BlazorTestBase
             .Add(component => component.ExerciseId, exerciseId.ToString()));
 
         cut.WaitForAssertion(() =>
-            cut.FindAll("button").Should().Contain(button => button.TextContent.Contains("Save changes")),
+            cut.FindAll("button").Should().Contain(button => button.TextContent.Contains("Guardar cambios")),
             timeout: TimeSpan.FromSeconds(3));
 
-        cut.FindAll("button").Single(button => button.TextContent.Contains("Save changes")).Click();
+        cut.FindAll("button").Single(button => button.TextContent.Contains("Guardar cambios")).Click();
 
         cut.WaitForAssertion(() =>
         {
@@ -238,19 +238,19 @@ public class ExercisesPageTests : BlazorTestBase
             .Add(component => component.ExerciseId, exerciseId.ToString()));
 
         cut.WaitForAssertion(() =>
-            cut.FindAll("button").Should().Contain(button => button.TextContent.Contains("Delete")),
+            cut.FindAll("button").Should().Contain(button => button.TextContent.Contains("Eliminar")),
             timeout: TimeSpan.FromSeconds(3));
 
-        cut.FindAll("button").Single(button => button.TextContent.Contains("Delete")).Click();
+        cut.FindAll("button").Single(button => button.TextContent.Contains("Eliminar")).Click();
 
         cut.WaitForAssertion(() =>
         {
             MockHttp.GetMatchCount(deleteRequest).Should().Be(0);
-            cut.Markup.Should().Contain("Delete this entry?");
-            cut.Markup.Should().Contain("Your workout and exercise library stay intact.");
+            cut.Markup.Should().Contain("¿Eliminar esta entrada?");
+            cut.Markup.Should().Contain("Tu entreno y tu biblioteca de ejercicios se mantienen intactos.");
         });
         cut.FindAll("button")
-            .Single(button => button.TextContent.Contains("Delete entry"))
+            .Single(button => button.TextContent.Contains("Eliminar entrada"))
             .Click();
 
         cut.WaitForAssertion(() =>
@@ -285,15 +285,15 @@ public class ExercisesPageTests : BlazorTestBase
             .Add(component => component.ExerciseId, exerciseId.ToString()));
 
         cut.WaitForAssertion(() =>
-            cut.FindAll("button").Should().Contain(button => button.TextContent.Contains("Delete")),
+            cut.FindAll("button").Should().Contain(button => button.TextContent.Contains("Eliminar")),
             timeout: TimeSpan.FromSeconds(3));
 
-        cut.FindAll("button").Single(button => button.TextContent.Contains("Delete")).Click();
+        cut.FindAll("button").Single(button => button.TextContent.Contains("Eliminar")).Click();
         cut.WaitForAssertion(() =>
             cut.FindAll("button")
-                .Should().Contain(button => button.TextContent.Contains("Delete entry")));
+                .Should().Contain(button => button.TextContent.Contains("Eliminar entrada")));
         cut.FindAll("button")
-            .Single(button => button.TextContent.Contains("Delete entry"))
+            .Single(button => button.TextContent.Contains("Eliminar entrada"))
             .Click();
 
         cut.WaitForAssertion(() =>
@@ -323,9 +323,9 @@ public class ExercisesPageTests : BlazorTestBase
 
         cut.WaitForAssertion(() =>
             cut.FindAll("button")
-                .Should().Contain(button => button.TextContent.Contains("Save changes")));
+                .Should().Contain(button => button.TextContent.Contains("Guardar cambios")));
         cut.FindAll("button")
-            .Single(button => button.TextContent.Contains("Save changes"))
+            .Single(button => button.TextContent.Contains("Guardar cambios"))
             .Click();
 
         cut.WaitForAssertion(() =>

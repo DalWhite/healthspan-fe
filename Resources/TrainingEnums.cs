@@ -101,42 +101,42 @@ public static class TrainingIntent
 
     public static string Label(this TrainingGoal goal) => goal switch
     {
-        TrainingGoal.Skill => "Skill",
-        TrainingGoal.Speed => "Speed",
-        TrainingGoal.Power => "Power",
-        TrainingGoal.Strength => "Strength",
-        TrainingGoal.Hypertrophy => "Build muscle",
-        TrainingGoal.MuscularEndurance => "Muscular endurance",
-        TrainingGoal.AnaerobicCapacity => "Anaerobic capacity",
-        TrainingGoal.MaximalAerobicPower => "Aerobic power",
-        TrainingGoal.LongDurationEndurance => "Endurance",
+        TrainingGoal.Skill => "Habilidad",
+        TrainingGoal.Speed => "Velocidad",
+        TrainingGoal.Power => "Potencia",
+        TrainingGoal.Strength => "Fuerza",
+        TrainingGoal.Hypertrophy => "Hipertrofia",
+        TrainingGoal.MuscularEndurance => "Resistencia muscular",
+        TrainingGoal.AnaerobicCapacity => "Capacidad anaeróbica",
+        TrainingGoal.MaximalAerobicPower => "Potencia aeróbica",
+        TrainingGoal.LongDurationEndurance => "Resistencia",
         _ => goal.ToString()
     };
 
     public static string Label(this TrainingModality modality) => modality switch
     {
-        TrainingModality.Fuerza => "Strength",
-        TrainingModality.Funcional => "Functional",
-        TrainingModality.Pliometria => "Plyometrics",
-        TrainingModality.Movilidad => "Mobility",
+        TrainingModality.Fuerza => "Fuerza",
+        TrainingModality.Funcional => "Funcional",
+        TrainingModality.Pliometria => "Pliometría",
+        TrainingModality.Movilidad => "Movilidad",
         TrainingModality.JiuJitsu => "Jiu-jitsu",
-        TrainingModality.Tenis => "Tennis",
+        TrainingModality.Tenis => "Tenis",
         TrainingModality.Kitesurf => "Kitesurf",
         TrainingModality.Cardio => "Cardio",
-        TrainingModality.Caminata => "Walking",
-        TrainingModality.Otro => "Other",
+        TrainingModality.Caminata => "Caminar",
+        TrainingModality.Otro => "Otros",
         _ => modality.ToString()
     };
 
     public static string Label(this LoadType loadType) => loadType switch
     {
-        LoadType.Bodyweight => "Bodyweight",
-        LoadType.External => "External load",
-        LoadType.Band => "Band",
+        LoadType.Bodyweight => "Peso corporal",
+        LoadType.External => "Carga externa",
+        LoadType.Band => "Banda",
         LoadType.Kettlebell => "Kettlebell",
-        LoadType.Machine => "Machine",
-        LoadType.Poles => "Poles",
-        LoadType.Other => "Other load",
+        LoadType.Machine => "Máquina",
+        LoadType.Poles => "Bastones",
+        LoadType.Other => "Otro",
         _ => loadType.ToString()
     };
 

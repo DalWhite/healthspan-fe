@@ -7,16 +7,16 @@
         <MudItem xs="12" md="6">
             <MudCard Class="mb-4">
                 <MudCardContent>
-                    <MudText Typo="Typo.h6" Class="mb-4 hs-text-primary">Basic Info</MudText>
+                    <MudText Typo="Typo.h6" Class="mb-4 hs-text-primary">Información básica</MudText>
 
                     <MudTextField T="string?"
                                   Value="Model.Name"
                                   ValueChanged="OnNameChanged"
-                                  Label="Exercise Name"
+                                  Label="Nombre del ejercicio"
                                   Required="true"
-                                  RequiredError="Name is required."
+                                  RequiredError="El nombre es obligatorio."
                                   MaxLength="100"
-                                  HelperText="2-100 characters. Names must be unique."
+                                  HelperText="2-100 caracteres. Los nombres deben ser únicos."
                                   Error="@(_nameError is not null)"
                                   ErrorText="@_nameError"
                                   Adornment="@(_nameIsUniqueConfirmed ? Adornment.End : Adornment.None)"
@@ -27,7 +27,7 @@
                                   Class="mb-3" />
 
                     <MudTextField @bind-Value="Model.Description"
-                                  Label="Description"
+                                  Label="Descripción"
                                   Lines="3"
                                   Variant="Variant.Outlined"
                                   Class="mb-3" />
@@ -35,24 +35,24 @@
                     @if (!string.IsNullOrEmpty(Model.ImageRoute))
                     {
                         <div class="mb-3">
-                            <MudText Typo="Typo.caption" Class="mb-1 d-block">Current Image Preview:</MudText>
-                            <MudImage Src="@Model.ImageRoute" Alt="Exercise Default Image" Width="100" Elevation="2" Class="rounded" />
+                            <MudText Typo="Typo.caption" Class="mb-1 d-block">Vista previa de la imagen:</MudText>
+                            <MudImage Src="@Model.ImageRoute" Alt="Imagen del ejercicio" Width="100" Elevation="2" Class="rounded" />
                         </div>
                     }
 
                     <MudTextField @bind-Value="Model.ImageRoute"
-                                  Label="Image URL"
-                                  HelperText="Optional: link to an image demonstrating the exercise"
+                                  Label="URL de imagen"
+                                  HelperText="Opcional: enlaza una imagen que demuestre el ejercicio"
                                   Variant="Variant.Outlined"
                                   Class="mb-3" />
 
                     <MudSelect T="ExerciseWeightType?"
                                @bind-Value="Model.WeightType"
-                               Label="Weight Type"
+                               Label="Tipo de peso"
                                Variant="Variant.Outlined">
-                        <MudSelectItem T="ExerciseWeightType?" Value="@((ExerciseWeightType?)ExerciseWeightType.Standard)">Standard</MudSelectItem>
-                        <MudSelectItem T="ExerciseWeightType?" Value="@((ExerciseWeightType?)ExerciseWeightType.BodyWeight)">Bodyweight</MudSelectItem>
-                        <MudSelectItem T="ExerciseWeightType?" Value="@((ExerciseWeightType?)ExerciseWeightType.None)">No weight</MudSelectItem>
+                        <MudSelectItem T="ExerciseWeightType?" Value="@((ExerciseWeightType?)ExerciseWeightType.Standard)">Estándar</MudSelectItem>
+                        <MudSelectItem T="ExerciseWeightType?" Value="@((ExerciseWeightType?)ExerciseWeightType.BodyWeight)">Peso corporal</MudSelectItem>
+                        <MudSelectItem T="ExerciseWeightType?" Value="@((ExerciseWeightType?)ExerciseWeightType.None)">Sin peso</MudSelectItem>
                     </MudSelect>
                 </MudCardContent>
             </MudCard>
@@ -61,14 +61,14 @@
         <MudItem xs="12" md="6">
             <MudCard Class="mb-4">
                 <MudCardContent>
-                    <MudText Typo="Typo.h6" Class="mb-4 hs-text-primary">Muscles And Variation</MudText>
+                    <MudText Typo="Typo.h6" Class="mb-4 hs-text-primary">Músculos y variación</MudText>
 
                     <MudSelect T="int"
                                MultiSelection="true"
                                SelectedValues="_selectedPrimaryMuscleIds"
                                SelectedValuesChanged="OnPrimaryMusclesChanged"
-                               Label="Primary muscles"
-                               HelperText="Choose one or more main target muscles."
+                               Label="Músculos principales"
+                               HelperText="Elige uno o más músculos objetivo principales."
                                Error="@(_primaryMusclesError is not null)"
                                ErrorText="@_primaryMusclesError"
                                OnBlur="OnPrimaryMusclesBlur"
@@ -87,8 +87,8 @@
                                MultiSelection="true"
                                SelectedValues="_selectedSecondaryMuscleIds"
                                SelectedValuesChanged="OnSecondaryMusclesChanged"
-                               Label="Secondary muscles"
-                               HelperText="Secondary muscles cannot overlap with the primary list."
+                               Label="Músculos secundarios"
+                               HelperText="Los músculos secundarios no pueden coincidir con la lista principal."
                                Variant="Variant.Outlined"
                                Class="mb-3">
                         @foreach (var muscle in SecondaryMuscleOptions)
@@ -103,12 +103,12 @@
                     <MudSelect T="int?"
                                Value="Model.ParentExerciseTypeId"
                                ValueChanged="OnParentChanged"
-                               Label="Variation Of"
+                               Label="Variación de"
                                Clearable="true"
                                Error="@(_parentError is not null)"
                                ErrorText="@_parentError"
                                OnBlur="OnParentBlur"
-                               HelperText="Leave empty for a main exercise. Set a parent to create a variation like Romanian Sit-up under Sit-up."
+                               HelperText="Déjalo vacío para un ejercicio principal. Define un padre para crear una variación, como Abdominal rumano bajo Abdominal."
                                Variant="Variant.Outlined">
                         @foreach (var exerciseType in ParentExerciseOptions)
                         {
@@ -122,13 +122,13 @@
         <MudItem xs="12">
             <MudCard Class="mb-4">
                 <MudCardContent>
-                    <MudText Typo="Typo.h6" Class="mb-4 hs-text-primary">Tags</MudText>
+                    <MudText Typo="Typo.h6" Class="mb-4 hs-text-primary">Etiquetas</MudText>
 
                     <MudSelect T="string"
                                MultiSelection="true"
                                SelectedValues="_selectedEquipmentTags"
                                SelectedValuesChanged="OnEquipmentTagsChanged"
-                               Label="Equipment"
+                               Label="Equipo"
                                Variant="Variant.Outlined"
                                Class="mb-3">
                         @foreach (var tag in EquipmentTagOptions)
@@ -141,7 +141,7 @@
                                MultiSelection="true"
                                SelectedValues="_selectedMechanicTags"
                                SelectedValuesChanged="OnMechanicTagsChanged"
-                               Label="Movement"
+                               Label="Movimiento"
                                Variant="Variant.Outlined"
                                Class="mb-3">
                         @foreach (var tag in MechanicTagOptions)
@@ -154,7 +154,7 @@
                                MultiSelection="true"
                                SelectedValues="_selectedTypeTags"
                                SelectedValuesChanged="OnTypeTagsChanged"
-                               Label="Type"
+                               Label="Tipo"
                                Variant="Variant.Outlined">
                         @foreach (var tag in TypeTagOptions)
                         {
@@ -173,7 +173,7 @@
                Variant="Variant.Outlined"
                Class="rounded-button"
                OnClick="OnCancel">
-        Cancel
+        Cancelar
     </MudButton>
 
     <MudButton Variant="Variant.Filled"
@@ -181,7 +181,7 @@
                Disabled="@(!success)"
                Class="rounded-button hs-save-btn"
                OnClick="TriggerSubmit">
-        Save Form
+        Guardar formulario
     </MudButton>
 </div>
 
@@ -420,7 +420,7 @@
                     && string.Equals(et.Name?.Trim(), checkedName.Trim(), StringComparison.OrdinalIgnoreCase));
             if (duplicate)
             {
-                _nameError = $"'{checkedName.Trim()}' already exists. Pick a different name.";
+                _nameError = $"'{checkedName.Trim()}' ya existe. Elige otro nombre.";
             }
             else
             {
@@ -442,13 +442,13 @@
         var name = Model.Name?.Trim() ?? string.Empty;
         if (name.Length == 0)
         {
-            _nameError = "Name is required.";
+            _nameError = "El nombre es obligatorio.";
             return false;
         }
 
         if (name.Length < 2)
         {
-            _nameError = "Name must be at least 2 characters.";
+            _nameError = "El nombre debe tener al menos 2 caracteres.";
             return false;
         }
 
@@ -491,7 +491,7 @@
             var parent = _exerciseTypes.FirstOrDefault(et => et.Id == parentId);
             if (parent is null)
             {
-                _parentError = "The selected parent exercise type does not exist.";
+                _parentError = "El tipo de ejercicio padre seleccionado no existe.";
             }
             else if (parent.ParentExerciseTypeId is not null)
             {
@@ -516,7 +516,7 @@
     private void ValidatePrimaryMusclesInline()
     {
         _primaryMusclesError = _selectedPrimaryMuscleIds.Count == 0
-            ? "Select at least one primary muscle."
+            ? "Selecciona al menos un músculo primario."
             : null;
     }
 

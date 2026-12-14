@@ -88,7 +88,7 @@ public class RoutineEditorTests : BlazorTestBase
             .Add(p => p.TargetUserId, TraineeId)
             .Add(p => p.ExerciseTypes, ExerciseTypes()));
 
-        cut.Find("button[aria-label='Edit Bench Press']").Click();
+        cut.Find("button[aria-label='Editar Bench Press']").Click();
 
         cut.WaitForAssertion(() =>
             cut.FindAll(".hs-routine-exercise-fields").Count.Should().Be(1));
@@ -113,7 +113,7 @@ public class RoutineEditorTests : BlazorTestBase
         // Give the new routine a name, then save.
         cut.Find(".hs-routine-editor-head input").Input("Push plan");
         cut.FindAll("button").Single(button =>
-            button.TextContent.Contains("Save routine")).Click();
+            button.TextContent.Contains("Guardar rutina")).Click();
 
         cut.WaitForAssertion(() => raised.Should().NotBeNull(), TimeSpan.FromSeconds(5));
         raised!.Name.Should().Be("Push plan");
@@ -147,7 +147,7 @@ public class RoutineEditorTests : BlazorTestBase
             .Add(p => p.ExerciseTypes, ExerciseTypes()));
 
         cut.FindAll("button").Single(button =>
-            button.TextContent.Contains("Save routine")).Click();
+            button.TextContent.Contains("Guardar rutina")).Click();
 
         cut.WaitForAssertion(() => captured[0].Should().NotBeNull(), TimeSpan.FromSeconds(5));
         captured[0]!.Headers.GetValues("If-Match").Single().Should().Be("W/\"v1\"");
@@ -162,9 +162,9 @@ public class RoutineEditorTests : BlazorTestBase
             .Add(p => p.ExerciseTypes, ExerciseTypes())
             .Add(p => p.ReadOnly, true));
 
-        cut.FindAll("button[aria-label^='Edit ']").Should().BeEmpty();
+        cut.FindAll("button[aria-label^='Editar ']").Should().BeEmpty();
         cut.FindAll("button").Should().NotContain(button =>
-            button.TextContent.Contains("Save routine"));
+            button.TextContent.Contains("Guardar rutina"));
         cut.Find(".hs-routine-exercise-note").TextContent
             .Should().Contain("Control the descent");
     }
@@ -256,7 +256,7 @@ public class RoutineEditorTests : BlazorTestBase
             .Add(p => p.TargetUserId, TraineeId)
             .Add(p => p.ExerciseTypes, ExerciseTypes()));
 
-        cut.Find("button[aria-label='Edit Bench Press']").Click();
+        cut.Find("button[aria-label='Editar Bench Press']").Click();
         cut.WaitForAssertion(() =>
             cut.FindAll(".hs-routine-exercise-fields").Count.Should().Be(1));
 
@@ -270,7 +270,7 @@ public class RoutineEditorTests : BlazorTestBase
         cut.FindAll(".hs-routine-exercise-fields").Count.Should().Be(1);
 
         cut.FindAll("button").Single(button =>
-            button.TextContent.Contains("Save routine")).Click();
+            button.TextContent.Contains("Guardar rutina")).Click();
 
         cut.WaitForAssertion(() => payload.Should().NotBeNull(), TimeSpan.FromSeconds(5));
         payload!.Name.Should().Be("Push plan v2");

@@ -7,28 +7,28 @@
    The server records the trainer as the assignee on create. *@
 
 <PageShell>
-    <PageHeader Title="@(_isNew ? "New routine" : "Edit routine")"
-                Subtitle="@($"{_traineeName} · the exercises and explanations you write here appear in their routine view.")">
+    <PageHeader Title="@(_isNew ? "Nueva rutina" : "Editar rutina")"
+                Subtitle="@($"{_traineeName} · los ejercicios y explicaciones que escribas aquí aparecerán en su vista de rutinas.")">
         <Actions>
             <MudButton Href="@($"/trainees/{TraineeId}/routines")"
                        Variant="Variant.Text"
                        Size="Size.Medium"
                        StartIcon="@Icons.Material.Filled.ArrowBack"
-                       aria-label="Back to routines">
-                Back
+                       aria-label="Volver a rutinas">
+                Volver
             </MudButton>
         </Actions>
     </PageHeader>
 
     @if (_loading)
     {
-        <LoadingState Message="Loading routine..." />
+        <LoadingState Message="Cargando rutina..." />
     }
     else if (_error is not null)
     {
-        <ErrorState Title="Couldn't load the routine"
+        <ErrorState Title="No se pudo cargar la rutina"
                     Message="@_error"
-                    ActionLabel="Retry"
+                    ActionLabel="Reintentar"
                     OnAction="LoadAsync" />
     }
     else
@@ -69,19 +69,19 @@
             {
                 _error = await HttpProblemDetailsReader.ReadMessageAsync(
                     traineeResponse,
-                    "This trainee could not be loaded.");
+                    "No se pudo cargar este alumno.");
                 return;
             }
 
             var trainee = await traineeResponse.Content.ReadFromJsonAsync<UserResource>();
-            _traineeName = string.IsNullOrWhiteSpace(trainee?.Name) ? "trainee" : trainee!.Name!;
+            _traineeName = string.IsNullOrWhiteSpace(trainee?.Name) ? "alumno" : trainee!.Name!;
 
             var typesResponse = await Http.GetAsync("/ExerciseTypes");
             if (!typesResponse.IsSuccessStatusCode)
             {
                 _error = await HttpProblemDetailsReader.ReadMessageAsync(
                     typesResponse,
-                    "The exercise library could not be loaded.");
+                    "No se pudo cargar la biblioteca de ejercicios.");
                 return;
             }
 
@@ -97,7 +97,7 @@
                 {
                     _error = await HttpProblemDetailsReader.ReadMessageAsync(
                         routineResponse,
-                        "This routine could not be loaded.");
+                        "No se pudo cargar esta rutina.");
                     return;
                 }
 
@@ -106,11 +106,11 @@
         }
         catch (HttpRequestException)
         {
-            _error = "The routine could not be loaded. Check your connection and try again.";
+            _error = "No se pudo cargar esta rutina. Comprueba tu conexión e inténtalo de nuevo.";
         }
         catch (TaskCanceledException)
         {
-            _error = "Loading the routine took too long. Please try again.";
+            _error = "Tardó demasiado en cargar la rutina. Inténtalo de nuevo.";
         }
         finally
         {

@@ -13,10 +13,10 @@ public class SharedVisualFoundationTests : BlazorTestBase
     public void PageHeader_Marks_TitleOnly_Headers_For_Compact_Mobile_Rendering()
     {
         var cut = RenderComponent<PageHeader>(parameters => parameters
-            .Add(component => component.Title, "Training History"));
+            .Add(component => component.Title, "Historial"));
 
         cut.Find("header").ClassList.Should().Contain("hs-page-header-title-only");
-        cut.Find("h1").TextContent.Should().Be("Training History");
+        cut.Find("h1").TextContent.Should().Be("Historial");
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public class SharedVisualFoundationTests : BlazorTestBase
         var cut = RenderComponent<ErrorState>(parameters => parameters
             .Add(component => component.Title, "Could not load")
             .Add(component => component.Message, "Try again.")
-            .Add(component => component.ActionLabel, "Retry")
+            .Add(component => component.ActionLabel, "Reintentar")
             .Add(component => component.OnAction, () => actionInvoked = true));
 
         cut.Find("[role='alert']").TextContent.Should().Contain("Could not load");
@@ -64,7 +64,7 @@ public class SharedVisualFoundationTests : BlazorTestBase
     {
         var cut = RenderComponent<LoadingState>();
 
-        cut.Find("[role='status']").TextContent.Should().Contain("Loading");
+        cut.Find("[role='status']").TextContent.Should().Contain("Cargando");
     }
 
     [Fact]

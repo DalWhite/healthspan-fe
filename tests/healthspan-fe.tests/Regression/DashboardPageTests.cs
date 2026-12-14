@@ -50,8 +50,8 @@ public class DashboardPageTests : BlazorTestBase
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("Latest blood test");
-            cut.Markup.Should().Contain("3 markers");
+            cut.Markup.Should().Contain("Última analítica");
+            cut.Markup.Should().Contain("3 marcadores");
         });
     }
 
@@ -73,7 +73,7 @@ public class DashboardPageTests : BlazorTestBase
         cut.WaitForAssertion(() =>
         {
             cut.Markup.Should().Contain(
-                "Health information could not be loaded");
+                "No se pudo cargar la información de salud.");
         });
     }
 
@@ -108,8 +108,7 @@ public class DashboardPageTests : BlazorTestBase
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("Add first report");
-            cut.Markup.Should().Contain("Record baseline");
+            cut.Markup.Should().Contain("Añade tu primer informe");
         });
     }
 

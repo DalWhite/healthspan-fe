@@ -7,13 +7,13 @@
     <DataAnnotationsValidator />
 
     <div class="hs-exercise-entry-fields">
-        <MudDatePicker Label="Date"
+        <MudDatePicker Label="Fecha"
                        @bind-Date="Date"
                        Variant="Variant.Outlined"
                        Margin="Margin.Dense" />
 
         <MudAutocomplete T="GetExerciseTypeResource"
-                         Label="Exercise"
+                         Label="Ejercicio"
                          Variant="Variant.Outlined"
                          Margin="Margin.Dense"
                          Value="_selectedType"
@@ -25,13 +25,13 @@
 
         <div class="hs-exercise-prescription-grid">
             <MudNumericField @bind-Value="Exercise.Series"
-                             Label="Sets"
+                             Label="Series"
                              Variant="Variant.Outlined"
                              Margin="Margin.Dense"
                              InputType="InputType.Number" />
 
             <MudNumericField @bind-Value="Exercise.Repetitions"
-                             Label="Reps"
+                             Label="Repeticiones"
                              Variant="Variant.Outlined"
                              Margin="Margin.Dense"
                              InputType="InputType.Number" />
@@ -66,7 +66,7 @@
         @if (Exercise.WeightType == ExerciseWeightType.BodyWeight)
         {
             <span class="hs-exercise-effective-load">
-                Total load @ExerciseLoadCalculator.GetEffectiveLoad(Exercise, CurrentUserBodyWeight).ToString("0.#") kg
+                Carga total @ExerciseLoadCalculator.GetEffectiveLoad(Exercise, CurrentUserBodyWeight).ToString("0.#") kg
             </span>
         }
 
@@ -78,7 +78,7 @@
                        Disabled="@IsSaving"
                        Loading="@IsSaving"
                        OnClick="TriggerSubmit">
-                Save changes
+                Guardar cambios
             </MudButton>
         </div>
     </div>

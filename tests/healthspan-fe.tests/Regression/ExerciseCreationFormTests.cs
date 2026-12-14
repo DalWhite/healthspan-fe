@@ -48,7 +48,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("Choose an exercise before saving.");
+            cut.Markup.Should().Contain("Elige un ejercicio antes de guardar.");
         }, timeout: TimeSpan.FromSeconds(3));
     }
 
@@ -130,7 +130,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
         {
             MockHttp.GetMatchCount(createExerciseRequest).Should().Be(1);
             cut.FindAll(".mud-alert").Should().ContainSingle();
-            cut.Markup.Should().Contain("The exercise could not be saved");
+            cut.Markup.Should().Contain("No se pudo guardar el ejercicio");
             callbackCount.Should().Be(0);
         }, timeout: TimeSpan.FromSeconds(3));
     }
@@ -188,7 +188,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
                 {
                     "id": "{{workoutId}}",
                     "date": "{{DateTime.Today:yyyy-MM-dd}}",
-                    "type": "Training",
+                    "type": "Entrenamiento",
                     "exercises": [
                         {
                             "id": "{{Guid.NewGuid()}}",

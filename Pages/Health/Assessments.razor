@@ -2,21 +2,21 @@
 @inject HealthspanApiClient ApiClient
 @inject TitleService TitleService
 
-<PageTitle>Assessments</PageTitle>
+<PageTitle>Evaluaciones</PageTitle>
 
 <PageShell>
-    <PageHeader Title="Assessments" />
+    <PageHeader Title="Evaluaciones" />
 
     @if (_isLoading)
     {
-        <LoadingState Message="Loading assessments..." />
+        <LoadingState Message="Cargando evaluaciones..." />
     }
     else if (!string.IsNullOrWhiteSpace(_errorMessage)
              && _catalog.Count == 0)
     {
-        <ErrorState Title="Assessments unavailable"
+        <ErrorState Title="Evaluaciones no disponibles"
                     Message="@_errorMessage"
-                    ActionLabel="Retry"
+                    ActionLabel="Reintentar"
                     OnAction="LoadAsync" />
     }
     else
@@ -35,12 +35,12 @@
                     <div>
                         <MudText Typo="Typo.h6">
                             @(_editingAssessmentId.HasValue
-                                ? "Edit assessment"
-                                : "New assessment")
+                                ? "Editar evaluación"
+                                : "Nueva evaluación")
                         </MudText>
                         <MudText Typo="Typo.caption"
                                  Class="hs-muted-copy">
-                            Scores use a 0–10 scale.
+                            Las puntuaciones usan una escala de 0–10.
                         </MudText>
                     </div>
                     @if (_editingAssessmentId.HasValue)
@@ -49,14 +49,14 @@
                                    Color="Color.Default"
                                    Disabled="_isSubmitting"
                                    OnClick="CancelEditing">
-                            Cancel
+                            Cancelar
                         </MudButton>
                     }
                 </div>
 
                 <div class="hs-assessment-meta">
                     <MudDatePicker id="assessment-date"
-                                   Label="Assessed on"
+                                   Label="Fecha de evaluación"
                                    @bind-Date="_draftAssessedOn"
                                    MaxDate="DateTime.Today"
                                    Variant="Variant.Outlined"
@@ -64,7 +64,7 @@
                                    Class="hs-assessment-field" />
                     <MudTextField id="assessment-notes"
                                   @bind-Value="_draft.Notes"
-                                  Label="Notes (optional)"
+                                  Label="Notas (opcional)"
                                   Variant="Variant.Outlined"
                                   Margin="Margin.Dense"
                                   Lines="2"
@@ -105,8 +105,8 @@
                                 <MudNumericField T="double?"
                                                  @bind-Value="score.Score"
                                                  id="@($"assessment-score-{fieldSuffix}")"
-                                                 aria-label="@($"Score — {adaptationName}")"
-                                                 Label="Score"
+                                                 aria-label="@($"Puntuación — {adaptationName}")"
+                                                 Label="Puntuación"
                                                  Min="0"
                                                  Max="10"
                                                  Step="0.1"
@@ -121,8 +121,8 @@
                                 {
                                     <MudTextField @bind-Value="score.EvidenceNotes"
                                                   id="@($"assessment-evidence-{fieldSuffix}")"
-                                                  aria-label="@($"Evidence note — {adaptationName}")"
-                                                  Label="Evidence (optional)"
+                                                  aria-label="@($"Nota de evidencia — {adaptationName}")"
+                                                  Label="Evidencia (opcional)"
                                                   Variant="Variant.Outlined"
                                                   Margin="Margin.Dense"
                                                   Lines="2"
@@ -133,7 +133,7 @@
                                     <MudButton Variant="Variant.Text"
                                                Size="Size.Small"
                                                OnClick="() => ExpandEvidence(adaptation.Adaptation)">
-                                        Add evidence note
+                                        Añadir nota de evidencia
                                     </MudButton>
                                 }
                             </div>
@@ -149,8 +149,8 @@
                                Loading="_isSubmitting"
                                OnClick="SubmitAsync">
                         @(_editingAssessmentId.HasValue
-                            ? "Save changes"
-                            : "Save assessment")
+                            ? "Guardar cambios"
+                            : "Guardar evaluación")
                     </MudButton>
                 </div>
             </section>
@@ -159,12 +159,12 @@
                 @if (_latest is not null)
                 {
                     <section class="hs-health-panel hs-assessment-latest">
-                        <span>Latest</span>
+                        <span>Última</span>
                         <strong>
                             @AverageScore(_latest).ToString("0.0")
                         </strong>
                         <small>
-                            @_latest.AssessedOnUtc.ToString("dd MMM yyyy")
+                            @EsFormat.DayMonthYear(_latest.AssessedOnUtc)
                         </small>
                     </section>
                 }
@@ -173,7 +173,7 @@
                 {
                     <section class="hs-health-panel">
                         <div class="hs-section-heading">
-                            <MudText Typo="Typo.h6">Trend</MudText>
+                            <MudText Typo="Typo.h6">Tendencia</MudText>
                             <MudSelect T="GalpinAdaptationType"
                                        Value="@(_selectedAdaptation?.Adaptation ?? _catalog[0].Adaptation)"
                                        ValueChanged="OnTrendAdaptationChanged"
@@ -190,29 +190,29 @@
                         </div>
                         @if (_isTrendLoading)
                         {
-                            <LoadingState Message="Loading trend..." />
+                            <LoadingState Message="Cargando tendencia..." />
                         }
                         else if (_selectedTrend?.Points.Count >= 2)
                         {
                             <TrendChart Series="new[] { _selectedTrend }"
-                                        YAxisTitle="Score"
+                                        YAxisTitle="Puntuación"
                                         Height="240" />
                         }
                         else
                         {
                             <div class="hs-inline-empty">
-                                Add another assessment to see a trend.
+                                Añade otra evaluación para ver la evolución.
                             </div>
                         }
                     </section>
                 }
 
                 <section class="hs-health-panel">
-                    <MudText Typo="Typo.h6">History</MudText>
+                    <MudText Typo="Typo.h6">Historial</MudText>
                     @if (_history.Count == 0)
                     {
                         <div class="hs-inline-empty">
-                            No assessments yet.
+                            Aún no hay evaluaciones.
                         </div>
                     }
                     else
@@ -226,7 +226,7 @@
                                 <div>
                                     <div class="hs-assessment-history-summary">
                                         <span>
-                                            @item.AssessedOnUtc.ToString("dd MMM yyyy")
+                                            @EsFormat.DayMonthYear(item.AssessedOnUtc)
                                         </span>
                                         <strong>
                                             @AverageScore(item).ToString("0.0")
@@ -236,14 +236,14 @@
                                              Size="Size.Small"
                                              Color="Color.Default"
                                              Variant="Variant.Text"
-                                             aria-label="Assessment options">
+                                             aria-label="Opciones de evaluación">
                                         <MudMenuItem Icon="@Icons.Material.Filled.Edit"
                                                      OnClick="() => BeginEditing(item)">
-                                            Edit
+                                            Editar
                                         </MudMenuItem>
                                         <MudMenuItem Icon="@Icons.Material.Filled.DeleteOutline"
                                                      OnClick="() => _deleteAssessmentId = item.Id">
-                                            Delete
+                                            Eliminar
                                         </MudMenuItem>
                                     </MudMenu>
                                 </div>
@@ -251,20 +251,20 @@
                                 {
                                     <div class="hs-delete-confirmation"
                                          role="alertdialog"
-                                         aria-label="Delete assessment confirmation">
-                                        <span>Delete this assessment?</span>
+                                         aria-label="Confirmación de eliminar evaluación">
+                                        <span>¿Eliminar esta evaluación?</span>
                                         <div>
                                             <MudButton Variant="Variant.Text"
                                                        Disabled="_isDeleting"
                                                        OnClick="() => _deleteAssessmentId = null">
-                                                Cancel
+                                                Cancelar
                                             </MudButton>
                                             <MudButton Variant="Variant.Filled"
                                                        Color="Color.Error"
                                                        Disabled="_isDeleting"
                                                        Loading="_isDeleting"
                                                        OnClick="() => DeleteAssessmentAsync(item.Id)">
-                                                Delete
+                                                Eliminar
                                             </MudButton>
                                         </div>
                                     </div>
@@ -344,7 +344,7 @@
         catch
         {
             _errorMessage =
-                "Assessments could not be loaded.";
+                "No se pudieron cargar las evaluaciones.";
         }
         finally
         {
@@ -379,15 +379,15 @@
             _operationSeverity = Severity.Success;
             _operationMessage =
                 _editingAssessmentId.HasValue
-                    ? "Assessment updated."
-                    : "Assessment saved.";
+                    ? "Evaluación actualizada."
+                    : "Evaluación guardada.";
             await LoadAsync();
         }
         catch
         {
             _operationSeverity = Severity.Error;
             _operationMessage =
-                "Assessment could not be saved.";
+                "No se pudo guardar la evaluación.";
         }
         finally
         {
@@ -516,14 +516,14 @@
         {
             await ApiClient.DeleteGalpinAssessmentAsync(id);
             _operationSeverity = Severity.Success;
-            _operationMessage = "Assessment deleted.";
+            _operationMessage = "Evaluación eliminada.";
             await LoadAsync();
         }
         catch
         {
             _operationSeverity = Severity.Error;
             _operationMessage =
-                "Assessment could not be deleted.";
+                "No se pudo eliminar la evaluación.";
         }
         finally
         {

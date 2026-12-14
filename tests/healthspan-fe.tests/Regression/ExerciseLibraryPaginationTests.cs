@@ -41,7 +41,7 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
         stopwatch.Stop();
 
         // The whole catalog is still known to the user: the count names all 715 matches.
-        cut.Markup.Should().Contain($"Showing 1\u2013{PageSize} of {MainCount} exercises");
+        cut.Markup.Should().Contain($"Mostrando 1\u2013{PageSize} de {MainCount} ejercicios");
 
         // Acceptance: initial render must not freeze the page. In the WASM build the same
         // render pass took ~30s before this change (measured in the browser).
@@ -84,7 +84,7 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
         cut.WaitForAssertion(() =>
         {
             cut.FindAll(".exercise-card").Should().HaveCount(PageSize);
-            cut.Markup.Should().Contain($"Showing {PageSize + 1}\u2013{PageSize * 2} of {MainCount} exercises");
+            cut.Markup.Should().Contain($"Mostrando {PageSize + 1}\u2013{PageSize * 2} de {MainCount} ejercicios");
             cut.Find(".hs-et-card-title").TextContent.Trim().Should().Be("Exercise 041");
         }, timeout: TimeSpan.FromSeconds(10));
 
@@ -114,7 +114,7 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
         restored.WaitForAssertion(() =>
         {
             restored.Find(".hs-et-card-title").TextContent.Trim().Should().Be("Exercise 081");
-            restored.Markup.Should().Contain($"Showing 81\u2013120 of {MainCount} exercises");
+            restored.Markup.Should().Contain($"Mostrando 81\u2013120 de {MainCount} ejercicios");
         }, timeout: TimeSpan.FromSeconds(10));
     }
 
@@ -129,14 +129,14 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
         ClickPage(cut, "4");
 
         var search = cut.WaitForElement(
-            "input[placeholder='Search exercises, variations, or tags...']");
+            "input[placeholder='Busca ejercicios, variaciones o etiquetas...']");
         search.Input("Exercise 04");
 
         cut.WaitForAssertion(() =>
         {
             cut.FindAll(".exercise-card").Should().HaveCount(10);
             cut.Find(".hs-et-card-title").TextContent.Trim().Should().Be("Exercise 040");
-            cut.Markup.Should().Contain("10 exercises");
+            cut.Markup.Should().Contain("10 ejercicios");
             cut.FindAll(".mud-pagination").Should().BeEmpty();
         }, timeout: TimeSpan.FromSeconds(10));
     }
@@ -167,7 +167,7 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
         cut.WaitForAssertion(() =>
         {
             cut.FindAll(".exercise-card").Should().HaveCount(PageSize);
-            cut.Markup.Should().Contain($"Showing 1\u2013{PageSize} of 357 exercises");
+            cut.Markup.Should().Contain($"Mostrando 1\u2013{PageSize} de 357 ejercicios");
             cut.Find(".hs-et-card-title").TextContent.Trim().Should().Be("Exercise 002");
         }, timeout: TimeSpan.FromSeconds(10));
     }
@@ -196,7 +196,7 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
             timeout: TimeSpan.FromSeconds(10));
 
         cut.FindAll(".mud-pagination").Should().BeEmpty();
-        cut.Markup.Should().Contain("1 exercise");
+        cut.Markup.Should().Contain("1 ejercicio");
     }
 
     private void ClickPage(IRenderedFragment renderer, string pageNumber)

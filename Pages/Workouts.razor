@@ -9,12 +9,12 @@
 @inject ISnackbar Snackbar
 @inject IJSRuntime JS
 
-<PageTitle>Training History</PageTitle>
+<PageTitle>Historial</PageTitle>
 
 <PageShell>
-    <PageHeader Title="Training History" />
+    <PageHeader Title="Historial" />
 
-    <section class="hs-history-activity" aria-label="Training activity">
+    <section class="hs-history-activity" aria-label="Actividad de entrenamiento">
         <div class="hs-history-cal">
             @foreach (var day in CalendarDays)
             {
@@ -34,7 +34,7 @@
             </div>
             <div class="hs-history-tile">
                 <span class="hs-history-tile-value">@CurrentStreakDays</span>
-                <span class="hs-history-tile-label">Current streak</span>
+                <span class="hs-history-tile-label">Racha actual</span>
             </div>
         </div>
     </section>
@@ -52,23 +52,23 @@
     {
         <MudPaper Class="hs-history-filter-panel">
             <MudTextField @bind-Value="_search"
-                          Label="Workout or exercise"
+                          Label="Entreno o ejercicio"
                           Variant="Variant.Outlined"
                           Margin="Margin.Dense"
                           Adornment="Adornment.Start"
                           AdornmentIcon="@Icons.Material.Filled.Search" />
             <MudDatePicker @bind-Date="_fromDate"
-                           Label="From"
+                           Label="Desde"
                            Variant="Variant.Outlined"
                            Margin="Margin.Dense"
                            Clearable="true" />
             <MudDatePicker @bind-Date="_toDate"
-                           Label="To"
+                           Label="Hasta"
                            Variant="Variant.Outlined"
                            Margin="Margin.Dense"
                            Clearable="true" />
             <MudTextField @bind-Value="_tag"
-                          Label="Training tag"
+                          Label="Etiqueta de entrenamiento"
                           Placeholder="Bilbo"
                           Variant="Variant.Outlined"
                           Margin="Margin.Dense" />
@@ -82,12 +82,12 @@
                 <MudButton Variant="Variant.Filled"
                            Color="Color.Primary"
                            OnClick="ApplyFiltersAsync">
-                    Apply
+                    Aplicar
                 </MudButton>
             </div>
             @if (_knownTags.Count > 0)
             {
-                <div class="hs-history-tag-filters" aria-label="Available training tags">
+                <div class="hs-history-tag-filters" aria-label="Etiquetas de entrenamiento disponibles">
                     @foreach (var knownTag in _knownTags)
                     {
                         <button type="button"
@@ -108,13 +108,13 @@
 
     @if (_isLoading)
     {
-        <LoadingState Message="Loading workouts..." />
+        <LoadingState Message="Cargando entrenos..." />
     }
     else if (!string.IsNullOrWhiteSpace(_errorMessage))
     {
-        <ErrorState Title="Couldn't load your workouts"
+        <ErrorState Title="No se pudieron cargar tus entrenos"
                     Message="@_errorMessage"
-                    ActionLabel="Retry"
+                    ActionLabel="Reintentar"
                     OnAction="RetryAsync" />
     }
     else if (_workouts is null || _workouts.Count == 0)
@@ -122,17 +122,17 @@
         @if (HasActiveFilters)
         {
             <EmptyState Icon="@Icons.Material.Filled.FilterAltOff"
-                        Title="No matching workouts"
-                        Subtitle="Try another filter."
-                        ActionLabel="Clear filters"
+                        Title="Ningún entreno coincide"
+                        Subtitle="Prueba otro filtro."
+                        ActionLabel="Borrar filtros"
                         OnAction="ClearFiltersAsync" />
         }
         else
         {
             <EmptyState Icon="@Icons.Material.Filled.CalendarToday"
-                        Title="No workouts yet"
-                        Subtitle="Start today's workout when you're ready."
-                        ActionLabel="Start workout"
+                        Title="Aún no hay entrenos"
+                        Subtitle="Empieza el entreno de hoy cuando quieras."
+                        ActionLabel="Empezar entreno"
                         OnAction="GoToToday" />
         }
     }
@@ -154,11 +154,11 @@
                             class="hs-workout-session-toggle"
                             aria-expanded="@isExpanded.ToString().ToLowerInvariant()"
                             aria-controls="@detailsId"
-                            aria-label="@($"{(isExpanded ? "Hide" : "Show")} {workout.Type ?? "workout"} workout details")"
+                            aria-label="@($"{(isExpanded ? "Ocultar" : "Mostrar")} detalles del entreno {workout.Type ?? "general"}")"
                             @onclick="() => ToggleWorkoutAsync(workout)">
                         <span class="hs-workout-summary-block">
                             <span class="hs-workout-name">
-                                @(workout.Type ?? "Workout")@if (workout.LeadingMuscles.Count > 0)
+                                @(workout.Type ?? "Entreno")@if (workout.LeadingMuscles.Count > 0)
                                 {
                                     <span class="hs-workout-name-detail"> · @FormatLeadingMuscleNames(workout)</span>
                                 }
@@ -187,7 +187,7 @@
                         <div id="@detailsId" class="hs-workout-detail">
                             @if (_detailsLoading.Contains(workout.Id))
                             {
-                                <LoadingState Message="Loading workout details..." Size="MudBlazor.Size.Small" />
+                                <LoadingState Message="Cargando detalles del entreno..." Size="MudBlazor.Size.Small" />
                             }
                             else if (_detailErrors.TryGetValue(workout.Id, out var detailError))
                             {
@@ -196,7 +196,7 @@
                                     <MudButton Variant="Variant.Text"
                                                Size="MudBlazor.Size.Small"
                                                OnClick="() => LoadWorkoutDetailsAsync(workout.Id)">
-                                        Retry
+                                        Reintentar
                                     </MudButton>
                                 </div>
                             }
@@ -204,7 +204,7 @@
                             {
                                 @if (detail.Exercises.Count == 0)
                                 {
-                                    <p class="hs-workout-detail-empty">No exercises were logged in this workout.</p>
+                                    <p class="hs-workout-detail-empty">No se registraron ejercicios en este entreno.</p>
                                 }
                                 else
                                 {
@@ -227,7 +227,7 @@
                                                 <div class="hs-workout-exercise-row">
                                                     <div class="hs-workout-exercise-copy">
                                                         <span class="hs-workout-exercise-name">
-                                                            @(exercise.Name ?? "Exercise")
+                                                            @(exercise.Name ?? "Ejercicio")
                                                         </span>
                                                         <span class="hs-workout-exercise-prescription">
                                                             @FormatExercisePrescription(exercise)
@@ -235,7 +235,7 @@
                                                         @if (exercise.Attempts is > 0)
                                                         {
                                                             <span class="hs-workout-exercise-attempts">
-                                                                @($"{exercise.CompletedAttempts ?? 0} of @exercise.Attempts attempts")
+                                                                @($"{exercise.CompletedAttempts ?? 0} de {exercise.Attempts} intentos")
                                                             </span>
                                                         }
                                                         @if (exercise.Tags.Count > 0)
@@ -255,7 +255,7 @@
                                                     <div class="hs-workout-exercise-actions">
                                                         <a class="hs-workout-edit-link"
                                                            href="@BuildExerciseEditRoute(exercise.Id)"
-                                                           aria-label="@($"Edit {exercise.Name ?? "exercise"} entry")">
+                                                           aria-label="@($"Editar entrada de {exercise.Name ?? "ejercicio"}")">
                                                             <MudIcon Icon="@Icons.Material.Filled.Edit"
                                                                      aria-hidden="true" />
                                                         </a>
@@ -264,7 +264,7 @@
                                                         {
                                                             <a class="hs-workout-progression-link"
                                                                href="@BuildProgressionRoute(exercise.TypeId)"
-                                                               aria-label="@($"View {exercise.Name ?? "exercise"} progression")">
+                                                               aria-label="@($"Ver progresión de {exercise.Name ?? "ejercicio"}")">
                                                                 <MudIcon Icon="@Icons.Material.Filled.TrendingUp"
                                                                          aria-hidden="true" />
                                                             </a>
@@ -279,22 +279,22 @@
                                 <div class="hs-workout-detail-actions">
                                     <a class="hs-workout-action hs-workout-add-exercise"
                                        href="@BuildAddExerciseRoute(detail)">
-                                        Add exercise
+                                        Añadir ejercicio
                                     </a>
                                     <button type="button"
                                             class="hs-workout-action"
                                             @onclick="() => OpenEdit(detail)">
-                                        Edit workout
+                                        Editar entreno
                                     </button>
                                     <button type="button"
                                             class="hs-workout-action"
                                             @onclick="() => OpenDuplicate(detail)">
-                                        Duplicate
+                                        Duplicar
                                     </button>
                                     <button type="button"
                                             class="hs-workout-action is-danger"
                                             @onclick="() => OpenDelete(detail)">
-                                        Delete
+                                        Eliminar
                                     </button>
                                 </div>
                             }
@@ -311,7 +311,7 @@
                            Color="MudBlazor.Color.Primary"
                            Disabled="@_isLoadingMore"
                            OnClick="LoadMoreAsync">
-                    @(_isLoadingMore ? "Loading..." : "Load more")
+                    @(_isLoadingMore ? "Cargando…" : "Cargar más")
                 </MudButton>
                 @if (!string.IsNullOrWhiteSpace(_loadMoreError))
                 {
@@ -331,19 +331,19 @@
                  aria-labelledby="edit-workout-title"
                  @onclick:stopPropagation="true">
             <div class="hs-workout-sheet-handle" aria-hidden="true"></div>
-            <h2 id="edit-workout-title">Edit workout</h2>
+            <h2 id="edit-workout-title">Editar entreno</h2>
 
             <EditForm Model="_editModel" OnValidSubmit="SaveWorkoutAsync">
                 <DataAnnotationsValidator />
 
                 <div class="hs-workout-sheet-fields">
-                    <label for="edit-workout-date">Date</label>
+                    <label for="edit-workout-date">Fecha</label>
                     <InputDate id="edit-workout-date"
                                class="hs-workout-sheet-input"
                                @bind-Value="_editModel.Date" />
                     <ValidationMessage For="@(() => _editModel.Date)" />
 
-                    <label for="edit-workout-type">Name</label>
+                    <label for="edit-workout-type">Nombre</label>
                     <InputText id="edit-workout-type"
                                class="hs-workout-sheet-input"
                                maxlength="100"
@@ -361,12 +361,12 @@
                             class="hs-workout-sheet-button"
                             disabled="@_isSaving"
                             @onclick="CloseEdit">
-                        Cancel
+                        Cancelar
                     </button>
                     <button type="submit"
                             class="hs-workout-sheet-button is-primary"
                             disabled="@_isSaving">
-                        @(_isSaving ? "Saving..." : "Save")
+                        @(_isSaving ? "Guardando..." : "Guardar")
                     </button>
                 </div>
             </EditForm>
@@ -383,9 +383,9 @@
                  aria-labelledby="delete-workout-title"
                  @onclick:stopPropagation="true">
             <div class="hs-workout-sheet-handle" aria-hidden="true"></div>
-            <h2 id="delete-workout-title">Delete workout?</h2>
+            <h2 id="delete-workout-title">¿Eliminar entreno?</h2>
             <p class="hs-workout-sheet-copy">
-                This permanently deletes the workout and its
+                Esto elimina permanentemente el entreno y sus
                 @FormatLoggedExerciseRecords(_deleteCandidate.ExerciseCount).
             </p>
 
@@ -399,13 +399,13 @@
                         class="hs-workout-sheet-button"
                         disabled="@_isSaving"
                         @onclick="CloseDelete">
-                    Cancel
+                    Cancelar
                 </button>
                 <button type="button"
                         class="hs-workout-sheet-button is-danger"
                         disabled="@_isSaving"
                         @onclick="DeleteWorkoutAsync">
-                    @(_isSaving ? "Deleting..." : "Delete")
+                    @(_isSaving ? "Eliminando..." : "Eliminar")
                 </button>
             </div>
         </section>
@@ -421,19 +421,19 @@
                  aria-labelledby="duplicate-workout-title"
                  @onclick:stopPropagation="true">
             <div class="hs-workout-sheet-handle" aria-hidden="true"></div>
-            <h2 id="duplicate-workout-title">Duplicate workout</h2>
+            <h2 id="duplicate-workout-title">Duplicar entreno</h2>
             <p class="hs-workout-sheet-copy">
-                Copies @FormatLoggedExerciseRecords(_duplicateCandidate.ExerciseCount)
-                to another date — today by default. Pick the exercises you want to copy.
+                Copia @FormatLoggedExerciseRecords(_duplicateCandidate.ExerciseCount)
+                a otra fecha — hoy por defecto. Elige los ejercicios que quieres copiar.
             </p>
 
             <div class="hs-workout-sheet-fields">
-                <label for="duplicate-workout-date">New date</label>
+                <label for="duplicate-workout-date">Nueva fecha</label>
                 <InputDate id="duplicate-workout-date"
                            class="hs-workout-sheet-input"
                            @bind-Value="_duplicateDate" />
 
-                <label for="duplicate-workout-type">Name</label>
+                <label for="duplicate-workout-type">Nombre</label>
                 <InputText id="duplicate-workout-type"
                            class="hs-workout-sheet-input"
                            maxlength="100"
@@ -442,12 +442,12 @@
 
             <div class="hs-workout-duplicate-exercises"
                  role="group"
-                 aria-label="Exercises to copy">
+                 aria-label="Ejercicios a copiar">
                 <label class="hs-workout-duplicate-all">
                     <input type="checkbox"
                            checked="@(_duplicateSelected.Count == _duplicateCandidate.Exercises.Count)"
                            @onchange="ToggleAllDuplicateExercises" />
-                    All exercises
+                    Todos los ejercicios
                 </label>
                 @foreach (var exercise in _duplicateCandidate.Exercises)
                 {
@@ -455,7 +455,7 @@
                         <input type="checkbox"
                                checked="@_duplicateSelected.Contains(exercise.Id)"
                                @onchange="(e) => ToggleDuplicateExercise(exercise.Id, e)" />
-                        <span>@(exercise.Name ?? "Exercise")</span>
+                        <span>@(exercise.Name ?? "Ejercicio")</span>
                         <span class="hs-workout-exercise-prescription">
                             @FormatExercisePrescription(exercise)
                         </span>
@@ -473,7 +473,7 @@
                         class="hs-workout-sheet-button"
                         disabled="@_isSaving"
                         @onclick="CloseDuplicate">
-                    Cancel
+                    Cancelar
                 </button>
                 <button type="button"
                         class="hs-workout-sheet-button is-primary"
@@ -545,7 +545,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        TitleService.Title = "Training History";
+        TitleService.Title = "Historial de entrenamiento";
         await Task.WhenAll(
             LoadHistoryAsync(append: false),
             LoadActivitySummaryAsync());
@@ -604,7 +604,7 @@
                     date.Day,
                     WeekdayLetters[(int)date.DayOfWeek],
                     string.Join(" ", states),
-                    $"{date:ddd d MMM} — {(workoutCount == 1 ? "1 workout" : $"{workoutCount} workouts")}"));
+                    $"{EsFormat.WeekdayShortDayMonth(date)} — {(workoutCount == 1 ? "1 entreno" : $"{workoutCount} entrenos")}"));
             }
 
             return days;
@@ -707,11 +707,11 @@
         {
             if (append)
             {
-                _loadMoreError = "Couldn't load more workouts.";
+                _loadMoreError = "No se pudieron cargar más entrenos.";
             }
             else
             {
-                _errorMessage = "Check your connection and try again.";
+                _errorMessage = "Comprueba tu conexión e inténtalo de nuevo.";
                 _workouts = null;
             }
         }
@@ -750,14 +750,14 @@
             var detail = await response.Content.ReadFromJsonAsync<GetWorkoutResource>();
             if (detail is null)
             {
-                throw new InvalidOperationException("The workout response was empty.");
+                throw new InvalidOperationException("La respuesta del entreno estaba vacía.");
             }
 
             _details[workoutId] = detail;
         }
         catch (Exception)
         {
-            _detailErrors[workoutId] = "Couldn't load this workout.";
+            _detailErrors[workoutId] = "No se pudo cargar este entreno.";
         }
         finally
         {
@@ -778,7 +778,7 @@
             && _fromDate.Value.Date > _toDate.Value.Date)
         {
             _errorMessage =
-                "The start date cannot be after the end date.";
+                "La fecha de inicio no puede ser posterior a la fecha de fin.";
             return Task.CompletedTask;
         }
 
@@ -865,7 +865,7 @@
         {
             Id = workout.Id,
             Date = workout.Date?.Date ?? DateTime.Today,
-            Type = string.IsNullOrWhiteSpace(workout.Type) ? "Workout" : workout.Type
+            Type = string.IsNullOrWhiteSpace(workout.Type) ? "Entreno" : workout.Type
         };
     }
 
@@ -904,23 +904,23 @@
             {
                 _dialogError = await ReadProblemTitleAsync(
                     response,
-                    "Couldn't update this workout.");
+                    "No se pudo actualizar este entreno.");
                 return;
             }
 
             var updated = await response.Content.ReadFromJsonAsync<GetWorkoutResource>();
             if (updated is null)
             {
-                throw new InvalidOperationException("The workout response was empty.");
+                throw new InvalidOperationException("La respuesta del entreno estaba vacía.");
             }
 
             ReplaceWorkout(updated);
             _editModel = null;
-            _statusMessage = "Workout updated.";
+            _statusMessage = "Entreno actualizado.";
         }
         catch (Exception)
         {
-            _dialogError = "Couldn't update this workout.";
+            _dialogError = "No se pudo actualizar este entreno.";
         }
         finally
         {
@@ -1019,7 +1019,7 @@
             {
                 _dialogError = await ReadProblemTitleAsync(
                     response,
-                    "Couldn't duplicate this workout.");
+                    "No se pudo duplicar este entreno.");
                 return;
             }
 
@@ -1027,7 +1027,7 @@
                 .ReadFromJsonAsync<DuplicatedWorkoutResource>();
             if (result is null)
             {
-                throw new InvalidOperationException("The workout response was empty.");
+                throw new InvalidOperationException("La respuesta del entreno estaba vacía.");
             }
 
             _duplicateCandidate = null;
@@ -1037,18 +1037,18 @@
             // context — the editable copy — not back in the history catalog.
             if (targetDate == DateTime.Today)
             {
-                Snackbar.Add("Workout copied to today.", Severity.Success);
+                Snackbar.Add("Entreno copiado a hoy.", Severity.Success);
                 NavigationManager.NavigateTo("/training/today");
                 return;
             }
 
             InsertWorkout(result.Workout);
-            _statusMessage = "Workout duplicated.";
+            _statusMessage = "Entreno duplicado.";
             await FocusDuplicatedWorkoutAsync(result.Workout.Id);
         }
         catch (Exception)
         {
-            _dialogError = "Couldn't duplicate this workout.";
+            _dialogError = "No se pudo duplicar este entreno.";
         }
         finally
         {
@@ -1125,7 +1125,7 @@
             {
                 _dialogError = await ReadProblemTitleAsync(
                     response,
-                    "Couldn't delete this workout.");
+                    "No se pudo eliminar este entreno.");
                 return;
             }
 
@@ -1140,7 +1140,7 @@
             }
 
             _deleteCandidate = null;
-            _statusMessage = "Workout deleted.";
+            _statusMessage = "Entreno eliminado.";
             if (_workouts.Count < _totalCount)
             {
                 await LoadHistoryAsync(append: false);
@@ -1148,7 +1148,7 @@
         }
         catch (Exception)
         {
-            _dialogError = "Couldn't delete this workout.";
+            _dialogError = "No se pudo eliminar este entreno.";
         }
         finally
         {
@@ -1223,7 +1223,7 @@
         var loaded = _workouts?.Count ?? 0;
         return loaded == _totalCount
             ? FormatWorkoutCount(_totalCount)
-            : $"{loaded} of {_totalCount} workouts";
+            : $"{loaded} de {_totalCount} entrenos";
     }
 
     private static int ReadTotalCount(HttpResponseMessage response, int fallback)
@@ -1258,7 +1258,7 @@
 
         if (workout.PerceivedFatigue is > 0)
         {
-            parts.Add($"Fatigue {workout.PerceivedFatigue}/5");
+            parts.Add($"Fatiga {workout.PerceivedFatigue}/5");
         }
 
         return string.Join(" · ", parts);
@@ -1277,7 +1277,7 @@
         // No explicit blocks: the workout renders exactly as it did before.
         if (detail.Blocks.Count == 0)
         {
-            groups.Add(new WorkoutBlockGroup("Exercise", null, false, detail.Exercises));
+            groups.Add(new WorkoutBlockGroup("Ejercicios", null, false, detail.Exercises));
             return groups;
         }
 
@@ -1289,7 +1289,7 @@
 
             var typeLabel = WorkoutBlockTypeLabels.Parse(block.Type) is { } type
                 ? type.Label()
-                : (block.Type ?? "Block");
+                : (block.Type ?? "Bloque");
             var title = string.IsNullOrWhiteSpace(block.Label) ? typeLabel : $"{typeLabel} · {block.Label}";
 
             // A lone implicit Normal block gets no header: same view as legacy data.
@@ -1307,7 +1307,7 @@
             .ToList();
         if (orphans.Count > 0)
         {
-            groups.Add(new WorkoutBlockGroup("Other", null, groups.Count > 0, orphans));
+            groups.Add(new WorkoutBlockGroup("Otros", null, groups.Count > 0, orphans));
         }
 
         return groups;
@@ -1317,36 +1317,36 @@
     {
         if (!date.HasValue)
         {
-            return "Date unavailable";
+            return "Fecha no disponible";
         }
 
         var workoutDate = date.Value.Date;
         if (workoutDate == DateTime.Today)
         {
-            return "Today";
+            return "Hoy";
         }
 
         if (workoutDate == DateTime.Today.AddDays(-1))
         {
-            return "Yesterday";
+            return "Ayer";
         }
 
-        return workoutDate.ToString("ddd, d MMM yyyy");
+        return EsFormat.WeekdayShortDayMonthYear(workoutDate);
     }
 
     private static string FormatWorkoutCount(int count)
-        => count == 1 ? "1 workout" : $"{count} workouts";
+        => count == 1 ? "1 entreno" : $"{count} entrenos";
 
     private static string FormatExerciseCount(int count)
-        => count == 1 ? "1 exercise" : $"{count} exercises";
+        => count == 1 ? "1 ejercicio" : $"{count} ejercicios";
 
     private static string FormatLoggedExerciseRecords(int count)
         => count == 1
-            ? "1 logged exercise record"
-            : $"{count} logged exercise records";
+            ? "1 registro de ejercicio"
+            : $"{count} registros de ejercicio";
 
     private static string FormatVolume(double volume)
-        => string.Create(CultureInfo.InvariantCulture, $"{volume:N0} kg volume");
+        => string.Create(CultureInfo.InvariantCulture, $"{volume:N0} kg de volumen");
 
     private static string FormatExercisePrescription(WorkoutHistoryExerciseResource exercise)
     {

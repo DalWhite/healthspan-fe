@@ -7,17 +7,17 @@
 @inject IDialogService DialogService
 @using static healthspan_fe_wasm_pwa.Components.ExerciseFilterDialog
 
-<PageTitle>Training History</PageTitle>
+<PageTitle>Historial</PageTitle>
 
 <PageShell>
-    <PageHeader Title="Training History" />
+    <PageHeader Title="Historial" />
 
 <!-- Sort & Filter Controls -->
-<PageToolbar Class="sort-controls" AriaLabel="Training history controls">
+<PageToolbar Class="sort-controls" AriaLabel="Controles del historial">
     <MudButtonGroup Color="MudBlazor.Color.Primary" Variant="Variant.Outlined" Size="MudBlazor.Size.Small">
-        <MudButton OnClick="@(() => SortExercisesBy("date"))" Variant="@GetSortButtonVariant("date")">Date</MudButton>
+        <MudButton OnClick="@(() => SortExercisesBy("date"))" Variant="@GetSortButtonVariant("date")">Fecha</MudButton>
         <MudButton OnClick="OpenFilterDialog" Variant="@(_isFilterActive ? Variant.Filled : Variant.Outlined)">
-            <MudIcon Icon="@Icons.Material.Filled.FilterList" Class="mr-2" />Filter
+            <MudIcon Icon="@Icons.Material.Filled.FilterList" Class="mr-2" />Filtrar
         </MudButton>
     </MudButtonGroup>
     <MudIconButton Icon="@(_sortDescending ? Icons.Material.Filled.ArrowDownward : Icons.Material.Filled.ArrowUpward)"
@@ -32,7 +32,7 @@
             {
                 <MudChip Class="mr-2 mb-1" Variant="Variant.Filled" Color="MudBlazor.Color.Primary"
                          Size="MudBlazor.Size.Small" OnClose="ClearExerciseTypeFilter">
-                    Exercise: @_selectedExerciseTypeLabel
+                    Ejercicio: @_selectedExerciseTypeLabel
                 </MudChip>
             }
             @foreach (var muscle in _selectedMuscleGroups)
@@ -44,7 +44,7 @@
             }
             <MudButton Variant="Variant.Text" Color="MudBlazor.Color.Error" Size="MudBlazor.Size.Small"
                        OnClick="ClearAllFilters" StartIcon="@Icons.Material.Filled.Clear">
-                Clear All
+                Borrar todo
             </MudButton>
         </div>
     }
@@ -53,14 +53,14 @@
 <!-- Content -->
 @if (_isLoading)
 {
-    <LoadingState Message="Loading exercises..." />
+    <LoadingState Message="Cargando ejercicios..." />
 }
 else if (_pagedData?.Items == null || !_pagedData.Items.Any())
 {
     <EmptyState Icon="@Icons.Material.Filled.FitnessCenter"
-                Title="No exercises found"
-                Subtitle="Try adjusting your filters or add a new exercise."
-                ActionLabel="Add Exercise"
+                Title="No se encontraron ejercicios"
+                Subtitle="Ajusta los filtros o añade un ejercicio nuevo."
+                ActionLabel="Añadir ejercicio"
                 OnAction="GoToCreateExercise" />
 }
 else
@@ -131,11 +131,11 @@ else
                                         <MudIconButton Icon="@Icons.Material.Filled.TrendingUp"
                                                        Color="MudBlazor.Color.Primary" Size="MudBlazor.Size.Small" Variant="Variant.Filled"
                                                        OnClick="() => GoToExerciseTypeDetails(exerciseType?.Id)"
-                                                       Title="View History & Trends" />
+                                                       Title="Ver historial y tendencias" />
                                         <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                                        Color="MudBlazor.Color.Secondary" Size="MudBlazor.Size.Small" Variant="Variant.Filled"
                                                        OnClick="() => GoToEditExercise(exerciseId)"
-                                                       Title="Edit Exercise" />
+                                                       Title="Editar ejercicio" />
                                     </div>
                                 </div>
 
@@ -175,7 +175,7 @@ else
                                         </MudText>
                                     </div>
                                     <div>
-                                        <MudText Typo="Typo.caption">Volume</MudText>
+                                        <MudText Typo="Typo.caption">Volumen</MudText>
                                         <MudText Typo="Typo.h6" Class="font-weight-bold">
                                             @exerciseTypeGroup.Sum(e => e.Volume) kg
                                         </MudText>
@@ -225,7 +225,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        TitleService.Title = "Training History";
+        TitleService.Title = "Historial de entrenamiento";
 
         // Load muscles and exercise type options (both cached in AppStateService)
         _muscles = await AppState.GetMusclesAsync();
@@ -312,7 +312,7 @@ else
             { "SelectedMuscleGroups", new List<string>(_selectedMuscleGroups) }
         };
 
-        var dialog = await DialogService.ShowAsync<ExerciseFilterDialog>("Filter Exercises", parameters, options);
+        var dialog = await DialogService.ShowAsync<ExerciseFilterDialog>("Filtrar ejercicios", parameters, options);
         var result = await dialog.Result;
 
         if (!result.Canceled && result.Data is FilterSettings filterSettings)
@@ -474,7 +474,7 @@ else
 
     private string AddEmojiToMuscleName(string muscleName)
     {
-        if (string.IsNullOrEmpty(muscleName)) return "🔘 Other";
+        if (string.IsNullOrEmpty(muscleName)) return "🔘 Otros";
         var muscle = _muscles.FirstOrDefault(m => m.Name?.Equals(muscleName, StringComparison.OrdinalIgnoreCase) == true);
         return (!string.IsNullOrEmpty(muscle?.MuscleGroup)
                ? GetEmojiForMuscleGroup(muscle.MuscleGroup)
@@ -503,13 +503,13 @@ else
     private static string InferMuscleFromExerciseName(string name)
     {
         name = name.ToLower();
-        if (name.Contains("bench") || name.Contains("chest") || name.Contains("pec")) return "👕 Chest";
-        if (name.Contains("squat") || name.Contains("leg") || name.Contains("lunge") || name.Contains("deadlift")) return "🦿 Legs";
-        if (name.Contains("shoulder") || name.Contains("press") || name.Contains("delt")) return "🛡️ Shoulders";
-        if (name.Contains("bicep") || name.Contains("curl") || name.Contains("tricep") || name.Contains("extension")) return "💪 Arms";
-        if (name.Contains("back") || name.Contains("row") || name.Contains("pull") || name.Contains("lat")) return "🔄 Back";
+        if (name.Contains("bench") || name.Contains("chest") || name.Contains("pec")) return "👕 Pecho";
+        if (name.Contains("squat") || name.Contains("leg") || name.Contains("lunge") || name.Contains("deadlift")) return "🦿 Piernas";
+        if (name.Contains("shoulder") || name.Contains("press") || name.Contains("delt")) return "🛡️ Hombros";
+        if (name.Contains("bicep") || name.Contains("curl") || name.Contains("tricep") || name.Contains("extension")) return "💪 Brazos";
+        if (name.Contains("back") || name.Contains("row") || name.Contains("pull") || name.Contains("lat")) return "🔄 Espalda";
         if (name.Contains("ab") || name.Contains("core") || name.Contains("crunch")) return "🧱 Core";
-        return "🔘 Other";
+        return "🔘 Otros";
     }
 
     private static double ComputeExerciseLoad(GetExerciseResource exercise)

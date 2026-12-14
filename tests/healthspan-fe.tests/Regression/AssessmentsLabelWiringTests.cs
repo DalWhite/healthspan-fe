@@ -14,8 +14,8 @@ namespace healthspan_fe.tests.Regression;
 /// component (the id becomes both the &lt;input&gt; id and the label's `for`); without
 /// it the label's `for` points at a generated "mudinput-*" id that never reaches the
 /// DOM, so `el.labels` is empty and the field is reported as unlabeled.
-/// The nine score fields share the visible label "Score", so each one also carries
-/// aria-label "Score —&lt;adaptation&gt;" to give screen-reader users a distinct name
+/// The nine score fields share the visible label "Puntuación", so each one also carries
+/// aria-label "Puntuación —&lt;adaptation&gt;" to give screen-reader users a distinct name
 /// that still starts with the visible label text (WCAG 2.5.3).
 /// </summary>
 public sealed class AssessmentsLabelWiringTests : BlazorTestBase
@@ -56,8 +56,8 @@ public sealed class AssessmentsLabelWiringTests : BlazorTestBase
     {
         var cut = RenderAssessments();
 
-        AssertLabelWired(cut, "input#assessment-date", "assessment-date", "Assessed on");
-        AssertLabelWired(cut, "textarea#assessment-notes", "assessment-notes", "Notes (optional)");
+        AssertLabelWired(cut, "input#assessment-date", "assessment-date", "Fecha de evaluación");
+        AssertLabelWired(cut, "textarea#assessment-notes", "assessment-notes", "Notas (opcional)");
     }
 
     [Fact]
@@ -71,12 +71,12 @@ public sealed class AssessmentsLabelWiringTests : BlazorTestBase
                 var id = input.Id;
                 var ariaLabel = input.GetAttribute("aria-label");
 
-                cut.Find($"label[for=\"{id}\"]").TextContent.Trim().Should().Be("Score",
+                cut.Find($"label[for=\"{id}\"]").TextContent.Trim().Should().Be("Puntuación",
                     $"visible label of #{id} stays \"Score\"");
 
                 ariaLabel.Should().NotBeNullOrWhiteSpace(
                     $"#{id} needs a distinct accessible name (nine fields share the visible label \"Score\")");
-                ariaLabel!.Should().StartWith("Score",
+                ariaLabel!.Should().StartWith("Puntuación",
                     $"the accessible name must contain the visible label text (WCAG 2.5.3)");
 
                 return ariaLabel;
@@ -85,6 +85,6 @@ public sealed class AssessmentsLabelWiringTests : BlazorTestBase
 
         names.Should().HaveCount(2, "catalog has two adaptations");
         names.Should().OnlyHaveUniqueItems();
-        names.Should().Contain("Score — Strength");
+        names.Should().Contain("Puntuación — Strength");
     }
 }

@@ -39,22 +39,22 @@
             @if (ShowFront)
             {
                 <g transform="translate(0 0)">
-                    @RenderFigure(FrontFigure, "Front")
+                    @RenderFigure(FrontFigure, "Frontal")
                 </g>
             }
             @if (ShowBack)
             {
                 <g transform="@BackTransform">
-                    @RenderFigure(BackFigure, "Back")
+                    @RenderFigure(BackFigure, "Espalda")
                 </g>
             }
         </svg>
     </div>
 
     <div class="hs-body-scale">
-        <span>Low load</span>
+        <span>Carga baja</span>
         <div class="hs-body-scale-bar"></div>
-        <span>High load</span>
+        <span>Carga alta</span>
     </div>
 
     <div class="hs-body-map-legend">
@@ -94,7 +94,7 @@
         };
     private string BodyProfileClass => $"is-{BodyProfileKey}";
     private string BodyMapAriaLabel
-        => $"{BodyProfileKey} weekly muscle load map";
+        => $"Mapa semanal de carga muscular ({BodyProfileKey})";
 
     // Neutral falls back to the male figure; MuscleMap ships male + female only.
     private bool UseFemaleBody => BiologicalSex == HealthBiologicalSex.Female;

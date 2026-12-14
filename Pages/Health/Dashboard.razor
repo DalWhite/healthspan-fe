@@ -4,34 +4,34 @@
 @inject TitleService TitleService
 @inject NavigationManager NavigationManager
 
-<PageTitle>Health</PageTitle>
+<PageTitle>Panel</PageTitle>
 
 <PageShell>
-    <PageHeader Title="Health">
+    <PageHeader Title="Panel">
         <Actions>
             <MudButton Variant="Variant.Filled"
                        Color="Color.Primary"
                        StartIcon="@Icons.Material.Filled.UploadFile"
                        OnClick="OpenUpload">
-                Upload report
+                Subir informe
             </MudButton>
         </Actions>
     </PageHeader>
 
     @if (_isLoading)
     {
-        <LoadingState Message="Loading health..." />
+        <LoadingState Message="Cargando salud..." />
     }
     else if (!string.IsNullOrWhiteSpace(_errorMessage))
     {
-        <ErrorState Title="Health unavailable"
+        <ErrorState Title="Salud no disponible"
                     Message="@_errorMessage"
-                    ActionLabel="Retry"
+                    ActionLabel="Reintentar"
                     OnAction="LoadAsync" />
     }
     else
     {
-        <section class="hs-training-overview" aria-label="Training readiness and coverage">
+        <section class="hs-training-overview" aria-label="Preparación y cobertura de entrenamiento">
             @if (HasTrainingData)
             {
                 <div class="hs-training-overview-grid">
@@ -59,9 +59,9 @@
             else if (_trainingFailed)
             {
                 <section class="hs-health-panel">
-                    <ErrorState Title="Training overview unavailable"
-                                Message="Coverage and readiness could not be loaded."
-                                ActionLabel="Retry"
+                    <ErrorState Title="Resumen de entrenamiento no disponible"
+                                Message="No se pudieron cargar la cobertura y la preparación."
+                                ActionLabel="Reintentar"
                                 OnAction="LoadTrainingAsync" />
                 </section>
             }
@@ -81,7 +81,7 @@
         {
             <section class="hs-health-panel hs-attention-panel">
                 <div class="hs-section-heading">
-                    <MudText Typo="Typo.h6">Needs attention</MudText>
+                    <MudText Typo="Typo.h6">Requiere atención</MudText>
                     <span>@NeedsAttention.Count</span>
                 </div>
                 <div class="hs-compact-action-list">
@@ -91,8 +91,8 @@
                             <div>
                                 <strong>@GetTestAction(test)</strong>
                                 <span>
-                                    @test.TestDate.ToString("dd MMM")
-                                    · @(test.LabName ?? "Unknown lab")
+                                    @EsFormat.DayMonth(test.TestDate)
+                                    · @(test.LabName ?? "Laboratorio desconocido")
                                 </span>
                             </div>
                             <MudIcon Icon="@Icons.Material.Filled.ChevronRight"
@@ -109,7 +109,7 @@
                href="/health/profile">
                 <MudIcon Icon="@Icons.Material.Filled.Badge"
                          Size="Size.Small" />
-                <span>Complete profile for more accurate ranges</span>
+                <span>Completa tu perfil para rangos más precisos</span>
                 <MudIcon Icon="@Icons.Material.Filled.ChevronRight"
                          Size="Size.Small" />
             </a>
@@ -120,12 +120,12 @@
             {
                 <a class="hs-health-overview-card"
                    href="@GetTestDetailRoute(LatestFinalizedTest.Id)">
-                    <span class="hs-overview-label">Latest blood test</span>
+                    <span class="hs-overview-label">Última analítica</span>
                     <strong>
-                        @LatestFinalizedTest.TestDate.ToString("dd MMM yyyy")
+                        @EsFormat.DayMonthYear(LatestFinalizedTest.TestDate)
                     </strong>
                     <span>
-                        @LatestFinalizedTest.MarkerCount markers
+                        @LatestFinalizedTest.MarkerCount marcadores
                     </span>
                 </a>
             }
@@ -134,8 +134,8 @@
                 <button type="button"
                         class="hs-health-overview-card"
                         @onclick="OpenUpload">
-                    <span class="hs-overview-label">Blood tests</span>
-                    <strong>Add first report</strong>
+                    <span class="hs-overview-label">Analíticas</span>
+                    <strong>Añade tu primer informe</strong>
                 </button>
             }
 
@@ -143,12 +143,12 @@
             {
                 <a class="hs-health-overview-card"
                    href="/health/assessments">
-                    <span class="hs-overview-label">Latest assessment</span>
+                    <span class="hs-overview-label">Última evaluación</span>
                     <strong>
                         @_summary.LatestAssessmentAverageScore?.ToString("0.0")
                     </strong>
                     <span>
-                        @_summary.LatestAssessmentDate.Value.ToString("dd MMM yyyy")
+                        @EsFormat.DayMonthYear(_summary.LatestAssessmentDate.Value)
                     </span>
                 </a>
             }
@@ -156,8 +156,8 @@
             {
                 <a class="hs-health-overview-card"
                    href="/health/assessments">
-                    <span class="hs-overview-label">Assessment</span>
-                    <strong>Record baseline</strong>
+                    <span class="hs-overview-label">Evaluación</span>
+                    <strong>Registra tu punto de partida</strong>
                 </a>
             }
         </div>
@@ -168,13 +168,13 @@
                 <div class="hs-section-heading">
                     <MudText Typo="Typo.h6">
                         @(OutOfRangeMarkers.Count > 0
-                            ? "Outside range"
-                            : "Latest biomarkers")
+                            ? "Fuera de rango"
+                            : "Últimos biomarcadores")
                     </MudText>
                     <MudButton Variant="Variant.Text"
                                Size="Size.Small"
                                OnClick="OpenBiomarkers">
-                        View all
+                        Ver todo
                     </MudButton>
                 </div>
                 <div class="hs-overview-marker-list">
@@ -266,7 +266,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        TitleService.Title = "Health";
+        TitleService.Title = "Panel";
         await LoadAsync();
     }
 
@@ -299,7 +299,7 @@
         catch
         {
             _errorMessage =
-                "Health information could not be loaded.";
+                "No se pudo cargar la información de salud.";
         }
         finally
         {
@@ -364,10 +364,10 @@
     private static string GetTestAction(
         BloodTestSummaryResource test)
         => IsInterrupted(test)
-            ? "Upload again"
+            ? "Subir de nuevo"
             : test.RequiresReview
-                ? "Review blood test"
-                : "Enter results";
+                ? "Revisar análisis"
+                : "Introducir resultados";
 
     private static string GetTestActionRoute(
         BloodTestSummaryResource test)

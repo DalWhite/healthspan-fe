@@ -20,14 +20,14 @@
 
     <div class="hs-routine-editor-head">
         <MudTextField @bind-Value="_model.Name"
-                      Label="Routine name"
+                      Label="Nombre de la rutina"
                       Variant="Variant.Outlined"
                       Margin="Margin.Dense"
                       MaxLength="100"
                       ReadOnly="ReadOnly"
                       Immediate="true" />
         <MudNumericField @bind-Value="_frequencyHelper"
-                         Label="Workouts per week (total)"
+                         Label="Entrenos por semana (total)"
                          Variant="Variant.Outlined"
                          Margin="Margin.Dense"
                          ReadOnly="true" />
@@ -36,7 +36,7 @@
     @if (!string.IsNullOrWhiteSpace(_model.Description) || !ReadOnly)
     {
         <MudTextField @bind-Value="_model.Description"
-                      Label="What this routine is for (optional)"
+                      Label="Para qué es esta rutina (opcional)"
                       Variant="Variant.Outlined"
                       Margin="Margin.Dense"
                       MultiLine="true"
@@ -58,12 +58,12 @@
                     else
                     {
                         <MudTextField @bind-Value="template.Type"
-                                      Label="Workout name"
+                                      Label="Nombre del entreno"
                                       Variant="Variant.Outlined"
                                       Margin="Margin.Dense"
                                       Immediate="true" />
                         <MudNumericField @bind-Value="template.FrequencyPerWeek"
-                                         Label="Days per week"
+                                         Label="Días por semana"
                                          Min="1"
                                          Max="7"
                                          Variant="Variant.Outlined"
@@ -74,7 +74,7 @@
                 @if (template.Exercises.Count == 0)
                 {
                     <MudText Typo="Typo.body2" Class="hs-muted-copy">
-                        No exercises yet. @(ReadOnly ? "Ask your coach to add some." : "Add the first exercise.")
+                        Aún no hay ejercicios. @(ReadOnly ? "Pídele a tu coach que añada algunos." : "Añade el primer ejercicio.")
                     </MudText>
                 }
 
@@ -99,24 +99,24 @@
                             <div class="hs-routine-exercise-actions">
                                 <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward"
                                                Size="Size.Medium"
-                                               aria-label="@($"Move {ExerciseName(exercise)} up")"
+                                               aria-label="@($"Subir {ExerciseName(exercise)}")"
                                                Disabled="@(position == 0)"
                                                OnClick="() => MoveExercise(template, position, -1)" />
                                 <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward"
                                                Size="Size.Medium"
-                                               aria-label="@($"Move {ExerciseName(exercise)} down")"
+                                               aria-label="@($"Bajar {ExerciseName(exercise)}")"
                                                Disabled="@(position == template.Exercises.Count - 1)"
                                                OnClick="() => MoveExercise(template, position, 1)" />
                                 <MudButton Variant="Variant.Text"
                                            Size="Size.Medium"
                                            StartIcon="@Icons.Material.Filled.Tune"
-                                           aria-label="@($"Edit {ExerciseName(exercise)}")"
+                                           aria-label="@($"Editar {ExerciseName(exercise)}")"
                                            OnClick="() => ToggleExpanded(exercise)">
                                     Edit
                                 </MudButton>
                                 <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
                                                Size="Size.Medium"
-                                               aria-label="@($"Remove {ExerciseName(exercise)}")"
+                                               aria-label="@($"Quitar {ExerciseName(exercise)}")"
                                                Color="Color.Error"
                                                OnClick="() => RemoveExercise(template, exercise)" />
                             </div>
@@ -125,7 +125,7 @@
                             {
                                 <div class="hs-routine-exercise-fields">
                                     <MudAutocomplete T="GetExerciseTypeResource"
-                                                     Label="Exercise"
+                                                     Label="Ejercicio"
                                                      Variant="Variant.Outlined"
                                                      Margin="Margin.Dense"
                                                      Value="@SelectedType(exercise)"
@@ -136,30 +136,30 @@
                                                      Clearable="true" />
                                     <div class="hs-routine-exercise-target-grid">
                                         <MudNumericField @bind-Value="exercise.Sets"
-                                                         Label="Sets"
+                                                         Label="Series"
                                                          Min="1"
                                                          Variant="Variant.Outlined"
                                                          Margin="Margin.Dense" />
                                         <MudNumericField @bind-Value="exercise.Reps"
-                                                         Label="Reps"
+                                                         Label="Repeticiones"
                                                          Min="1"
                                                          Variant="Variant.Outlined"
                                                          Margin="Margin.Dense" />
                                         <MudNumericField @bind-Value="exercise.LoadKg"
-                                                         Label="Load (kg)"
+                                                         Label="Carga (kg)"
                                                          Min="0"
                                                          Step="0.5"
                                                          Variant="Variant.Outlined"
                                                          Margin="Margin.Dense" />
                                         <MudNumericField @bind-Value="exercise.RestSeconds"
-                                                         Label="Rest (s)"
+                                                         Label="Descanso (s)"
                                                          Min="0"
                                                          Variant="Variant.Outlined"
                                                          Margin="Margin.Dense" />
                                     </div>
                                     <MudTextField @bind-Value="exercise.Notes"
-                                                  Label="Explanation for the trainee"
-                                                  HelperText="Why and how to do this exercise. The trainee sees it in their routine."
+                                                  Label="Explicación para el alumno"
+                                                  HelperText="Por qué y cómo hacer este ejercicio. El alumno lo ve en su rutina."
                                                   Variant="Variant.Outlined"
                                                   Margin="Margin.Dense"
                                                   MultiLine="true"
@@ -178,7 +178,7 @@
                                StartIcon="@Icons.Material.Filled.Add"
                                Class="mt-2"
                                OnClick="() => AddExercise(template)">
-                        Add exercise
+                        Añadir ejercicio
                     </MudButton>
                 }
             </MudCardContent>
@@ -193,7 +193,7 @@
                        Size="Size.Medium"
                        StartIcon="@Icons.Material.Filled.AddCircleOutline"
                        OnClick="AddWorkout">
-                Add workout
+                Añadir entreno
             </MudButton>
             <MudButton Variant="Variant.Filled"
                        Color="Color.Primary"
@@ -202,7 +202,7 @@
                        Disabled="@_isSaving"
                        Loading="@_isSaving"
                        OnClick="SaveAsync">
-                @(_isSaving ? "Saving..." : "Save routine")
+                @(_isSaving ? "Guardando..." : "Guardar rutina")
             </MudButton>
         }
     </div>
@@ -330,7 +330,7 @@
     private string ExerciseName(ExercisePrescriptionResource exercise)
     {
         var picked = SelectedType(exercise);
-        return picked?.Name ?? exercise.ExerciseTypeName ?? "Exercise";
+        return picked?.Name ?? exercise.ExerciseTypeName ?? "Ejercicio";
     }
 
     private static string FormatTargets(ExercisePrescriptionResource exercise)
@@ -425,7 +425,7 @@
 
         if (string.IsNullOrWhiteSpace(_model.Name) || _model.Name.Trim().Length < 2)
         {
-            _formError = "Give the routine a name (at least 2 characters).";
+            _formError = "Dale un nombre a la rutina (al menos 2 caracteres).";
             return;
         }
 
@@ -434,7 +434,7 @@
             Renumber(template);
             if (string.IsNullOrWhiteSpace(template.Type))
             {
-                _formError = "Give every workout a name, for example \"Leg day\".";
+                _formError = "Dale un nombre a cada entreno, por ejemplo \"Día de pierna\".";
                 return;
             }
 
@@ -442,7 +442,7 @@
             {
                 if (exercise.ExerciseTypeId <= 0)
                 {
-                    _formError = "Choose an exercise from the library for every slot before saving.";
+                    _formError = "Elige un ejercicio de la biblioteca en cada hueco antes de guardar.";
                     return;
                 }
             }
@@ -480,30 +480,30 @@
                 {
                     _formError = await HttpProblemDetailsReader.ReadMessageAsync(
                         response,
-                        "The routine could not be saved. Please try again.");
+                        "No se pudo guardar la rutina. Inténtalo de nuevo.");
                     return;
                 }
 
                 var saved = await response.Content.ReadFromJsonAsync<RoutineResource>();
                 if (saved is null)
                 {
-                    _formError = "The routine was saved but the response was incomplete. Please reload.";
+                    _formError = "La rutina se guardó pero la respuesta estaba incompleta. Recarga la página.";
                     return;
                 }
 
                 Initial = saved;
                 LoadModel();
-                Snackbar.Add("Routine saved.", Severity.Success);
+                Snackbar.Add("Rutina guardada.", Severity.Success);
                 await OnSaved.InvokeAsync(saved);
             }
         }
         catch (HttpRequestException)
         {
-            _formError = "The routine could not be saved. Check your connection and try again.";
+            _formError = "No se pudo guardar la rutina. Comprueba tu conexión e inténtalo de nuevo.";
         }
         catch (TaskCanceledException)
         {
-            _formError = "Saving took too long. Please try again.";
+            _formError = "Tardó demasiado en guardarse. Inténtalo de nuevo.";
         }
         finally
         {

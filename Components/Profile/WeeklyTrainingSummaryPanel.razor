@@ -1,40 +1,40 @@
 <MudPaper Class="hs-health-panel hs-sticky-panel hs-profile-decision-panel">
-    <MudText Typo="Typo.h6">Carry this into next week</MudText>
+    <MudText Typo="Typo.h6">Lleva esto a la próxima semana</MudText>
 
     @if (SelectedWeek == null)
     {
         <EmptyState Icon="@Icons.Material.Filled.Insights"
-                    Title="No weekly summary yet"
-                    Subtitle="Weekly metrics appear here once workout data is available." />
+                    Title="Aún no hay resumen semanal"
+                    Subtitle="Las métricas semanales aparecerán aquí cuando haya datos de entrenos." />
     }
     else
     {
         <div class="hs-profile-summary-grid mt-3">
             <div class="hs-profile-summary-card hs-profile-summary-card-accent">
-                <div class="hs-profile-summary-label">Total load</div>
+                <div class="hs-profile-summary-label">Carga total</div>
                 <div class="hs-profile-summary-value">@FormatLoad(SelectedWeek.TotalLoad)</div>
             </div>
             <div class="hs-profile-summary-card">
-                <div class="hs-profile-summary-label">Exercises</div>
+                <div class="hs-profile-summary-label">Ejercicios</div>
                 <div class="hs-profile-summary-value">@SelectedWeek.ExerciseCount</div>
             </div>
             <div class="hs-profile-summary-card">
-                <div class="hs-profile-summary-label">Sessions</div>
+                <div class="hs-profile-summary-label">Sesiones</div>
                 <div class="hs-profile-summary-value">@SelectedWeek.WorkoutCount</div>
             </div>
             <div class="hs-profile-summary-card">
-                <div class="hs-profile-summary-label">Active muscles</div>
+                <div class="hs-profile-summary-label">Músculos activos</div>
                 <div class="hs-profile-summary-value">@SelectedWeek.Regions.Count(region => region.Load > 0)</div>
             </div>
         </div>
 
         <div class="hs-profile-insight-banner mt-4">
-            <div class="hs-profile-insight-title">Decision note</div>
+            <div class="hs-profile-insight-title">Nota de decisión</div>
             <div class="hs-profile-insight-copy">@PlanningNarrative</div>
         </div>
 
         <div class="hs-profile-section mt-4">
-            <MudText Typo="Typo.subtitle2">Anchor exercises</MudText>
+            <MudText Typo="Typo.subtitle2">Ejercicios ancla</MudText>
             @foreach (var exercise in CarryForwardExercises)
             {
                 <div class="hs-profile-anchor-card">
@@ -51,7 +51,7 @@
         </div>
 
         <div class="hs-profile-section mt-4">
-            <MudText Typo="Typo.subtitle2">Top-loaded muscles</MudText>
+            <MudText Typo="Typo.subtitle2">Músculos con más carga</MudText>
             @foreach (var region in TopRegions)
             {
                 <div class="hs-profile-muscle-row">
@@ -86,7 +86,7 @@
     public string PlanningNarrative { get; set; } = string.Empty;
 
     private static string FormatShortDate(DateTime value)
-        => value == default ? "No date" : value.ToString("dd MMM");
+        => value == default ? "Sin fecha" : EsFormat.DayMonth(value);
 
     private static string FormatLoad(double load)
         => load <= 0

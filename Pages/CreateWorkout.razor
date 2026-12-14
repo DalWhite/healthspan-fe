@@ -3,26 +3,26 @@
 @inject NavigationManager NavigationManager
 @inject ISnackbar Snackbar
 
-<PageTitle>Create Workout</PageTitle>
+<PageTitle>Crear entreno</PageTitle>
 
 <div class="hs-page-shell hs-page-shell-narrow">
-<PageHeader Title="Create Workout" />
+<PageHeader Title="Crear entreno" />
 
-<MudDatePicker Label="Workout date"
+<MudDatePicker Label="Fecha del entreno"
                Editable="true"
                @bind-Date="workout.Date"
-               Placeholder="Select Date" />
+               Placeholder="Selecciona fecha" />
 <MudTextField @bind-Value="workout.Type"
               Label="Ej. Pull, strength, hypertrophy"
               Variant="Variant.Text"></MudTextField>
 <div class="d-flex justify-end mt-2 mb-4">
     <MudButton @onclick="AddWorkout"
                Variant="Variant.Filled"
-               Color="MudBlazor.Color.Primary">Create Workout
+               Color="MudBlazor.Color.Primary">Crear entreno
     </MudButton>
 </div>
 
-<MudText Typo="Typo.h4">Exercises</MudText>
+<MudText Typo="Typo.h4">Ejercicios</MudText>
 
 @if (exercisesAdded.Any())
 {
@@ -31,16 +31,16 @@
               Breakpoint="Breakpoint.None"
               Dense="true">
         <HeaderContent>
-            <MudTh>Type</MudTh>
+            <MudTh>Tipo</MudTh>
             <MudTh>Series</MudTh>
-            <MudTh>Reps</MudTh>
-            <MudTh>Weight</MudTh>
+            <MudTh>Repeticiones</MudTh>
+            <MudTh>Peso</MudTh>
         </HeaderContent>
         <RowTemplate>
-            <MudTd DataLabel="Type">@(exerciseTypes?.FirstOrDefault(et => et.Id == context.TypeId)?.Name ?? "Unknown")</MudTd>
+            <MudTd DataLabel="Tipo">@(exerciseTypes?.FirstOrDefault(et => et.Id == context.TypeId)?.Name ?? "Desconocido")</MudTd>
             <MudTd DataLabel="Series">@context.Series</MudTd>
-            <MudTd DataLabel="Reps">@context.Repetitions</MudTd>
-            <MudTd DataLabel="Weight">@context.Weight</MudTd>
+            <MudTd DataLabel="Repeticiones">@context.Repetitions</MudTd>
+            <MudTd DataLabel="Peso">@context.Weight</MudTd>
         </RowTemplate>
     </MudTable>
     <br>
@@ -83,12 +83,12 @@
             if (result != null)
             {
                 workoutId = result.Id;
-                Snackbar.Add("Workout created successfully!", Severity.Success);
+                Snackbar.Add("Entreno creado.", Severity.Success);
             }
         }
         else
         {
-            Snackbar.Add("Failed to create workout. Please try again.", Severity.Error);
+            Snackbar.Add("No se pudo crear el entreno. Inténtalo de nuevo.", Severity.Error);
         }
     }
     protected override async Task OnInitializedAsync()
