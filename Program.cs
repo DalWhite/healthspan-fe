@@ -49,6 +49,10 @@ builder.Services.AddSingleton<JsLocalStore>();
 builder.Services.AddSingleton<ResilientLocalStore>();
 builder.Services.AddSingleton<ILocalStore>(sp => sp.GetRequiredService<ResilientLocalStore>());
 builder.Services.AddSingleton<LocalMutator>();
+builder.Services.AddSingleton<GuidedSessionSyncService>();
+builder.Services.AddSingleton<GuidedEntryService>(sp => new GuidedEntryService(
+    sp.GetRequiredService<HttpClient>(),
+    sp.GetRequiredService<ILocalStore>()));
 builder.Services.AddSingleton<OfflineHttpHandler>();
 builder.Services.AddSingleton<LazyOfflineHandler>();
 builder.Services.AddSingleton<SyncEngine>(sp => new SyncEngine(

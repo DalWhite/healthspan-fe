@@ -4,12 +4,12 @@
 
 <div class="hs-readiness-card">
     <div class="hs-section-heading">
-        <MudText Typo="Typo.h6">Readiness</MudText>
+        <MudText Typo="Typo.h6">Preparación</MudText>
         <MudText Typo="Typo.body2" Class="hs-muted-copy">@WindowLabel</MudText>
     </div>
 
     <div class="hs-readiness-score">
-        <strong aria-label="Readiness score out of 10">@Readiness.Score.ToString("0.0", CultureInfo.InvariantCulture)</strong>
+        <strong aria-label="Puntuación de preparación sobre 10">@Readiness.Score.ToString("0.0", CultureInfo.InvariantCulture)</strong>
         <span>/10</span>
         <MudChip T="string"
                 Size="Size.Small"
@@ -53,7 +53,7 @@
     private string WindowLabel
         => Readiness.Date == default || Readiness.Date.Date == DateTime.Today
             ? "hoy"
-            : Readiness.Date.ToString("dd MMM");
+            : EsFormat.DayMonth(Readiness.Date);
 
     private string StatusWord
         => Readiness.Score switch

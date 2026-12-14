@@ -5,22 +5,23 @@ using MudBlazor;
 /// Date-of-birth rules for the profile date picker: which text may be typed
 /// and which date may be saved.
 ///
-/// MudBlazor's default converter parses typed text with
-/// <c>DateTime.ParseExact</c> against the culture's short date pattern and
-/// returns null when that fails, so a typed date was silently discarded and
-/// saved as null with no message (QA report: typing "1990-05-15" lost the
-/// value).
-///
-/// This converter accepts the formats a user can plausibly type and refuses
-/// anything else with a specific, non-blaming message, so the picker explains
-/// what went wrong instead of losing the value. Only complete dates are
-/// accepted: a lenient parse fills in whatever the text left out from today's
-/// date, which used to turn "10/16" into today and store an age-0 profile.
+/// A typed date used to be silently discarded and saved as null with no
+/// message (QA report: typing "1990-05-15" lost the value). This converter
+/// accepts the formats a user can plausibly type and refuses anything else
+/// with a specific, non-blaming message, so the picker explains what went
+/// wrong instead of losing the value. Only complete dates are accepted: a
+/// lenient parse fills in whatever the text left out from today's date,
+/// which used to turn "10/16" into today and store an age-0 profile.
 ///
 /// <see cref="Validate"/> is the one rule for the value, shared by the picker,
 /// the page's save guard and the wording PUT /healthprofile enforces.
+///
+/// Since MudBlazor 9 the picker contract is <see cref="IReversibleConverter{TIn, TOut}"/>
+/// (synchronous Convert/ConvertBack); failures are signalled by throwing, and
+/// the component wraps them into a ConversionResult. GetError/GetErrorMessage
+/// keep the page's inline-error mechanism unchanged.
 /// </summary>
-public sealed class DateOfBirthConverter : DefaultConverter<DateTime?>
+public sealed class DateOfBirthConverter : IReversibleConverter<DateTime?, string?>
 {
     /// <summary>Same lower bound as PUT /healthprofile.</summary>
     public static readonly DateTime MinDateOfBirth = new(1900, 1, 1);
@@ -32,12 +33,17 @@ public sealed class DateOfBirthConverter : DefaultConverter<DateTime?>
     public static DateTime MaxDateOfBirth => DateTime.Today.AddDays(-1);
 
     public const string UnparseableMessage =
-        "Enter a real date, for example 15/05/1990";
+        "Introduce una fecha real, por ejemplo 15/05/1990";
 
     /// <summary>
-    /// Clear the rejection state, e.g. when the profile is (re)loaded and the
-    /// field starts from a known-good value.
+    /// Typed-error state. The page reads it after TextChanged to surface the
+    /// converter's verdict next to the field; cleared by <see cref="Reset"/>
+    /// when the profile is (re)loaded from a known-good value.
     /// </summary>
+    public bool GetError { get; private set; }
+
+    public string? GetErrorMessage { get; private set; }
+
     public void Reset()
     {
         GetError = false;
@@ -57,34 +63,62 @@ public sealed class DateOfBirthConverter : DefaultConverter<DateTime?>
 
         if (date.Value.Date > MaxDateOfBirth)
         {
-            return "Date of birth must be a date before today.";
+            return "La fecha de nacimiento debe ser anterior a hoy.";
         }
 
         if (date.Value.Date < MinDateOfBirth)
         {
-            return $"Date of birth must be {MinDateOfBirth:yyyy-MM-dd} or later.";
+            return $"La fecha de nacimiento debe ser posterior a {MinDateOfBirth:yyyy-MM-dd}.";
         }
 
         return null;
     }
 
-    protected override DateTime? ConvertFromString(string value)
+    /// <summary>
+    /// Forward conversion (value -> display text) for when the picker re-renders
+    /// the text from a date it already holds.
+    /// </summary>
+    public string? Convert(DateTime? date)
     {
-        if (!TryParse(value, out var date))
+        if (date is null)
         {
-            UpdateGetError(UnparseableMessage);
             return null;
+        }
+
+        var culture = CultureInfo.CurrentCulture;
+        return date.Value.ToString(
+            culture.DateTimeFormat.ShortDatePattern, culture);
+    }
+
+    /// <summary>
+    /// Reverse conversion (typed text -> value). Throws on an invalid date so
+    /// the component's TryConvertBack captures the message in a
+    /// ConversionResult; the same verdict is also kept in GetError/
+    /// GetErrorMessage for the page's inline error state.
+    /// </summary>
+    public DateTime? ConvertBack(string? text)
+    {
+        if (!TryParse(text, out var date))
+        {
+            SetError(UnparseableMessage);
+            throw new InvalidOperationException(UnparseableMessage);
         }
 
         var message = Validate(date);
         if (message is not null)
         {
-            UpdateGetError(message);
-            return null;
+            SetError(message);
+            throw new InvalidOperationException(message);
         }
 
         Reset();
         return date;
+    }
+
+    private void SetError(string message)
+    {
+        GetError = true;
+        GetErrorMessage = message;
     }
 
     /// <summary>

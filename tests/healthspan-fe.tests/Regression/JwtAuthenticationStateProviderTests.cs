@@ -59,6 +59,61 @@ public class JwtAuthenticationStateProviderTests
     }
 
     [Fact]
+    public async Task RegisterAsync_Returns_RegistrationClosed_Code_On_403_Problem_Details()
+    {
+        // t_827f1857: the closed-registration 403 carries no "errors"
+        // property. The old parser called GetProperty("errors") and threw;
+        // the catch swallowed it into a generic fallback — the registration
+        // dead-end from ux-audit §4.3.
+        var localStorage = Substitute.For<ILocalStorageService>();
+
+        var mockHttp = new MockHttpMessageHandler();
+        mockHttp.When(HttpMethod.Post, "https://localhost:7278/register")
+            .Respond(HttpStatusCode.Forbidden, "application/json", """
+                {
+                    "status": 403,
+                    "title": "Registration is closed on this instance.",
+                    "detail": "New accounts can only be created for pre-approved emails. If you already have an account, use sign-in.",
+                    "code": "registration_closed"
+                }
+                """);
+
+        var httpClient = mockHttp.ToHttpClient();
+        httpClient.BaseAddress = new Uri("https://localhost:7278/");
+        var provider = new JwtAuthenticationStateProvider(httpClient, localStorage);
+
+        var result = await provider.RegisterAsync("new@healthspan.dev", "correct-horse");
+
+        result.Succeeded.Should().BeFalse();
+        result.Code.Should().Be("registration_closed");
+    }
+
+    [Fact]
+    public async Task RegisterAsync_Still_Parses_Validation_Errors_On_400()
+    {
+        // The defensive parser must not regress the validation-error path.
+        var localStorage = Substitute.For<ILocalStorageService>();
+
+        var mockHttp = new MockHttpMessageHandler();
+        mockHttp.When(HttpMethod.Post, "https://localhost:7278/register")
+            .Respond(HttpStatusCode.BadRequest, "application/json", """
+                {
+                    "errors": { "password": ["Password must be at least 12 characters."] }
+                }
+                """);
+
+        var httpClient = mockHttp.ToHttpClient();
+        httpClient.BaseAddress = new Uri("https://localhost:7278/");
+        var provider = new JwtAuthenticationStateProvider(httpClient, localStorage);
+
+        var result = await provider.RegisterAsync("new@healthspan.dev", "correct-horse");
+
+        result.Succeeded.Should().BeFalse();
+        result.Code.Should().BeNull();
+        result.ErrorList.Should().Contain("Password must be at least 12 characters.");
+    }
+
+    [Fact]
     public async Task GetAuthenticationStateAsync_ClearsAuthorizationHeader_WhenRefreshFails()
     {
         var localStorage = Substitute.For<ILocalStorageService>();

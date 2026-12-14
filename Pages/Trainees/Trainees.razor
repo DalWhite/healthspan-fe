@@ -3,20 +3,20 @@
 @inject NavigationManager NavigationManager
 @inject TitleService TitleService
 
-<PageTitle>Trainees</PageTitle>
+<PageTitle>Alumnos</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="hs-page-shell">
-    <PageHeader Title="Trainees" />
+    <PageHeader Title="Alumnos" />
 
     @if (_trainees == null)
     {
-        <LoadingState Message="Loading trainees..." />
+        <LoadingState Message="Cargando alumnos..." />
     }
     else if (!_trainees.Any())
     {
         <EmptyState Icon="@Icons.Material.Filled.People"
-                    Title="No trainees yet"
-                    Subtitle="Trainees assigned to you will appear here." />
+                    Title="Aún no hay alumnos"
+                    Subtitle="Los alumnos asignados aparecerán aquí." />
     }
     else
     {
@@ -25,7 +25,7 @@
             {
                 <MudItem xs="12" sm="6" md="4" lg="3">
                     <MudCard Class="pa-4">
-                        <MudAvatar Icon="@Icons.Material.Filled.Person" Size="MudBlazor.Size.Large" />
+                        <MudAvatar Size="MudBlazor.Size.Large" />
                         <MudText Typo="Typo.h5" Class="mt-2">@trainee.Name</MudText>
 
                         <MudCardActions Class="mt-4">
@@ -34,14 +34,14 @@
                                     <MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Primary"
                                                FullWidth="true"
                                                OnClick='@(() => NavigationManager.NavigateTo("/trainees/" + trainee.Id + "/exercises"))'>
-                                        Exercises
+                                        Ejercicios
                                     </MudButton>
                                 </MudItem>
                                 <MudItem xs="12" sm="6">
                                     <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Secondary"
                                                FullWidth="true"
                                                OnClick='@(() => NavigationManager.NavigateTo("/trainees/" + trainee.Id + "/favourite-exercises"))'>
-                                        Favourites
+                                        Favoritos
                                     </MudButton>
                                 </MudItem>
                                 <MudItem xs="12" sm="6">
@@ -72,7 +72,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        TitleService.Title = "Trainees";
+        TitleService.Title = "Alumnos";
         _trainees = await Http.GetFromJsonAsync<List<UserResource>>("/users/trainees");
     }
 }

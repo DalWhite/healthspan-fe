@@ -92,7 +92,7 @@ public class TodayWorkoutTests : BlazorTestBase
                 }
                 """);
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         // Rule 1 (ux-ui-good-apps): the activation action is on the page before
         // any decision is asked. No "Start workout" gate, no session needed.
@@ -163,7 +163,7 @@ public class TodayWorkoutTests : BlazorTestBase
         MockHttp.When(HttpMethod.Get, "/workouts?page=1&pageSize=14")
             .Respond("application/json", "[]");
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         cut.WaitForAssertion(() =>
         {
@@ -216,7 +216,7 @@ public class TodayWorkoutTests : BlazorTestBase
                 }]
                 """);
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         cut.WaitForAssertion(() =>
         {
@@ -271,7 +271,7 @@ public class TodayWorkoutTests : BlazorTestBase
                 }]
                 """);
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         cut.WaitForAssertion(() =>
         {
@@ -299,12 +299,15 @@ public class TodayWorkoutTests : BlazorTestBase
         MockHttp.When(HttpMethod.Post, "/Workouts/today")
             .Respond(HttpStatusCode.Created, "application/json", "{not-json}");
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         cut.WaitForAssertion(() => cut.Markup.Should().Contain("Nueva sesión"));
-        cut.FindAll("button")
+        // bUnit 2.x + MudBlazor 9: the session load can re-render after the text
+        // appears, invalidating a handler id captured from a stale element. Retry
+        // the find+click so it resolves against the current render tree.
+        cut.WaitForAssertion(() => cut.FindAll("button")
             .Single(button => button.TextContent.Contains("Nueva sesión"))
-            .Click();
+            .Click());
 
         cut.WaitForAssertion(() =>
         {
@@ -327,12 +330,15 @@ public class TodayWorkoutTests : BlazorTestBase
         MockHttp.When(HttpMethod.Post, "/Workouts/today")
             .Respond(_ => throw new TaskCanceledException());
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         cut.WaitForAssertion(() => cut.Markup.Should().Contain("Nueva sesión"));
-        cut.FindAll("button")
+        // bUnit 2.x + MudBlazor 9: the session load can re-render after the text
+        // appears, invalidating a handler id captured from a stale element. Retry
+        // the find+click so it resolves against the current render tree.
+        cut.WaitForAssertion(() => cut.FindAll("button")
             .Single(button => button.TextContent.Contains("Nueva sesión"))
-            .Click();
+            .Click());
 
         cut.WaitForAssertion(() =>
         {
@@ -351,7 +357,7 @@ public class TodayWorkoutTests : BlazorTestBase
                 $"/Workouts/today/sessions?date={DateTime.Today:yyyy-MM-dd}")
             .Respond("application/json", "{not-json}");
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         cut.WaitForAssertion(() =>
         {
@@ -398,7 +404,7 @@ public class TodayWorkoutTests : BlazorTestBase
                 ]
                 """);
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         cut.WaitForAssertion(() =>
         {
@@ -417,7 +423,7 @@ public class TodayWorkoutTests : BlazorTestBase
         var lastWorkoutId = Guid.NewGuid();
         var duplicatedWorkoutId = Guid.NewGuid();
         var duplicatedExerciseId = Guid.NewGuid();
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo("https://localhost:7278/training/today");
 
         MockHttp.When(HttpMethod.Get, "/ExerciseTypes")
@@ -467,7 +473,7 @@ public class TodayWorkoutTests : BlazorTestBase
                 }
                 """);
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
         // Positive anchor: wait for the repeat CTA itself (rendered only once
         // the last-workout load resolves), not for the skeleton's disappearance.
         cut.WaitForElement("button.hs-cta-secondary", TimeSpan.FromSeconds(8));
@@ -497,7 +503,7 @@ public class TodayWorkoutTests : BlazorTestBase
     public void Repeat_Last_Workout_Keeps_The_User_On_Today_When_The_Copy_Fails()
     {
         var lastWorkoutId = Guid.NewGuid();
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo("https://localhost:7278/training/today");
 
         MockHttp.When(HttpMethod.Get, "/ExerciseTypes")
@@ -523,7 +529,7 @@ public class TodayWorkoutTests : BlazorTestBase
                 $"/Workouts/{lastWorkoutId}/duplicate")
             .Respond(HttpStatusCode.BadRequest, "application/json", "{}");
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
         // Positive anchor: wait for the repeat CTA itself (rendered only once
         // the last-workout load resolves), not for the skeleton's disappearance.
         cut.WaitForElement("button.hs-cta-secondary", TimeSpan.FromSeconds(8));
@@ -567,7 +573,7 @@ public class TodayWorkoutTests : BlazorTestBase
                 }]
                 """);
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         cut.WaitForAssertion(() =>
         {
@@ -634,7 +640,7 @@ public class TodayWorkoutTests : BlazorTestBase
                 }]
                 """);
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         cut.WaitForAssertion(() =>
         {
@@ -668,17 +674,17 @@ public class TodayWorkoutTests : BlazorTestBase
 
         // The shell FAB lands here (MainLayout quick start): Hoy must open the
         // session by itself, not show the activation CTA and wait for a tap.
-        Services.GetRequiredService<FakeNavigationManager>()
+        Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>()
             .NavigateTo("/training/today?start=1");
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         cut.WaitForAssertion(() => MockHttp.GetMatchCount(startCall).Should().Be(1), TimeSpan.FromSeconds(10));
         cut.WaitForAssertion(
             () => cut.FindAll(".hs-today-block-add").Should().HaveCount(1),
             TimeSpan.FromSeconds(10));
         cut.WaitForAssertion(
-            () => Services.GetRequiredService<FakeNavigationManager>().Uri.Should().NotContain("start=1"),
+            () => Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>().Uri.Should().NotContain("start=1"),
             TimeSpan.FromSeconds(10));
     }
 
@@ -714,10 +720,10 @@ public class TodayWorkoutTests : BlazorTestBase
 
         // t_0f19c744: the "Empezar entreno" CTA is gone. The shell FAB lands on
         // ?start=1 and the page opens the session by itself.
-        Services.GetRequiredService<FakeNavigationManager>()
+        Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>()
             .NavigateTo("/training/today?start=1");
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         cut.WaitForAssertion(
             () => MockHttp.GetMatchCount(startCall).Should().Be(1),
@@ -781,10 +787,10 @@ public class TodayWorkoutTests : BlazorTestBase
             .Respond("application/json", "{}");
 
         Services.AddSingleton<IDialogService, ImmediateDialogService>();
-        Services.GetRequiredService<FakeNavigationManager>()
+        Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>()
             .NavigateTo("/training/today?start=1");
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
         cut.WaitForAssertion(
             () => MockHttp.GetMatchCount(startCall).Should().Be(1),
             TimeSpan.FromSeconds(10));
@@ -849,7 +855,7 @@ public class TodayWorkoutTests : BlazorTestBase
             .With(request => BodyOf(request).Contains(second.ToString()))
             .Respond("application/json", "{}");
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         cut.WaitForAssertion(() =>
         {
@@ -957,7 +963,7 @@ public class TodayWorkoutTests : BlazorTestBase
                 Content = new StringContent("{}", Encoding.UTF8, "application/json")
             });
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         cut.WaitForAssertion(
             () => cut.FindAll(".hs-settable-row").Should().HaveCount(3),
@@ -1029,7 +1035,7 @@ public class TodayWorkoutTests : BlazorTestBase
                 }
                 """);
 
-        var cut = RenderComponent<TodayWorkout>();
+        var cut = Render<TodayWorkout>();
 
         cut.WaitForAssertion(
             () => cut.FindAll(".hs-settable-row").Should().HaveCount(1),
@@ -1079,8 +1085,8 @@ public class TodayWorkoutTests : BlazorTestBase
     // proceeds as if the user confirmed without fatigue data.
     private sealed class ImmediateDialogService : IDialogService
     {
-        public event Action<IDialogReference> OnDialogInstanceAdded { add { } remove { } }
-        public event Action<IDialogReference, DialogResult> OnDialogCloseRequested { add { } remove { } }
+        public event Func<IDialogReference, Task> DialogInstanceAddedAsync { add { } remove { } }
+        public event Action<IDialogReference, DialogResult?> OnDialogCloseRequested { add { } remove { } }
 
         public IDialogReference Show<T>() where T : IComponent => Show(typeof(T), string.Empty, new DialogParameters(), new DialogOptions());
         public IDialogReference Show<T>(string title) where T : IComponent => Show(typeof(T), title, new DialogParameters(), new DialogOptions());
@@ -1098,6 +1104,9 @@ public class TodayWorkoutTests : BlazorTestBase
         public Task<IDialogReference> ShowAsync<T>(string title, DialogOptions options) where T : IComponent => Task.FromResult(Show<T>(title, options));
         public Task<IDialogReference> ShowAsync<T>(string title, DialogParameters parameters) where T : IComponent => Task.FromResult(Show<T>(title, parameters));
         public Task<IDialogReference> ShowAsync<T>(string title, DialogParameters parameters, DialogOptions options) where T : IComponent => Task.FromResult(Show<T>(title, parameters, options));
+        public Task<IDialogReference> ShowAsync<T>(DialogOptions options) where T : IComponent => Task.FromResult(Show(typeof(T), string.Empty, new DialogParameters(), options));
+        public Task<IDialogReference> ShowAsync<T>(DialogParameters parameters) where T : IComponent => Task.FromResult(Show(typeof(T), string.Empty, parameters, new DialogOptions()));
+        public Task<IDialogReference> ShowAsync<T>(DialogParameters parameters, DialogOptions options) where T : IComponent => Task.FromResult(Show(typeof(T), string.Empty, parameters, options));
         public Task<IDialogReference> ShowAsync(Type contentComponent) => Task.FromResult(Show(contentComponent));
         public Task<IDialogReference> ShowAsync(Type contentComponent, string title) => Task.FromResult(Show(contentComponent, title));
         public Task<IDialogReference> ShowAsync(Type contentComponent, string title, DialogOptions options) => Task.FromResult(Show(contentComponent, title, options));
@@ -1105,30 +1114,32 @@ public class TodayWorkoutTests : BlazorTestBase
         public Task<IDialogReference> ShowAsync(Type contentComponent, string title, DialogParameters parameters, DialogOptions options) => Task.FromResult(Show(contentComponent, title, parameters, options));
 
         public IDialogReference CreateReference() => new ImmediateDialogReference();
-        public Task<bool?> ShowMessageBox(string title, string message, string yesText = "OK", string noText = "Cancel", string cancelText = "Cancel", DialogOptions options = null) => Task.FromResult<bool?>(true);
-        public Task<bool?> ShowMessageBox(string title, Microsoft.AspNetCore.Components.MarkupString message, string yesText = "OK", string noText = "Cancel", string cancelText = "Cancel", DialogOptions options = null) => Task.FromResult<bool?>(true);
-        public Task<bool?> ShowMessageBox(MessageBoxOptions messageBoxOptions, DialogOptions options = null) => Task.FromResult<bool?>(true);
-        public void Close(DialogReference dialog) { }
-        public void Close(DialogReference dialog, DialogResult result) { }
+        public Task<bool?> ShowMessageBoxAsync(string? title, string message, string yesText = "OK", string? noText = null, string? cancelText = null, DialogOptions? options = null) => Task.FromResult<bool?>(true);
+        public Task<bool?> ShowMessageBoxAsync(string? title, Microsoft.AspNetCore.Components.MarkupString markupMessage, string yesText = "OK", string? noText = null, string? cancelText = null, DialogOptions? options = null) => Task.FromResult<bool?>(true);
+        public Task<bool?> ShowMessageBoxAsync(MessageBoxOptions messageBoxOptions, DialogOptions? options = null) => Task.FromResult<bool?>(true);
+        public void Close(IDialogReference dialog) { }
+        public void Close(IDialogReference dialog, DialogResult? result) { }
     }
 
     private sealed class ImmediateDialogReference : IDialogReference
     {
         public Guid Id { get; } = Guid.NewGuid();
         public RenderFragment RenderFragment { get; set; }
+        public DialogOptions? Options { get; set; }
         public bool AreParametersRendered { get; set; }
-        public Task<DialogResult> Result { get; } = Task.FromResult(DialogResult.Ok<object>(null));
+        public Task<DialogResult?> Result { get; } = Task.FromResult(DialogResult.Ok<object>(null));
         public TaskCompletionSource<bool> RenderCompleteTaskCompletionSource { get; } = new TaskCompletionSource<bool>();
-        public object Dialog { get; } = null;
+        public object? Dialog { get; set; }
 
         public ImmediateDialogReference() => RenderCompleteTaskCompletionSource.TrySetResult(true);
 
         public void Close() => Result.GetType();
-        public void Close(DialogResult result) { }
-        public bool Dismiss(DialogResult result) => true;
+        public void Close(DialogResult? result) { }
+        public bool Dismiss(DialogResult? result) => true;
         public void InjectRenderFragment(RenderFragment rf) { }
         public void InjectDialog(object inst) { }
-        public Task<T> GetReturnValueAsync<T>() => Result.ContinueWith(r => r.Result.Data is T typed ? typed : default);
+        public void InjectOptions(DialogOptions options) { }
+        public Task<T> GetReturnValueAsync<T>() => Result.ContinueWith(r => r?.Result.Data is T typed ? typed : default);
     }
 
 }

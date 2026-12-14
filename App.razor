@@ -5,7 +5,7 @@
                 <Authorizing>
                     <div style="position:absolute; top:30vh; left:0; right:0; text-align:center">
                         <div id="loadingAnimation" style="width:100px; height:100px; margin:auto;">
-                            <img src="icon-512.png" alt="Loading" style="width:100%; height:100%;">
+                            <img src="icon-512.png" alt="Cargando" style="width:100%; height:100%;">
                         </div>
                     </div>
                 </Authorizing>
@@ -16,11 +16,11 @@
             <FocusOnNavigate RouteData="@routeData" Selector="h1" />
         </Found>
         <NotFound>
-            <PageTitle>Not found</PageTitle>
+            <PageTitle>No encontrado</PageTitle>
             <LayoutView Layout="@typeof(MainLayout)">
                 <div class="hs-page-shell">
-                    <h1 class="hs-page-title">Page not found</h1>
-                    <p role="alert">Sorry, there's nothing at this address.</p>
+                    <h1 class="hs-page-title">Página no encontrada</h1>
+                    <p role="alert">Lo siento, no hay nada en esta dirección.</p>
                 </div>
             </LayoutView>
         </NotFound>

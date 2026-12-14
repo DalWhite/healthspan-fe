@@ -18,7 +18,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
     {
         // QA t_d99f727c F2: MudNumericField spin buttons are 20x22px with no aria-label —
         // they violate the 44px touch-target rule, so the Hoy form hides them.
-        var cut = RenderComponent<ExerciseCreationForm>(parameters => parameters
+        var cut = Render<ExerciseCreationForm>(parameters => parameters
             .Add(component => component.ExerciseTypes, new[]
             {
                 new GetExerciseTypeResource { Id = 21, Name = "Bench Press", WeightType = ExerciseWeightType.Standard }
@@ -37,7 +37,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
     [Fact]
     public void Requires_Exercise_Selection_Before_Submit()
     {
-        var cut = RenderComponent<ExerciseCreationForm>(parameters => parameters
+        var cut = Render<ExerciseCreationForm>(parameters => parameters
             .Add(component => component.ExerciseTypes, new[]
             {
                 new GetExerciseTypeResource { Id = 21, Name = "Bench Press" }
@@ -48,7 +48,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("Choose an exercise before saving.");
+            cut.Markup.Should().Contain("Elige un ejercicio antes de guardar.");
         }, timeout: TimeSpan.FromSeconds(3));
     }
 
@@ -71,7 +71,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
         var createExerciseRequest = MockHttp.When(HttpMethod.Post, "/Exercises")
             .Respond(HttpStatusCode.Created, "application/json", "{}");
 
-        var cut = RenderComponent<ExerciseCreationForm>(parameters => parameters
+        var cut = Render<ExerciseCreationForm>(parameters => parameters
             .Add(component => component.ExerciseTypes, new[]
             {
                 new GetExerciseTypeResource { Id = 21, Name = "Bench Press", WeightType = ExerciseWeightType.Standard }
@@ -115,7 +115,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
         var createExerciseRequest = MockHttp.When(HttpMethod.Post, "/Exercises")
             .Respond(HttpStatusCode.InternalServerError);
 
-        var cut = RenderComponent<ExerciseCreationForm>(parameters => parameters
+        var cut = Render<ExerciseCreationForm>(parameters => parameters
             .Add(component => component.ExerciseTypes, new[]
             {
                 new GetExerciseTypeResource { Id = 21, Name = "Bench Press", WeightType = ExerciseWeightType.Standard }
@@ -130,7 +130,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
         {
             MockHttp.GetMatchCount(createExerciseRequest).Should().Be(1);
             cut.FindAll(".mud-alert").Should().ContainSingle();
-            cut.Markup.Should().Contain("The exercise could not be saved");
+            cut.Markup.Should().Contain("No se pudo guardar el ejercicio");
             callbackCount.Should().Be(0);
         }, timeout: TimeSpan.FromSeconds(3));
     }
@@ -157,7 +157,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
         MockHttp.When(HttpMethod.Post, "/Exercises")
             .Respond(HttpStatusCode.Created, "application/json", $$"""{ "id": "{{Guid.NewGuid()}}" }""");
 
-        var cut = RenderComponent<ExerciseCreationForm>(parameters => parameters
+        var cut = Render<ExerciseCreationForm>(parameters => parameters
             .Add(component => component.ExerciseTypes, new[]
             {
                 new GetExerciseTypeResource { Id = 21, Name = "Bench Press", WeightType = ExerciseWeightType.Standard }
@@ -188,7 +188,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
                 {
                     "id": "{{workoutId}}",
                     "date": "{{DateTime.Today:yyyy-MM-dd}}",
-                    "type": "Training",
+                    "type": "Entrenamiento",
                     "exercises": [
                         {
                             "id": "{{Guid.NewGuid()}}",
@@ -203,7 +203,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
                 }
                 """);
 
-        var cut = RenderComponent<ExerciseCreationForm>(parameters => parameters
+        var cut = Render<ExerciseCreationForm>(parameters => parameters
             .Add(component => component.ExerciseTypes, new[]
             {
                 new GetExerciseTypeResource
@@ -242,7 +242,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
         MockHttp.When(HttpMethod.Post, "/Exercises")
             .Respond(HttpStatusCode.Created, "application/json", "{}");
 
-        var cut = RenderComponent<ExerciseCreationForm>(parameters => parameters
+        var cut = Render<ExerciseCreationForm>(parameters => parameters
             .Add(component => component.ExerciseTypes, new[]
             {
                 new GetExerciseTypeResource
@@ -276,7 +276,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
     [Fact]
     public void Sets_And_Reps_Are_Prefilled_When_An_Exercise_Is_Chosen()
     {
-        var cut = RenderComponent<ExerciseCreationForm>(parameters => parameters
+        var cut = Render<ExerciseCreationForm>(parameters => parameters
             .Add(component => component.ExerciseTypes, new[]
             {
                 new GetExerciseTypeResource
@@ -304,7 +304,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
     [Fact]
     public void Sets_And_Reps_Default_To_What_Was_Logged_For_The_Same_Exercise()
     {
-        var cut = RenderComponent<ExerciseCreationForm>(parameters => parameters
+        var cut = Render<ExerciseCreationForm>(parameters => parameters
             .Add(component => component.ExerciseTypes, new[]
             {
                 new GetExerciseTypeResource
@@ -341,7 +341,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
     [Fact]
     public void Edited_Sets_Are_Not_Overwritten_By_The_Default()
     {
-        var cut = RenderComponent<ExerciseCreationForm>(parameters => parameters
+        var cut = Render<ExerciseCreationForm>(parameters => parameters
             .Add(component => component.ExerciseTypes, new[]
             {
                 new GetExerciseTypeResource
@@ -391,7 +391,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
         MockHttp.When(HttpMethod.Post, "/Exercises")
             .Respond(HttpStatusCode.Created, "application/json", "{}");
 
-        var cut = RenderComponent<ExerciseCreationForm>(parameters => parameters
+        var cut = Render<ExerciseCreationForm>(parameters => parameters
             .Add(component => component.ExerciseTypes, new[]
             {
                 new GetExerciseTypeResource
@@ -441,7 +441,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
             .When(HttpMethod.Post, "/Exercises")
             .Respond(HttpStatusCode.Created, "application/json", "{}");
 
-        var cut = RenderComponent<ExerciseCreationForm>(parameters => parameters
+        var cut = Render<ExerciseCreationForm>(parameters => parameters
             .Add(component => component.ExerciseTypes, new[]
             {
                 new GetExerciseTypeResource
@@ -479,7 +479,7 @@ public class ExerciseCreationFormTests : BlazorTestBase
     // MudBlazor gives these inputs unstable ids, so the prescription grid is
     // addressed by position: Sets, Reps, Weight.
     private static AngleSharp.Dom.IElement NumericInput(
-        Bunit.IRenderedFragment cut,
+        Bunit.IRenderedComponent<ExerciseCreationForm> cut,
         int index)
         => cut.FindAll("input[inputmode='numeric']")[index];
 }

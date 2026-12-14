@@ -2,10 +2,10 @@
          aria-labelledby="training-activity-title">
     <div class="hs-insights-section-head">
         <MudText Typo="Typo.h6" id="training-activity-title">
-            Training days
+            Días de entrenamiento
         </MudText>
         <span class="hs-training-activity-count">
-            @ActiveDayCount active
+            @ActiveDayCount activos
         </span>
     </div>
 
@@ -13,9 +13,9 @@
         @foreach (var month in Months)
         {
             <section class="hs-training-activity-month"
-                     aria-label="@month.ToString("MMMM yyyy")">
+                     aria-label="@EsFormat.MonthYearFull(month)">
                 <strong class="hs-training-activity-month-name">
-                    @month.ToString("MMM yyyy")
+                    @EsFormat.MonthYear(month)
                 </strong>
 
                 <div class="hs-training-activity-weekdays"
@@ -28,7 +28,7 @@
 
                 <div class="hs-training-activity-calendar"
                      role="grid"
-                     aria-label="@($"{month:MMMM yyyy} training activity")">
+                     aria-label="@($"{EsFormat.MonthYearFull(month)} · actividad de entrenamiento")">
                     @foreach (var cell in BuildMonthCells(month))
                     {
                         if (cell.Date is null)
@@ -50,13 +50,13 @@
     </div>
 
     <div class="hs-training-activity-legend" aria-hidden="true">
-        <span>No training</span>
+        <span>Sin entrenamiento</span>
         <span class="hs-training-activity-day level-0"></span>
         <span class="hs-training-activity-day level-1"></span>
         <span class="hs-training-activity-day level-2"></span>
         <span class="hs-training-activity-day level-3"></span>
         <span class="hs-training-activity-day level-4"></span>
-        <span>More activity</span>
+        <span>Más actividad</span>
     </div>
 </section>
 
@@ -70,13 +70,13 @@
 
     private static readonly IReadOnlyList<Weekday> Weekdays =
     [
-        new("M", "Monday"),
-        new("T", "Tuesday"),
-        new("W", "Wednesday"),
-        new("T", "Thursday"),
-        new("F", "Friday"),
-        new("S", "Saturday"),
-        new("S", "Sunday")
+        new("L", "lunes"),
+        new("M", "martes"),
+        new("X", "miércoles"),
+        new("J", "jueves"),
+        new("V", "viernes"),
+        new("S", "sábado"),
+        new("D", "domingo")
     ];
 
     private DateTime CurrentMonthStart
@@ -162,17 +162,19 @@
             return string.Empty;
         }
 
-        if (cell.Date > DateTime.Today)
+        var date = cell.Date.Value;
+
+        if (date > DateTime.Today)
         {
-            return $"{cell.Date:dddd, d MMMM}: upcoming";
+            return $"{EsFormat.WeekdayDayMonthFull(date)}: próximo";
         }
 
         var sessions = cell.WorkoutCount == 1
-            ? "1 session"
-            : $"{cell.WorkoutCount} sessions";
+            ? "1 entreno"
+            : $"{cell.WorkoutCount} entrenos";
         return cell.WorkoutCount == 0
-            ? $"{cell.Date:ddd, d MMM}: rest"
-            : $"{cell.Date:ddd, d MMM}: {sessions}, {cell.ExerciseCount} exercises";
+            ? $"{EsFormat.WeekdayShortDayMonth(date)}: descanso"
+            : $"{EsFormat.WeekdayShortDayMonth(date)}: {sessions}, {cell.ExerciseCount} {(cell.ExerciseCount == 1 ? "ejercicio" : "ejercicios")}";
     }
 
     private sealed record ActivityCell(

@@ -40,7 +40,7 @@ public class DashboardTrainingPanelsTests : BlazorTestBase
             ("Strength", "Arrastra 6 días sin entrenar fuerza"),
             ("Speed", "Arrastra 5 días sin entrenar velocidad")));
 
-        var cut = RenderComponent<Dashboard>();
+        var cut = Render<Dashboard>();
 
         cut.WaitForAssertion(() =>
         {
@@ -79,7 +79,7 @@ public class DashboardTrainingPanelsTests : BlazorTestBase
         MockHttp.When(PreviousCoverageUrl).Respond("application/json", CoverageJson([]));
         MockHttp.When("/Readiness").Respond("application/json", ReadinessJson(8.1, 1.4, 6));
 
-        var cut = RenderComponent<Dashboard>();
+        var cut = Render<Dashboard>();
 
         cut.WaitForAssertion(() =>
         {
@@ -112,7 +112,7 @@ public class DashboardTrainingPanelsTests : BlazorTestBase
             ("MaximalAerobicPower", 1, 0, 0.0), ("LongDurationEndurance", 2, 0, 0.0))));
         MockHttp.When("/Readiness").Respond("application/json", ReadinessJson(10, 0, 1));
 
-        var cut = RenderComponent<Dashboard>();
+        var cut = Render<Dashboard>();
 
         cut.WaitForAssertion(() =>
         {
@@ -142,7 +142,7 @@ public class DashboardTrainingPanelsTests : BlazorTestBase
             ("Hypertrophy", "Arrastra 5 días sin entrenar hipertrofia"),
             ("Skill", "Arrastra 4 días sin entrenar habilidad")));
 
-        var cut = RenderComponent<Dashboard>();
+        var cut = Render<Dashboard>();
 
         cut.WaitForAssertion(() =>
         {
@@ -178,7 +178,7 @@ public class DashboardTrainingPanelsTests : BlazorTestBase
         MockHttp.When(PreviousCoverageUrl).Respond("application/json", CoverageJson([]));
         MockHttp.When("/Readiness").Respond("application/json", ReadinessJson(10, 0, 0));
 
-        var cut = RenderComponent<Dashboard>();
+        var cut = Render<Dashboard>();
 
         cut.WaitForAssertion(() =>
         {
@@ -212,12 +212,12 @@ public class DashboardTrainingPanelsTests : BlazorTestBase
         MockHttp.When(PreviousCoverageUrl).Respond(req => new HttpResponseMessage(HttpStatusCode.NotFound));
         MockHttp.When("/Readiness").Respond(req => new HttpResponseMessage(HttpStatusCode.NotFound));
 
-        var cut = RenderComponent<Dashboard>();
+        var cut = Render<Dashboard>();
 
         cut.WaitForAssertion(() =>
         {
-            Assert.Contains("Training overview unavailable", cut.Markup);
-            Assert.Contains("Needs attention", cut.Markup);
+            Assert.Contains("Resumen de entrenamiento no disponible", cut.Markup);
+            Assert.Contains("Requiere atención", cut.Markup);
             Assert.DoesNotContain("Health information could not be loaded.", cut.Markup);
         });
     }
@@ -225,7 +225,7 @@ public class DashboardTrainingPanelsTests : BlazorTestBase
     [Fact]
     public void CoverageRadar_ClampsOverTargetValues_ToTheGoalRing()
     {
-        var cut = RenderComponent<AdaptationCoverageRadar>(parameters => parameters
+        var cut = Render<AdaptationCoverageRadar>(parameters => parameters
             .Add(component => component.Current, CoverageItems(
                 ("Skill", 6, 2, 3.0), ("Speed", 0, 1, 0.0), ("Power", 2, 1, 2.0),
                 ("Strength", 2, 2, 1.0), ("Hypertrophy", 1, 2, 0.5),

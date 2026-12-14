@@ -1,30 +1,33 @@
 @page "/training/routines"
 @inject HttpClient Http
+@inject GuidedEntryService GuidedEntry
+@inject NavigationManager NavigationManager
+@inject ISnackbar Snackbar
 
 @* Trainee view: the routines their coach assigned (or they built themselves).
    Rendered read-only through the same editor the trainer uses, so the
    explanations the coach wrote show up exactly as written. *@
 
 <PageShell>
-    <PageHeader Title="My routines"
-                Subtitle="Training plans your coach assigned to you. Follow them in Training › Today." />
+    <PageHeader Title="Mis rutinas"
+                Subtitle="Planes de entrenamiento que tu coach te asignó. Sígelos en Entrenamiento › Hoy." />
 
     @if (_loading)
     {
-        <LoadingState Message="Loading routines..." />
+        <LoadingState Message="Cargando rutinas..." />
     }
     else if (_error is not null)
     {
-        <ErrorState Title="Couldn't load your routines"
+        <ErrorState Title="No se pudieron cargar tus rutinas"
                     Message="@_error"
-                    ActionLabel="Retry"
+                    ActionLabel="Reintentar"
                     OnAction="LoadAsync" />
     }
     else if (_routines.Count == 0)
     {
         <EmptyState Icon="@Icons.Material.Filled.CalendarViewDay"
-                    Title="No routines yet"
-                    Subtitle="Your coach can assign one to you." />
+                    Title="Aún no hay rutinas"
+                    Subtitle="Tu coach puede asignarte una." />
     }
     else
     {
@@ -34,14 +37,23 @@
                 <MudCardContent>
                     @if (routine.TrainerId is not null)
                     {
-                        <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Info" Class="mb-2">
-                            Assigned by your coach
-                        </MudChip>
+                        <span class="hs-signed-chip mb-2">
+                            <span class="hs-signed-chip-icon" aria-hidden="true">✍</span>
+                            <span>FIRMADO POR @_coachNames.GetValueOrDefault(routine.TrainerId!, "TU COACH")</span>
+                        </span>
                     }
 
                     <RoutineEditor Initial="@routine"
                                    TargetUserId="@routine.UserId"
                                    ReadOnly="true" />
+
+                    @if (_todayRoutineIds.Contains(routine.Id))
+                    {
+                        <button type="button"
+                                class="hs-cta hs-cta-guided hs-routine-start"
+                                disabled="@(_startingRoutineId == routine.Id)"
+                                @onclick="() => StartRoutineAsync(routine.Id)"><span aria-hidden="true">▶</span> Sesión de hoy</button>
+                    }
                 </MudCardContent>
             </MudCard>
         }
@@ -52,6 +64,11 @@
     private List<RoutineResource> _routines = [];
     private bool _loading = true;
     private string? _error;
+
+    // Guided entry add-on (FE1, t_eb7cabd4): today's plan ids + coach names.
+    private readonly HashSet<Guid> _todayRoutineIds = [];
+    private readonly Dictionary<string, string> _coachNames = [];
+    private Guid? _startingRoutineId;
 
     protected override async Task OnInitializedAsync()
     {
@@ -70,23 +87,88 @@
             {
                 _error = await HttpProblemDetailsReader.ReadMessageAsync(
                     response,
-                    "Your routines could not be loaded.");
+                    "No se pudieron cargar tus rutinas.");
                 return;
             }
 
             _routines = await response.Content.ReadFromJsonAsync<List<RoutineResource>>() ?? [];
+            _ = LoadGuidedContextAsync();
         }
         catch (HttpRequestException)
         {
-            _error = "Your routines could not be loaded. Check your connection and try again.";
+            _error = "No se pudieron cargar tus rutinas. Comprueba tu conexión e inténtalo de nuevo.";
         }
         catch (TaskCanceledException)
         {
-            _error = "Loading your routines took too long. Please try again.";
+            _error = "Tardó demasiado en cargar tus rutinas. Inténtalo de nuevo.";
         }
         finally
         {
             _loading = false;
+        }
+    }
+
+    // Failure here leaves the page exactly as it was: the guided entry is an
+    // add-on, never a new failure mode for the routines list.
+    private async Task LoadGuidedContextAsync()
+    {
+        try
+        {
+            var plan = await GuidedEntry.GetTodayPlanAsync();
+            if (plan is not null)
+            {
+                foreach (var item in plan)
+                {
+                    _todayRoutineIds.Add(item.RoutineId);
+                }
+            }
+
+            foreach (var trainerId in _routines
+                         .Where(routine => routine.TrainerId is not null)
+                         .Select(routine => routine.TrainerId!)
+                         .Distinct())
+            {
+                if (_coachNames.ContainsKey(trainerId))
+                {
+                    continue;
+                }
+
+                _coachNames[trainerId] = await GuidedEntry.ResolveTrainerNameAsync(trainerId);
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        {
+            // Add-on: silent failure.
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task StartRoutineAsync(Guid routineId)
+    {
+        _startingRoutineId = routineId;
+        try
+        {
+            var outcome = await GuidedEntry.StartAsync(routineId);
+            switch (outcome.Kind)
+            {
+                case GuidedStartKind.Started:
+                    NavigationManager.NavigateTo("/training/session");
+                    break;
+                case GuidedStartKind.PlanEmpty:
+                    Snackbar.Add("Aún no hay entreno de hoy", Severity.Info);
+                    break;
+                case GuidedStartKind.Completed:
+                    Snackbar.Add("Fin del entreno — ya está en tu Historial", Severity.Info);
+                    break;
+                default:
+                    Snackbar.Add("No se pudo iniciar la sesión. Comprueba tu conexión.", Severity.Error);
+                    break;
+            }
+        }
+        finally
+        {
+            _startingRoutineId = null;
         }
     }
 }

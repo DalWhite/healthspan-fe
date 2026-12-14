@@ -5,11 +5,11 @@
 @inject IJSRuntime JS
 @implements IAsyncDisposable
 
-<PageTitle>Blood Test</PageTitle>
+<PageTitle>Analítica</PageTitle>
 
 <PageShell>
-    <PageHeader Title="@(_bloodTest is not null ? _bloodTest.TestDate.ToString("dd MMM yyyy") : "Blood test")"
-                Subtitle="@(_bloodTest?.LabName ?? "Unknown lab")">
+    <PageHeader Title="@(_bloodTest is not null ? EsFormat.DayMonthYear(_bloodTest.TestDate) : "Analítica")"
+                Subtitle="@(_bloodTest?.LabName ?? "Laboratorio desconocido")">
         <Actions>
             <MudButton Variant="Variant.Text"
                        Color="Color.Default"
@@ -26,13 +26,13 @@
 
     @if (_isLoading)
     {
-        <LoadingState Message="Loading blood test..." />
+        <LoadingState Message="Cargando analítica..." />
     }
     else if (_bloodTest is null)
     {
-        <ErrorState Title="Blood test unavailable"
-                    Message="@(_errorMessage ?? "This blood test could not be loaded.")"
-                    ActionLabel="Retry"
+        <ErrorState Title="Analítica no disponible"
+                    Message="@(_errorMessage ?? "No se pudo cargar este análisis de sangre.")"
+                    ActionLabel="Reintentar"
                     OnAction="LoadAsync" />
     }
     else
@@ -42,9 +42,9 @@
             <MudAlert Severity="Severity.Warning"
                       Dense="true"
                       Class="hs-soft-alert">
-                This file matches an earlier upload.
+                Este archivo coincide con una subida anterior.
                 <MudLink Href="@GetDetailRoute(DuplicateOf.Value)">
-                    Open earlier test
+                    Abrir análisis anterior
                 </MudLink>
             </MudAlert>
         }
@@ -67,10 +67,10 @@
                                          Color="Color.Info"
                                          Size="Size.Medium" />
                     <div>
-                        <MudText Typo="Typo.h6">Reading report</MudText>
+                        <MudText Typo="Typo.h6">Informe de lectura</MudText>
                         <MudText Typo="Typo.body2"
                                  Class="hs-muted-copy">
-                            You can leave this screen.
+                            Puedes salir de esta pantalla.
                         </MudText>
                     </div>
                 </div>
@@ -82,11 +82,11 @@
                              Color="Color.Warning" />
                     <div>
                         <MudText Typo="Typo.h6">
-                            Processing was interrupted
+                            El procesamiento se interrumpió
                         </MudText>
                         <MudText Typo="Typo.body2"
                                  Class="hs-muted-copy">
-                            Upload the report again or enter the results manually.
+                            Sube el informe de nuevo o introduce los resultados manualmente.
                         </MudText>
                     </div>
                 </div>
@@ -94,12 +94,12 @@
                     <MudButton Variant="Variant.Filled"
                                Color="Color.Primary"
                                OnClick="OpenDeleteAndReupload">
-                        Upload again
+                        Subir de nuevo
                     </MudButton>
                     <MudButton Variant="Variant.Outlined"
                                Color="Color.Default"
                                OnClick="OpenReview">
-                        Enter results
+                        Introducir resultados
                     </MudButton>
                 </div>
             }
@@ -111,14 +111,14 @@
                              Color="Color.Warning" />
                     <div>
                         <MudText Typo="Typo.h6">
-                            Results need manual entry
+                            Los resultados necesitan entrada manual
                         </MudText>
                     </div>
                 </div>
                 <MudButton Variant="Variant.Filled"
                            Color="Color.Primary"
                            OnClick="OpenReview">
-                    Enter results
+                    Introducir resultados
                 </MudButton>
             }
             else if (_bloodTest.RequiresReview)
@@ -128,18 +128,18 @@
                              Color="Color.Warning" />
                     <div>
                         <MudText Typo="Typo.h6">
-                            Results ready to review
+                            Resultados listos para revisar
                         </MudText>
                         <MudText Typo="Typo.body2"
                                  Class="hs-muted-copy">
-                            @_bloodTest.MarkerCount suggested markers
+                            @_bloodTest.MarkerCount marcadores sugeridos
                         </MudText>
                     </div>
                 </div>
                 <MudButton Variant="Variant.Filled"
                            Color="Color.Primary"
                            OnClick="OpenReview">
-                    Review results
+                    Revisar resultados
                 </MudButton>
             }
             else
@@ -148,12 +148,12 @@
                     <MudButton Variant="Variant.Filled"
                                Color="Color.Primary"
                                OnClick="OpenBiomarkers">
-                        View biomarkers
+                        Ver biomarcadores
                     </MudButton>
                     <MudButton Variant="Variant.Text"
                                Color="Color.Default"
                                OnClick="OpenReview">
-                        Edit results
+                        Editar resultados
                     </MudButton>
                 </div>
             }
@@ -163,7 +163,7 @@
         {
             <section class="hs-health-panel">
                 <div class="hs-section-heading">
-                    <MudText Typo="Typo.h6">Results</MudText>
+                    <MudText Typo="Typo.h6">Resultados</MudText>
                     <span class="hs-muted-copy">
                         @_bloodTest.Markers.Count
                     </span>
@@ -200,7 +200,7 @@
             <section class="hs-health-panel">
                 <div class="hs-section-heading">
                     <div>
-                        <MudText Typo="Typo.h6">Original report</MudText>
+                        <MudText Typo="Typo.h6">Informe original</MudText>
                         <MudText Typo="Typo.caption"
                                  Class="hs-muted-copy">
                             @_bloodTest.SourceFileName
@@ -209,9 +209,8 @@
                     <MudButton Variant="Variant.Outlined"
                                Color="Color.Default"
                                Disabled="_isLoadingDocument"
-                               Loading="_isLoadingDocument"
                                OnClick="LoadDocumentAsync">
-                        @(_documentUrl is null ? "View" : "Reload")
+                        @(_documentUrl is null ? "Ver" : "Recargar")
                     </MudButton>
                 </div>
 
@@ -230,12 +229,12 @@
                         @if (IsImageDocument)
                         {
                             <img src="@_documentUrl"
-                                 alt="Original blood test report" />
+                                 alt="Informe original de la analítica" />
                         }
                         else if (IsPdfDocument)
                         {
                             <iframe src="@_documentUrl"
-                                    title="Original blood test report">
+                                    title="Informe original del análisis">
                             </iframe>
                         }
                     </div>
@@ -247,7 +246,7 @@
             <MudButton Variant="Variant.Text"
                        Color="Color.Error"
                        OnClick="OpenDeleteConfirmation">
-                Delete blood test
+                Eliminar análisis
             </MudButton>
         </div>
 
@@ -255,30 +254,29 @@
         {
             <section class="hs-delete-confirmation"
                      role="alertdialog"
-                     aria-label="Delete blood test confirmation">
+                     aria-label="Confirmación de eliminar analítica">
                 <div>
                     <MudText Typo="Typo.h6">
-                        Delete this blood test?
+                        ¿Eliminar esta analítica?
                     </MudText>
                     <MudText Typo="Typo.body2"
                              Class="hs-muted-copy">
-                        The report and all marker results will be removed.
+                        Se eliminarán el informe y todos los resultados de los marcadores.
                     </MudText>
                 </div>
                 <div class="hs-delete-confirmation-actions">
                     <MudButton Variant="Variant.Text"
                                Disabled="_isDeleting"
                                OnClick="CloseDeleteConfirmation">
-                        Cancel
+                        Cancelar
                     </MudButton>
                     <MudButton Variant="Variant.Filled"
                                Color="Color.Error"
                                Disabled="_isDeleting"
-                               Loading="_isDeleting"
                                OnClick="DeleteAsync">
                         @(_deleteAndReupload
-                            ? "Delete and upload"
-                            : "Delete")
+                            ? "Eliminar y subir"
+                            : "Eliminar")
                     </MudButton>
                 </div>
             </section>
@@ -355,7 +353,7 @@
         catch
         {
             _bloodTest = null;
-            _errorMessage = "Blood test could not be loaded.";
+            _errorMessage = "No se pudo cargar el análisis de sangre.";
         }
         finally
         {
@@ -419,7 +417,7 @@
             {
                 _operationSeverity = Severity.Warning;
                 _operationMessage =
-                    "Status could not be refreshed.";
+                    "No se pudo actualizar el estado.";
                 StateHasChanged();
             });
         }
@@ -468,7 +466,7 @@
         {
             _operationSeverity = Severity.Error;
             _operationMessage =
-                "Blood test could not be deleted.";
+                "No se pudo eliminar el análisis de sangre.";
         }
         finally
         {
@@ -489,7 +487,7 @@
             if (_documentContent is null)
             {
                 _documentError =
-                    "The original report is unavailable.";
+                    "El informe original no está disponible.";
                 return;
             }
 
@@ -501,7 +499,7 @@
         catch
         {
             _documentError =
-                "The original report could not be loaded.";
+                "No se pudo cargar el informe original.";
         }
         finally
         {

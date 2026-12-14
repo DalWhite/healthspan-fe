@@ -34,7 +34,7 @@ public static class HealthspanTheme
 
         return new MudTheme
         {
-            Palette = light,
+            PaletteLight = light,
             PaletteDark = dark,
             LayoutProperties = new LayoutProperties
             {
@@ -70,11 +70,9 @@ public static class HealthspanTheme
         return typography;
     }
 
-    // PaletteLight and PaletteDark share only the (obsolete) Palette base in
-    // MudBlazor 6.21; the v1 values are applied to both through it.
-#pragma warning disable CS0618
+    // PaletteLight and PaletteDark share the same colour assignments, so
+    // they live here as a private helper that each palette is passed into.
     private static void ApplyV1Palette(Palette palette)
-#pragma warning restore CS0618
     {
         palette.Primary = Accent;
         palette.PrimaryContrastText = Text1;
@@ -91,7 +89,7 @@ public static class HealthspanTheme
 
         palette.Black = Canvas;
         palette.Background = Canvas;
-        palette.BackgroundGrey = Card;
+        palette.BackgroundGray = Card;
         palette.Surface = Card;
         palette.DrawerBackground = Card;
         palette.DrawerText = Text1;
@@ -113,8 +111,6 @@ public static class HealthspanTheme
         palette.TableHover = Raised;
         palette.Divider = Border;
         palette.DividerLight = Border;
-        palette.ChipDefault = Input;
-        palette.ChipDefaultHover = Raised;
     }
 }
 

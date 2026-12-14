@@ -17,21 +17,21 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
     {
         ConfigureWeightedExercise();
 
-        var cut = RenderComponent<ExerciseTypeDetails>(parameters => parameters
+        var cut = Render<ExerciseTypeDetails>(parameters => parameters
             .Add(component => component.ExerciseTypeId, 21));
 
         cut.WaitForAssertion(() =>
         {
             cut.Markup.Should().Contain("Bench Press");
             cut.FindAll(".hs-exercise-detail-tab").Should().HaveCount(4);
-            cut.Markup.Should().Contain("Best estimated 1RM");
+            cut.Markup.Should().Contain("Mejor 1RM estimado");
             cut.Markup.Should().Contain("Chest");
         });
 
         cut.Find("button[aria-controls='exercise-section-history']").Click();
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("4 sets × 8 reps");
+            cut.Markup.Should().Contain("4 series × 8 repeticiones");
             cut.Markup.Should().Contain("80.0 kg");
             cut.Find("a.hs-exercise-history-row")
                 .GetAttribute("href")
@@ -83,20 +83,20 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
         MockHttp.When("/api/muscles")
             .Respond("application/json", "[]");
 
-        var cut = RenderComponent<ExerciseTypeDetails>(parameters => parameters
+        var cut = Render<ExerciseTypeDetails>(parameters => parameters
             .Add(component => component.ExerciseTypeId, 31));
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("Repetitions only");
+            cut.Markup.Should().Contain("Solo repeticiones");
             cut.Markup.Should().NotContain("kg");
-            cut.Markup.Should().NotContain("estimated 1RM");
+            cut.Markup.Should().NotContain("1RM estimado");
         });
 
         cut.Find("button[aria-controls='exercise-section-history']").Click();
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("3 sets × 30 reps");
+            cut.Markup.Should().Contain("3 series × 30 repeticiones");
             cut.Markup.Should().NotContain("kg");
             cut.Markup.Should().NotContain("1RM");
         });
@@ -104,7 +104,7 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
         cut.Find("button[aria-controls='exercise-section-trends']").Click();
         cut.WaitForAssertion(() =>
             cut.Markup.Should().Contain(
-                "Load and 1RM trends aren't used for this exercise."));
+                "Las tendencias de carga y 1RM no se usan en este ejercicio."));
     }
 
     [Fact]
@@ -126,18 +126,17 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
         MockHttp.When("/api/muscles")
             .Respond("application/json", "[]");
         var navigationManager =
-            Services.GetRequiredService<FakeNavigationManager>();
+            Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo(
             "https://localhost/training/library/41?section=history");
 
-        var cut = RenderComponent<ExerciseTypeDetails>(parameters => parameters
+        var cut = Render<ExerciseTypeDetails>(parameters => parameters
             .Add(component => component.ExerciseTypeId, 41));
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("New Exercise");
-            cut.Markup.Should().Contain("No history yet");
-            cut.Markup.Should().Contain("Open Train");
+            cut.Markup.Should().Contain("Sin historial todavía");
+            cut.Markup.Should().Contain("Registrar entreno");
         });
     }
 
@@ -146,19 +145,19 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
     {
         ConfigureWeightedExercise();
         var navigationManager =
-            Services.GetRequiredService<FakeNavigationManager>();
+            Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo(
             "https://localhost/training/library/21?returnUrl=%2Ftraining%2Flibrary%3Fview%3Dfavorites");
 
-        var cut = RenderComponent<ExerciseTypeDetails>(parameters => parameters
+        var cut = Render<ExerciseTypeDetails>(parameters => parameters
             .Add(component => component.ExerciseTypeId, 21));
 
         cut.WaitForAssertion(() =>
         {
             cut.Markup.Should().Contain("Bench Press");
-            cut.Find("button[aria-label='Back']").Should().NotBeNull();
+            cut.Find("button[aria-label='Volver']").Should().NotBeNull();
         });
-        cut.Find("button[aria-label='Back']").Click();
+        cut.Find("button[aria-label='Volver']").Click();
 
         cut.WaitForAssertion(() =>
             navigationManager.Uri.Should()
@@ -175,13 +174,13 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
         MockHttp.When("/api/muscles")
             .Respond("application/json", "[]");
 
-        var cut = RenderComponent<ExerciseTypeDetails>(parameters => parameters
+        var cut = Render<ExerciseTypeDetails>(parameters => parameters
             .Add(component => component.ExerciseTypeId, 51));
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("Couldn't load this exercise");
-            cut.Markup.Should().Contain("Retry");
+            cut.Markup.Should().Contain("No se pudo cargar este ejercicio");
+            cut.Markup.Should().Contain("Reintentar");
         });
     }
 
@@ -190,11 +189,11 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
     {
         ConfigureWeightedExercise();
         var navigationManager =
-            Services.GetRequiredService<FakeNavigationManager>();
+            Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo(
             "https://localhost/training/library/21?section=history");
 
-        var cut = RenderComponent<ExerciseTypeDetails>(parameters => parameters
+        var cut = Render<ExerciseTypeDetails>(parameters => parameters
             .Add(component => component.ExerciseTypeId, 21));
 
         cut.WaitForAssertion(() =>
@@ -223,17 +222,17 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
     {
         ConfigureWeightedExercise();
         var navigationManager =
-            Services.GetRequiredService<FakeNavigationManager>();
+            Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo(
             "https://localhost/training/library/21?section=trends");
 
-        var cut = RenderComponent<ExerciseTypeDetails>(parameters => parameters
+        var cut = Render<ExerciseTypeDetails>(parameters => parameters
             .Add(component => component.ExerciseTypeId, 21));
 
         cut.WaitForAssertion(() =>
         {
             cut.Find(".hs-exercise-trend-header")
-                .TextContent.Should().Contain("Estimated 1RM");
+                .TextContent.Should().Contain("1RM estimado");
             cut.FindAll(".hs-exercise-trend-metrics button.is-active")
                 .Should().ContainSingle()
                 .Which.TextContent.Trim().Should().Be("1RM");
@@ -242,19 +241,19 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
         }, timeout: TimeSpan.FromSeconds(10));
 
         cut.FindAll(".hs-exercise-trend-metrics button")
-            .Single(button => button.TextContent.Trim() == "Volume")
+            .Single(button => button.TextContent.Trim() == "Volumen")
             .Click();
 
         cut.WaitForAssertion(() =>
         {
             cut.Find(".hs-exercise-trend-header")
-                .TextContent.Should().Contain("Session volume");
+                .TextContent.Should().Contain("Volumen por sesión");
             cut.Find(".hs-exercise-trend-header")
                 .TextContent.Should().Contain(
-                    "Total load completed in each workout.");
+                    "Carga total completada en cada entreno.");
             cut.FindAll(".hs-exercise-trend-metrics button.is-active")
                 .Should().ContainSingle()
-                .Which.TextContent.Trim().Should().Be("Volume");
+                .Which.TextContent.Trim().Should().Be("Volumen");
             cut.Find(".hs-exercise-trend-latest")
                 .TextContent.Should().Contain("560 kg");
         }, timeout: TimeSpan.FromSeconds(10));
@@ -264,7 +263,7 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
     public void Hero_Owns_The_Favourite_Control_And_Uses_The_Focused_Endpoint()
     {
         ConfigureWeightedExercise();
-        var cut = RenderComponent<ExerciseTypeDetails>(parameters => parameters
+        var cut = Render<ExerciseTypeDetails>(parameters => parameters
             .Add(p => p.ExerciseTypeId, 21));
 
         cut.WaitForElement(".hs-exercise-hero");
@@ -275,9 +274,9 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
         cut.Find(".hs-exercise-hero-media img").GetAttribute("src")
             .Should().Be("https://cdn.example.test/bench.jpg");
         cut.Find(".hs-exercise-hero-meta").TextContent.Should().Contain("barbell");
-        cut.Find(".hs-exercise-hero-meta").TextContent.Should().Contain("1 variation");
+        cut.Find(".hs-exercise-hero-meta").TextContent.Should().Contain("1 variante");
 
-        var button = cut.WaitForElement("button:contains('Add to favourites')");
+        var button = cut.WaitForElement("button:contains('Añadir a favoritos')");
 
         MockHttp.Expect(HttpMethod.Put, "/ExerciseTypes/21/favourite")
             .Respond(HttpStatusCode.NoContent);
@@ -286,7 +285,7 @@ public class ExerciseTypeDetailsTests : BlazorTestBase
 
         cut.WaitForAssertion(() =>
         {
-            cut.Find("button:contains('Favourite')").Should().NotBeNull();
+            cut.Find("button:contains('Favorito')").Should().NotBeNull();
             MockHttp.VerifyNoOutstandingExpectation();
         });
     }

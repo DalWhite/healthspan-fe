@@ -39,11 +39,11 @@ public class ExercisesPageTests : BlazorTestBase
                 }
             """);
 
-        var cut = RenderComponent<Exercises>();
+        var cut = Render<Exercises>();
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("No exercises found");
+            cut.Markup.Should().Contain("No se encontraron ejercicios");
         }, timeout: TimeSpan.FromSeconds(3));
     }
 
@@ -58,10 +58,10 @@ public class ExercisesPageTests : BlazorTestBase
                 ]
             """);
 
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo("https://localhost/exercises/create?exerciseTypeId=21");
 
-        var cut = RenderComponent<CreateExercises>();
+        var cut = Render<CreateExercises>();
 
         cut.WaitForAssertion(() =>
         {
@@ -97,10 +97,10 @@ public class ExercisesPageTests : BlazorTestBase
         MockHttp.When(HttpMethod.Post, "/Exercises")
             .Respond(HttpStatusCode.Created, "application/json", "{}");
 
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo("https://localhost/exercises/create?exerciseTypeId=21");
 
-        var cut = RenderComponent<CreateExercises>();
+        var cut = Render<CreateExercises>();
 
         cut.WaitForAssertion(() =>
         {
@@ -137,24 +137,24 @@ public class ExercisesPageTests : BlazorTestBase
                 {
                     "id": "{{workoutId}}",
                     "date": "2025-06-02",
-                    "type": "Training",
+                    "type": "Entrenamiento",
                     "exercises": [],
                     "recentExerciseTypeIds": []
                 }
             """);
 
         var navigationManager =
-            Services.GetRequiredService<FakeNavigationManager>();
+            Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo(
             $"https://localhost/exercises/create?workoutId={workoutId}" +
             "&date=2025-06-02&exerciseTypeId=21" +
             "&returnUrl=%2Ftraining%2Fhistory");
 
-        var cut = RenderComponent<CreateExercises>();
+        var cut = Render<CreateExercises>();
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("Add to workout");
+            cut.Markup.Should().Contain("Añadir al entreno");
             var form = cut.FindComponent<ExerciseCreationForm>().Instance;
             form.WorkoutId.Should().Be(workoutId);
             form.InitialDate.Should().Be(new DateTime(2025, 6, 2));
@@ -175,7 +175,7 @@ public class ExercisesPageTests : BlazorTestBase
             MockHttp.GetMatchCount(addRequest).Should().Be(6));
 
         cut.FindAll("button")
-            .Single(button => button.TextContent.Trim() == "Done")
+            .Single(button => button.TextContent.Trim() == "Hecho")
             .Click();
         cut.WaitForAssertion(() =>
             navigationManager.Uri.Should().EndWith("/training/history"));
@@ -202,17 +202,17 @@ public class ExercisesPageTests : BlazorTestBase
         var updateRequest = MockHttp.When(HttpMethod.Put, "/exercises")
             .Respond(HttpStatusCode.OK, "application/json", "{}");
 
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo($"https://localhost/exercises/edit/{exerciseId}");
 
-        var cut = RenderComponent<EditExercise>(parameters => parameters
+        var cut = Render<EditExercise>(parameters => parameters
             .Add(component => component.ExerciseId, exerciseId.ToString()));
 
         cut.WaitForAssertion(() =>
-            cut.FindAll("button").Should().Contain(button => button.TextContent.Contains("Save changes")),
+            cut.FindAll("button").Should().Contain(button => button.TextContent.Contains("Guardar cambios")),
             timeout: TimeSpan.FromSeconds(3));
 
-        cut.FindAll("button").Single(button => button.TextContent.Contains("Save changes")).Click();
+        cut.FindAll("button").Single(button => button.TextContent.Contains("Guardar cambios")).Click();
 
         cut.WaitForAssertion(() =>
         {
@@ -231,26 +231,26 @@ public class ExercisesPageTests : BlazorTestBase
         var deleteRequest = MockHttp.When(HttpMethod.Delete, $"/exercises/{exerciseId}")
             .Respond(HttpStatusCode.NoContent);
 
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo($"https://localhost/exercises/edit/{exerciseId}");
 
-        var cut = RenderComponent<EditExercise>(parameters => parameters
+        var cut = Render<EditExercise>(parameters => parameters
             .Add(component => component.ExerciseId, exerciseId.ToString()));
 
         cut.WaitForAssertion(() =>
-            cut.FindAll("button").Should().Contain(button => button.TextContent.Contains("Delete")),
+            cut.FindAll("button").Should().Contain(button => button.TextContent.Contains("Eliminar")),
             timeout: TimeSpan.FromSeconds(3));
 
-        cut.FindAll("button").Single(button => button.TextContent.Contains("Delete")).Click();
+        cut.FindAll("button").Single(button => button.TextContent.Contains("Eliminar")).Click();
 
         cut.WaitForAssertion(() =>
         {
             MockHttp.GetMatchCount(deleteRequest).Should().Be(0);
-            cut.Markup.Should().Contain("Delete this entry?");
-            cut.Markup.Should().Contain("Your workout and exercise library stay intact.");
+            cut.Markup.Should().Contain("¿Eliminar esta entrada?");
+            cut.Markup.Should().Contain("Tu entreno y tu biblioteca de ejercicios se mantienen intactos.");
         });
         cut.FindAll("button")
-            .Single(button => button.TextContent.Contains("Delete entry"))
+            .Single(button => button.TextContent.Contains("Eliminar entrada"))
             .Click();
 
         cut.WaitForAssertion(() =>
@@ -278,22 +278,22 @@ public class ExercisesPageTests : BlazorTestBase
                 }
                 """);
 
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo($"https://localhost/exercises/edit/{exerciseId}");
 
-        var cut = RenderComponent<EditExercise>(parameters => parameters
+        var cut = Render<EditExercise>(parameters => parameters
             .Add(component => component.ExerciseId, exerciseId.ToString()));
 
         cut.WaitForAssertion(() =>
-            cut.FindAll("button").Should().Contain(button => button.TextContent.Contains("Delete")),
+            cut.FindAll("button").Should().Contain(button => button.TextContent.Contains("Eliminar")),
             timeout: TimeSpan.FromSeconds(3));
 
-        cut.FindAll("button").Single(button => button.TextContent.Contains("Delete")).Click();
+        cut.FindAll("button").Single(button => button.TextContent.Contains("Eliminar")).Click();
         cut.WaitForAssertion(() =>
             cut.FindAll("button")
-                .Should().Contain(button => button.TextContent.Contains("Delete entry")));
+                .Should().Contain(button => button.TextContent.Contains("Eliminar entrada")));
         cut.FindAll("button")
-            .Single(button => button.TextContent.Contains("Delete entry"))
+            .Single(button => button.TextContent.Contains("Eliminar entrada"))
             .Click();
 
         cut.WaitForAssertion(() =>
@@ -314,18 +314,18 @@ public class ExercisesPageTests : BlazorTestBase
         MockHttp.When(HttpMethod.Put, "/exercises")
             .Respond(HttpStatusCode.OK, "application/json", "{}");
 
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo(
             $"https://localhost/training/history/{exerciseId}/edit?returnUrl=%2Ftraining%2Flibrary%2F21%3Fsection%3Dhistory");
 
-        var cut = RenderComponent<EditExercise>(parameters => parameters
+        var cut = Render<EditExercise>(parameters => parameters
             .Add(component => component.ExerciseId, exerciseId.ToString()));
 
         cut.WaitForAssertion(() =>
             cut.FindAll("button")
-                .Should().Contain(button => button.TextContent.Contains("Save changes")));
+                .Should().Contain(button => button.TextContent.Contains("Guardar cambios")));
         cut.FindAll("button")
-            .Single(button => button.TextContent.Contains("Save changes"))
+            .Single(button => button.TextContent.Contains("Guardar cambios"))
             .Click();
 
         cut.WaitForAssertion(() =>

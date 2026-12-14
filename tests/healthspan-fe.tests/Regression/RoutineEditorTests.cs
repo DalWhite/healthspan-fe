@@ -64,7 +64,7 @@ public class RoutineEditorTests : BlazorTestBase
     [Fact]
     public void Editor_Shows_Compact_Targets_And_The_Trainer_Explanation()
     {
-        var cut = RenderComponent<RoutineEditor>(parameters => parameters
+        var cut = Render<RoutineEditor>(parameters => parameters
             .Add(p => p.Initial, AssignedRoutine(trainerId: "coach-1"))
             .Add(p => p.TargetUserId, TraineeId)
             .Add(p => p.ExerciseTypes, ExerciseTypes()));
@@ -72,7 +72,7 @@ public class RoutineEditorTests : BlazorTestBase
         var summary = cut.Find(".hs-routine-exercise-targets").TextContent;
         summary.Should().Contain("4 × 8");
         summary.Should().Contain("60 kg");
-        summary.Should().Contain("90s rest");
+        summary.Should().Contain("90s de descanso");
 
         // Targets are collapsed by default; the explanation is always visible.
         cut.FindAll(".hs-routine-exercise-fields").Should().BeEmpty();
@@ -83,12 +83,12 @@ public class RoutineEditorTests : BlazorTestBase
     [Fact]
     public void Editor_Edit_Toggle_Reveals_Targets_And_Explanation_Fields()
     {
-        var cut = RenderComponent<RoutineEditor>(parameters => parameters
+        var cut = Render<RoutineEditor>(parameters => parameters
             .Add(p => p.Initial, AssignedRoutine(trainerId: "coach-1"))
             .Add(p => p.TargetUserId, TraineeId)
             .Add(p => p.ExerciseTypes, ExerciseTypes()));
 
-        cut.Find("button[aria-label='Edit Bench Press']").Click();
+        cut.Find("button[aria-label='Editar Bench Press']").Click();
 
         cut.WaitForAssertion(() =>
             cut.FindAll(".hs-routine-exercise-fields").Count.Should().Be(1));
@@ -104,7 +104,7 @@ public class RoutineEditorTests : BlazorTestBase
             .Respond("application/json", System.Text.Json.JsonSerializer.Serialize(saved));
 
         RoutineResource? raised = null;
-        var cut = RenderComponent<RoutineEditor>(parameters => parameters
+        var cut = Render<RoutineEditor>(parameters => parameters
             .Add(p => p.Initial, null)
             .Add(p => p.TargetUserId, TraineeId)
             .Add(p => p.ExerciseTypes, ExerciseTypes())
@@ -113,7 +113,7 @@ public class RoutineEditorTests : BlazorTestBase
         // Give the new routine a name, then save.
         cut.Find(".hs-routine-editor-head input").Input("Push plan");
         cut.FindAll("button").Single(button =>
-            button.TextContent.Contains("Save routine")).Click();
+            button.TextContent.Contains("Guardar rutina")).Click();
 
         cut.WaitForAssertion(() => raised.Should().NotBeNull(), TimeSpan.FromSeconds(5));
         raised!.Name.Should().Be("Push plan");
@@ -141,13 +141,13 @@ public class RoutineEditorTests : BlazorTestBase
                 };
             });
 
-        var cut = RenderComponent<RoutineEditor>(parameters => parameters
+        var cut = Render<RoutineEditor>(parameters => parameters
             .Add(p => p.Initial, existing)
             .Add(p => p.TargetUserId, TraineeId)
             .Add(p => p.ExerciseTypes, ExerciseTypes()));
 
         cut.FindAll("button").Single(button =>
-            button.TextContent.Contains("Save routine")).Click();
+            button.TextContent.Contains("Guardar rutina")).Click();
 
         cut.WaitForAssertion(() => captured[0].Should().NotBeNull(), TimeSpan.FromSeconds(5));
         captured[0]!.Headers.GetValues("If-Match").Single().Should().Be("W/\"v1\"");
@@ -156,15 +156,15 @@ public class RoutineEditorTests : BlazorTestBase
     [Fact]
     public void Editor_Read_Only_Hides_Edit_Actions_But_Keeps_Explanation()
     {
-        var cut = RenderComponent<RoutineEditor>(parameters => parameters
+        var cut = Render<RoutineEditor>(parameters => parameters
             .Add(p => p.Initial, AssignedRoutine(trainerId: "coach-1"))
             .Add(p => p.TargetUserId, TraineeId)
             .Add(p => p.ExerciseTypes, ExerciseTypes())
             .Add(p => p.ReadOnly, true));
 
-        cut.FindAll("button[aria-label^='Edit ']").Should().BeEmpty();
+        cut.FindAll("button[aria-label^='Editar ']").Should().BeEmpty();
         cut.FindAll("button").Should().NotContain(button =>
-            button.TextContent.Contains("Save routine"));
+            button.TextContent.Contains("Guardar rutina"));
         cut.Find(".hs-routine-exercise-note").TextContent
             .Should().Contain("Control the descent");
     }
@@ -176,10 +176,15 @@ public class RoutineEditorTests : BlazorTestBase
             .Respond("application/json", System.Text.Json.JsonSerializer.Serialize(
                 new[] { AssignedRoutine(trainerId: "coach-1") }));
 
-        var cut = RenderComponent<MyRoutines>();
+        var cut = Render<MyRoutines>();
 
+        // FE1 (t_eb7cabd4): the English "Assigned by your coach" chip became
+        // the Spanish signed chip — the pen is aria-hidden and the text is
+        // the sole carrier of the information.
         cut.WaitForAssertion(() =>
-            cut.Markup.Should().Contain("Assigned by your coach"), TimeSpan.FromSeconds(5));
+            cut.Markup.Should().Contain("FIRMADO POR"), TimeSpan.FromSeconds(5));
+        cut.FindAll(".hs-signed-chip-icon").Single()
+            .GetAttribute("aria-hidden").Should().Be("true");
         cut.Find(".hs-routine-exercise-note").TextContent
             .Should().Contain("Control the descent");
     }
@@ -210,11 +215,12 @@ public class RoutineEditorTests : BlazorTestBase
                 };
             });
 
-        var cut = RenderComponent<TraineeRoutineEditor>(parameters => parameters
+        var cut = Render<TraineeRoutineEditor>(parameters => parameters
             .Add(p => p.TraineeId, TraineeId)
             .Add(p => p.RoutineId, RoutineId));
 
         cut.WaitForAssertion(() => routineRequests.Should().NotBeEmpty(), TimeSpan.FromSeconds(5));
+        cut.WaitForState(() => cut.FindAll(".hs-routine-exercise-note").Count > 0);
 
         var requested = routineRequests.Single();
         requested.Should().Contain("traineeId=").And.Contain(TraineeId);
@@ -246,12 +252,12 @@ public class RoutineEditorTests : BlazorTestBase
                 };
             });
 
-        var cut = RenderComponent<RoutineEditor>(parameters => parameters
+        var cut = Render<RoutineEditor>(parameters => parameters
             .Add(p => p.Initial, AssignedRoutine(trainerId: "coach-1"))
             .Add(p => p.TargetUserId, TraineeId)
             .Add(p => p.ExerciseTypes, ExerciseTypes()));
 
-        cut.Find("button[aria-label='Edit Bench Press']").Click();
+        cut.Find("button[aria-label='Editar Bench Press']").Click();
         cut.WaitForAssertion(() =>
             cut.FindAll(".hs-routine-exercise-fields").Count.Should().Be(1));
 
@@ -259,13 +265,13 @@ public class RoutineEditorTests : BlazorTestBase
 
         // A parent re-render (new parameter instance, same Initial reference) must not
         // rebuild the model and throw away what the trainer is typing.
-        cut.SetParametersAndRender(parameters => parameters
+        cut.Render(parameters => parameters
             .Add(p => p.ExerciseTypes, ExerciseTypes()));
 
         cut.FindAll(".hs-routine-exercise-fields").Count.Should().Be(1);
 
         cut.FindAll("button").Single(button =>
-            button.TextContent.Contains("Save routine")).Click();
+            button.TextContent.Contains("Guardar rutina")).Click();
 
         cut.WaitForAssertion(() => payload.Should().NotBeNull(), TimeSpan.FromSeconds(5));
         payload!.Name.Should().Be("Push plan v2");

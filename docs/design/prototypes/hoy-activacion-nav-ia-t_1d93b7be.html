@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<!--
+  Wireframes — Hoy: activación simplificada + IA de navegación (t_1d93b7be)
+  Spec: docs/design/hoy-activacion-nav-ia.md
+  Tokens: healthspan design system v1.1 — enmienda AA (QA t_e9c1673e / FIX-4, decisión Pau t_700714bc)
+  Reglas de contraste: --hs-accent #1E6FFF SOLO no-textual. CTA fondo --hs-accent-cta #1A5ACF
+  (texto blanco 5.60:1). Texto accent --hs-accent-text #4D8CFF. Terciario #78818F solo meta no interactiva.
+  Un frame = una pantalla (móvil 390px / desktop 1024px). Elementos NUEVOS llevan .new-flag.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoy: activación + IA de nav — wireframes t_1d93b7be</title>
+<style>
+:root{
+  --hs-canvas:#0E1116; --hs-card:#161B22; --hs-input:#1F2630; --hs-raised:#283040;
+  --hs-border:#262C36; --hs-accent:#1E6FFF; --hs-accent-cta:#1A5ACF; --hs-accent-text:#4D8CFF;
+  --hs-accent-soft:#14233F; --hs-done:#2FBF71; --hs-pr:#F5B83D; --hs-err:#F1545B; --hs-err-text:#F87077;
+  --hs-t1:#F2F4F8; --hs-t2:#A9B1BE; --hs-t3:#78818F;
+  --hs-radius-card:14px; --hs-radius-chip:8px; --hs-radius-button:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--hs-canvas);color:var(--hs-t1);font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;padding:28px}
+.proto-title{font-size:22px;font-weight:700;margin-bottom:4px}
+.proto-sub{color:var(--hs-t2);font-size:13px;margin-bottom:24px;max-width:760px}
+.proto-sub code{color:var(--hs-accent-text)}
+.proto-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(390px,100%),1fr));gap:24px;align-items:start}
+.desktop-grid{display:grid;grid-template-columns:minmax(0,720px);gap:24px;margin-top:8px}
+.frame{max-width:430px;width:100%;border:1px solid var(--hs-border);border-radius:18px;background:var(--hs-canvas);display:flex;flex-direction:column;overflow:hidden}
+.frame-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:var(--hs-card);border-bottom:1px solid var(--hs-border);padding:10px 14px;color:var(--hs-t2)}
+.frame-body{padding:14px;display:flex;flex-direction:column;gap:12px;min-height:560px}
+.mock-note{color:var(--hs-t3);font-size:11px;text-align:center;padding:6px 0}
+.new-flag{outline:2px dashed var(--hs-accent);outline-offset:3px}
+.note{border-left:2px solid var(--hs-border);padding:6px 10px;color:var(--hs-t2);font-size:12px;border-radius:0 8px 8px 0;background:rgba(22,27,34,.5)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* ---------- componentes mock ---------- */
+.appbar{display:flex;align-items:center;gap:10px;padding:4px 2px}
+.appbar h1{font-size:20px;font-weight:700}
+.appbar .date{color:var(--hs-t2);font-size:13px;margin-left:auto}
+.surface{background:var(--hs-card);border:1px solid var(--hs-border);border-radius:var(--hs-radius-card);padding:14px}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--hs-t3)}
+.surface h3{font-size:16px;font-weight:600;margin:2px 0 2px}
+.surface p{color:var(--hs-t2);font-size:13px}
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:var(--hs-radius-button);font:600 15px/1.2 inherit;color:#fff;background:var(--hs-accent-cta);cursor:pointer}
+.cta.secondary{background:transparent;color:var(--hs-accent-text);border:1px dashed var(--hs-border)}
+.cta.secondary:hover{border-color:var(--hs-accent-text)}
+.ghost-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;background:transparent;border:0;border-radius:var(--hs-radius-button);color:var(--hs-t2);font:500 14px/1.2 inherit;cursor:pointer}
+.ghost-btn:hover{background:var(--hs-input);color:var(--hs-t1)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.streak{display:inline-flex;align-items:center;gap:6px;background:var(--hs-accent-soft);color:var(--hs-accent-text);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.recent-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--hs-card);border:1px solid var(--hs-border);border-radius:12px}
+.recent-item .thumb{width:38px;height:38px;border-radius:9px;background:var(--hs-input);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.recent-item .meta{min-width:0}
+.recent-item .name{font-size:14px;font-weight:600}
+.recent-item .sub{font-size:12px;color:var(--hs-t3)}
+.recent-item .go{margin-left:auto;color:var(--hs-t2);font-size:13px}
+.section-label{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--hs-t3);margin-top:2px}
+/* session bar */
+.session-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--hs-card);border:1px solid var(--hs-border);border-radius:12px;padding:8px 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:var(--hs-radius-chip);border:1px solid var(--hs-border);background:var(--hs-input);color:var(--hs-t2);font:600 13px/1 inherit;cursor:pointer}
+.chip.accent{background:var(--hs-accent-soft);border-color:transparent;color:var(--hs-accent-text)}
+.chip.done{background:rgba(47,191,113,.16);color:var(--hs-done);border-color:transparent}
+button.chip{appearance:none}
+button.chip:hover{border-color:var(--hs-accent-text)}
+button.chip:focus-visible{outline:2px solid var(--hs-accent-text);outline-offset:2px}
+.session-summary{font-size:13px;color:var(--hs-t2);margin-left:auto}
+/* bloques + series */
+.block-card{background:var(--hs-card);border:1px solid var(--hs-border);border-radius:var(--hs-radius-card);overflow:hidden}
+.block-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--hs-border)}
+.block-head .name{font-weight:600;font-size:14px}
+.block-head .badge{font-size:11px;color:var(--hs-t3);background:var(--hs-input);border-radius:999px;padding:3px 8px}
+.ex-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--hs-border)}
+.ex-row:last-child{border-bottom:0}
+.ex-thumb{width:42px;height:42px;border-radius:10px;background:var(--hs-input);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.ex-meta{min-width:0;flex:1}
+.ex-name{font-size:14px;font-weight:600}
+.ex-prev{font-size:12px;color:var(--hs-t3)}
+.sets{display:flex;gap:6px;flex-wrap:wrap}
+.set{font-size:12px;color:var(--hs-t2);background:var(--hs-input);border:1px solid var(--hs-border);border-radius:8px;padding:4px 8px}
+.set.done{color:var(--hs-done);border-color:rgba(47,191,113,.4);background:rgba(47,191,113,.12)}
+.fab{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:0;border-radius:16px;background:var(--hs-accent-cta);color:#fff;font:700 15px/1.2 inherit;margin-top:auto}
+.fab-hint{font-size:11px;color:var(--hs-t3);text-align:center}
+/* sheet */
+.sheet-scrim{background:rgba(14,17,22,.72);border:1px solid var(--hs-border);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.sheet{background:var(--hs-card);border:1px solid var(--hs-border);border-radius:16px 16px 0 0;padding:14px;display:flex;flex-direction:column;gap:14px;margin:-14px -14px -14px}
+.sheet-handle{width:40px;height:4px;border-radius:2px;background:var(--hs-border);margin:0 auto}
+.sheet h3{font-size:16px;font-weight:700}
+.field-label{font-size:12px;font-weight:700;color:var(--hs-t2);letter-spacing:.4px;text-transform:uppercase}
+.chip-group{display:flex;gap:8px;flex-wrap:wrap}
+.input-mock{background:var(--hs-input);border:1px solid var(--hs-border);border-radius:10px;min-height:44px;display:flex;align-items:center;padding:0 12px;color:var(--hs-t3);font-size:14px}
+.sheet-actions{display:flex;gap:10px}
+.sheet-actions .cta{flex:1}
+.sheet-actions .ghost-btn{flex:1;justify-content:center;min-height:48px;border:1px solid var(--hs-border)}
+/* ---------- desktop ---------- */
+.desk{max-width:1040px;width:100%;border:1px solid var(--hs-border);border-radius:18px;overflow:hidden;background:var(--hs-canvas);display:flex;flex-direction:column}
+.desk-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:var(--hs-card);border-bottom:1px solid var(--hs-border);padding:10px 14px;color:var(--hs-t2)}
+.topbar{display:flex;align-items:center;gap:14px;background:var(--hs-card);border-bottom:1px solid var(--hs-border);padding:10px 16px}
+.brand{font-weight:800;font-size:15px;letter-spacing:.2px}
+.sync{font-size:12px;color:var(--hs-t3);display:flex;align-items:center;gap:6px}
+.avatar{margin-left:auto;width:34px;height:34px;border-radius:50%;background:var(--hs-accent-soft);color:var(--hs-accent-text);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;border:1px solid var(--hs-border);cursor:pointer}
+.desk-body{display:flex;min-height:560px}
+.sidebar{width:248px;flex:none;border-right:1px solid var(--hs-border);background:var(--hs-card);padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+.side-cta{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;border-radius:var(--hs-radius-button);background:var(--hs-accent-cta);color:#fff;font:700 14px/1.2 inherit;cursor:pointer;margin-bottom:10px}
+.navitem{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 12px;border-radius:10px;color:var(--hs-t2);font:500 14px/1.2 inherit;text-decoration:none;cursor:pointer}
+.navitem:hover{background:var(--hs-input);color:var(--hs-t1)}
+.navitem.active{background:var(--hs-accent-soft);color:var(--hs-accent-text);font-weight:700}
+.navitem .ico{width:18px;text-align:center;flex:none}
+.navgroup-head{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 12px;border-radius:10px;color:var(--hs-t2);font:500 14px/1.2 inherit;cursor:pointer}
+.navgroup-head:hover{background:var(--hs-input);color:var(--hs-t1)}
+.navgroup-head .caret{margin-left:auto;font-size:11px;color:var(--hs-t3)}
+.navsub{padding-left:14px;display:flex;flex-direction:column;gap:2px}
+.navsub .navitem{min-height:38px;font-size:13.5px}
+.domain{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--hs-t3);padding:10px 12px 4px}
+.desk-main{flex:1;min-width:0;padding:20px;display:flex;flex-direction:column;gap:12px}
+.desk-main h2{font-size:19px;font-weight:700}
+.skeleton{background:var(--hs-card);border:1px dashed var(--hs-border);border-radius:var(--hs-radius-card);flex:1;min-height:120px;display:flex;align-items:center;justify-content:center;color:var(--hs-t3);font-size:13px}
+.acct-menu{position:relative}
+.acct-pop{background:var(--hs-card);border:1px solid var(--hs-border);border-radius:12px;padding:6px;min-width:220px;display:flex;flex-direction:column;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.acct-item{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:8px;color:var(--hs-t2);font:500 14px/1.2 inherit;cursor:pointer}
+.acct-item:hover{background:var(--hs-input);color:var(--hs-t1)}
+.acct-sep{height:1px;background:var(--hs-border);margin:4px 6px}
+.acct-note{font-size:11px;color:var(--hs-t3);padding:6px 10px}
+h2.section-h{font-size:17px;font-weight:700;margin:34px 0 14px}
+</style>
+</head>
+<body>
+
+<p class="proto-title">Hoy: activación-first + IA de navegación — wireframes</p>
+<p class="proto-sub">Card <code>t_1d93b7be</code> · spec <code>docs/design/hoy-activacion-nav-ia.md</code> · tokens v1.1 enmienda AA. Los elementos con borde discontinuo azul son <b>nuevos</b>; el resto replica el estado actual de <code>origin/main</code> (2592b83) que se conserva.</p>
+
+<div class="proto-grid">
+
+<!-- ============ A. ACTIVACIÓN · PLAN GUIADO (existente, se conserva) ============ -->
+<section class="frame">
+  <div class="frame-label">A · Hoy — Activación · plan guiado (existente)</div>
+  <div class="frame-body">
+    <div class="appbar"><h1>Hoy</h1><span class="date">lunes 14 dic</span></div>
+    <div class="surface">
+      <div class="eyebrow">Tu plan de hoy</div>
+      <h3>🏋️ Fuerza · Hipertrofia</h3>
+      <p>Listo para empezar. Te espera tu sesión guiada.</p>
+      <div style="margin-top:12px"><button class="cta">▶ Empezar sesión de hoy</button></div>
+    </div>
+    <div class="row">
+      <button class="ghost-btn">↻ Repetir «Full body»</button>
+      <span class="streak">🔥 4 días</span>
+    </div>
+    <div class="section-label">Últimas sesiones</div>
+    <div class="recent-item"><div class="thumb">🏋️</div><div class="meta"><div class="name">Full body</div><div class="sub">ayer · 45 min · 6 ejercicios</div></div><span class="go">›</span></div>
+    <div class="recent-item"><div class="thumb">🏃</div><div class="meta"><div class="name">Cardio suave</div><div class="sub">sáb · 30 min</div></div><span class="go">›</span></div>
+    <div class="note">Se conserva tal cual (ActivationCard anclado por <code>GuidedEntryUiTests</code>). Debajo: ↻ Repetir (duplica y aterriza en registro editable, sin wizard), racha discreta y las 2 últimas sesiones — ya cumplen §5.1.</div>
+  </div>
+</section>
+
+<!-- ============ B. ACTIVACIÓN · SIN PLAN (NUEVO CTA manual) ============ -->
+<section class="frame">
+  <div class="frame-label">B · Hoy — Activación · sin plan hoy <span class="new-flag" style="padding:2px 6px;border-radius:6px">NUEVO</span></div>
+  <div class="frame-body">
+    <div class="appbar"><h1>Hoy</h1><span class="date">lunes 14 dic</span></div>
+    <div class="surface new-flag" style="border-color:var(--hs-accent)">
+      <div class="eyebrow">Sin plan para hoy</div>
+      <h3>¿Entrenamos?</h3>
+      <p>Registra tus series sobre la marcha; puedes añadir ejercicios durante la sesión.</p>
+      <div style="margin-top:12px"><button class="cta new-flag" style="border-radius:12px">▶ Empezar entreno</button></div>
+    </div>
+    <div class="row">
+      <button class="ghost-btn">↻ Repetir «Full body»</button>
+      <span class="streak">🔥 4 días</span>
+    </div>
+    <div class="section-label">Últimas sesiones</div>
+    <div class="recent-item"><div class="thumb">🏋️</div><div class="meta"><div class="name">Full body</div><div class="sub">ayer · 45 min · 6 ejercicios</div></div><span class="go">›</span></div>
+    <div class="recent-item"><div class="thumb">🏃</div><div class="meta"><div class="name">Cardio suave</div><div class="sub">sáb · 30 min</div></div><span class="go">›</span></div>
+    <div class="note"><b>El CTA manual reutiliza <code>StartWorkout()</code></b> (POST /Workouts/today, sesión vacía, sin wizard) — mismo camino que el FAB <code>?start=1</code>. Antes, en este estado la pantalla <b>no tenía acción principal</b> (gap A de la spec). Y el formulario «Añadir ejercicio» <b>ya no se pinta aquí</b> (hoy se pinta siempre, fuera de las ramas @if — gap B).</div>
+  </div>
+</section>
+
+<!-- ============ C. ACTIVACIÓN · HOY COMPLETADO (existente) ============ -->
+<section class="frame">
+  <div class="frame-label">C · Hoy — Activación · completado (existente)</div>
+  <div class="frame-body">
+    <div class="appbar"><h1>Hoy</h1><span class="date">lunes 14 dic</span></div>
+    <div class="surface" style="border-color:rgba(47,191,113,.4)">
+      <div class="eyebrow" style="color:var(--hs-done)">Completado</div>
+      <h3>✅ Entreno de hoy terminado</h3>
+      <p>Full body · 45 min · 6 ejercicios. ¡Buen trabajo!</p>
+    </div>
+    <div class="row">
+      <button class="ghost-btn">↻ Repetir «Full body»</button>
+      <span class="streak">🔥 5 días</span>
+    </div>
+    <div class="section-label">Últimas sesiones</div>
+    <div class="recent-item"><div class="thumb">🏋️</div><div class="meta"><div class="name">Full body</div><div class="sub">hoy · 45 min</div></div><span class="go">›</span></div>
+    <div class="recent-item"><div class="thumb">🏃</div><div class="meta"><div class="name">Cardio suave</div><div class="sub">sáb · 30 min</div></div><span class="go">›</span></div>
+    <div class="note">CompletedCard se conserva. Con «Repetir» disponible por si quiere hacer una segunda sesión el mismo día (el selector de sesión solo aparece con ≥2 sesiones — raro, se queda).</div>
+  </div>
+</section>
+
+<!-- ============ D. EN CURSO · LOG-FIRST (después de limpieza) ============ -->
+<section class="frame">
+  <div class="frame-label">D · Hoy — En curso · log-first (frame D/E del spec)</div>
+  <div class="frame-body">
+    <div class="appbar"><h1>Hoy</h1><span class="date">lunes 14 dic</span></div>
+    <div class="session-bar">
+      <button class="chip accent new-flag" aria-label="Editar objetivo del entreno">🎯 Fuerza · Hipertrofia ✎</button>
+      <span class="session-summary">3/5 ejercicios · 9 series</span>
+      <button class="chip" aria-label="Añadir bloque">Bloque</button>
+    </div>
+    <div class="block-card">
+      <div class="block-head"><span class="name">Bloque 1 · Fuerza</span><span class="badge">3 ejercicios</span></div>
+      <div class="ex-row">
+        <div class="ex-thumb">🏋️</div>
+        <div class="ex-meta"><div class="ex-name">Press banca</div><div class="ex-prev">Anterior: 3×8 @ 60 kg</div></div>
+        <div class="sets"><span class="set done">80✓</span><span class="set done">80✓</span><span class="set">80</span></div>
+      </div>
+      <div class="ex-row">
+        <div class="ex-thumb">🏋️</div>
+        <div class="ex-meta"><div class="ex-name">Sentadilla</div><div class="ex-prev">Anterior: 3×10 @ 90 kg</div></div>
+        <div class="sets"><span class="set done">100✓</span><span class="set">100</span></div>
+      </div>
+      <div class="ex-row">
+        <div class="ex-thumb">🏋️</div>
+        <div class="ex-meta"><div class="ex-name">Peso muerto rumano</div><div class="ex-prev">Anterior: 3×10 @ 70 kg</div></div>
+        <div class="sets"><span class="set">70</span></div>
+      </div>
+    </div>
+    <button class="cta secondary new-flag">＋ Añadir ejercicio</button>
+    <button class="fab">■ Finalizar entreno</button>
+    <div class="note"><b>Se quita de siempre-visible</b>: las 3 filas de chips de intención (modalidad / objetivo principal / secundarios) y el botón «También entrenas para» — la intención vive en el chip de la session bar, ahora clicable (✎ → sheet, frame E). <b>El formulario «Añadir ejercicio» inline de abajo desaparece</b> → botón full-width que abre el sheet (frame F). El creador de bloques se queda detrás del toggle «Bloque» (ya era opt-in). Log-first: lo que ocupa la pantalla son bloques y series.</div>
+  </div>
+</section>
+
+<!-- ============ E. SHEET OBJETIVO ============ -->
+<section class="frame">
+  <div class="frame-label">E · Sheet — Objetivo del entreno <span class="new-flag" style="padding:2px 6px;border-radius:6px">NUEVO</span></div>
+  <div class="frame-body" style="background:rgba(14,17,22,.55)">
+    <div class="sheet new-flag">
+      <div class="sheet-handle"></div>
+      <h3>Objetivo del entreno</h3>
+      <div>
+        <div class="field-label">Modalidad</div>
+        <div class="chip-group" role="group" aria-label="Modalidad">
+          <button class="chip accent" aria-pressed="true">Fuerza</button>
+          <button class="chip" aria-pressed="false">Cardio</button>
+          <button class="chip" aria-pressed="false">Movilidad</button>
+          <button class="chip" aria-pressed="false">Otro</button>
+        </div>
+      </div>
+      <div>
+        <div class="field-label">Objetivo principal</div>
+        <div class="chip-group" role="group" aria-label="Objetivo principal">
+          <button class="chip accent" aria-pressed="true">Hipertrofia</button>
+          <button class="chip" aria-pressed="false">Fuerza máx</button>
+          <button class="chip" aria-pressed="false">Resistencia</button>
+          <button class="chip" aria-pressed="false">Salud general</button>
+        </div>
+      </div>
+      <div>
+        <div class="field-label">También para</div>
+        <div class="chip-group" role="group" aria-label="Objetivos secundarios">
+          <button class="chip done" aria-pressed="true">Pierda peso</button>
+          <button class="chip" aria-pressed="false">Mejore movilidad</button>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button class="ghost-btn">Cancelar</button>
+        <button class="cta">Guardar</button>
+      </div>
+    </div>
+    <div class="note">Reutiliza <code>IntentChipClass</code>, <code>SetIntentAsync</code> y <code>ToggleSecondaryGoalAsync</code> tal cual — solo cambia el contenedor (de fila inline a sheet). Chips ≥44px táctil, <code>aria-pressed</code>, focus-visible con <code>--hs-accent-text</code>.</div>
+  </div>
+</section>
+
+<!-- ============ F. SHEET AÑADIR EJERCICIO ============ -->
+<section class="frame">
+  <div class="frame-label">F · Sheet — Añadir ejercicio <span class="new-flag" style="padding:2px 6px;border-radius:6px">NUEVO</span></div>
+  <div class="frame-body" style="background:rgba(14,17,22,.55)">
+    <div class="sheet new-flag">
+      <div class="sheet-handle"></div>
+      <h3>Añadir ejercicio</h3>
+      <div class="input-mock">🔍 Buscar ejercicio…</div>
+      <div>
+        <div class="field-label">Recientes</div>
+        <div class="chip-group">
+          <button class="chip">🏋️ Press banca</button>
+          <button class="chip">🏋️ Sentadilla</button>
+          <button class="chip">🧘 Plancha</button>
+        </div>
+      </div>
+      <div class="input-mock">Series · repeticiones · peso</div>
+      <div class="sheet-actions">
+        <button class="ghost-btn">Cancelar</button>
+        <button class="cta">Añadir</button>
+      </div>
+    </div>
+    <div class="note">El <b>ExerciseCreationForm existente</b> (mismos parámetros, incluido <code>WorkoutIdResolver</code> y <code>OnSessionUpdated</code>) dentro de un MudDialog/sheet. El alert de error del catálogo (con su «Reintentar») se mueve aquí dentro. Así el formulario deja de pintarse en activación y en resumen (gap B).</div>
+  </div>
+</section>
+
+</div>
+
+<h2 class="section-h">Desktop ≥1000px — IA de navegación (§4)</h2>
+
+<div class="desktop-grid">
+
+<!-- ============ G. SIDEBAR ============ -->
+<section class="desk">
+  <div class="desk-label">G · Sidebar desktop — 4 primarios + CTA + «Más» (frame G)</div>
+  <div class="desk-body">
+    <nav class="sidebar" aria-label="Navegación principal">
+      <button class="side-cta">＋ Registrar entreno</button>
+      <a class="navitem active" href="#"><span class="ico">◉</span> Hoy</a>
+      <a class="navitem" href="#"><span class="ico">🕘</span> Historial</a>
+      <a class="navitem" href="#"><span class="ico">📈</span> Insights</a>
+      <a class="navitem" href="#"><span class="ico">📚</span> Biblioteca</a>
+      <div class="navgroup-head new-flag" style="margin-top:6px;border-top:1px solid var(--hs-border);border-radius:0 0 10px 10px;padding-top:10px"><span class="ico">▦</span> Más <span class="caret">▾</span></div>
+      <div class="navsub">
+        <div class="domain">Salud</div>
+        <a class="navitem" href="#">Resumen de salud</a>
+        <a class="navitem" href="#">Análisis de sangre</a>
+        <a class="navitem" href="#">Biomarcadores</a>
+        <a class="navitem" href="#">Valoraciones</a>
+        <div class="domain">Entrenamiento</div>
+        <a class="navitem" href="#">Mis rutinas</a>
+        <div class="domain">Bienestar</div>
+        <a class="navitem" href="#">Registrar actividad</a>
+        <a class="navitem" href="#">Historial de bienestar</a>
+        <div class="domain">Coaching</div>
+        <a class="navitem" href="#">Trainees <span style="font-size:11px;color:var(--hs-t3)">(solo trainer)</span></a>
+      </div>
+    </nav>
+    <div class="desk-main">
+      <h2>Hoy</h2>
+      <div class="skeleton">contenido de la pantalla (frames A–F)</div>
+    </div>
+  </div>
+  <div class="frame-body" style="min-height:0;padding:12px 14px">
+    <div class="note"><b>4 primarios en el orden de §4</b> (Hoy · Historial · [CTA] · Insights · Biblioteca — el CTA «Registrar entreno» es el análogo desktop del FAB móvil, anclado arriba = posición primaria). <b>«Más» colapsado por defecto</b> agrupa los destinos fuera del bucle diario, de dominio específico o con gating de rol. «Historial» primario = entrenamiento; el de bienestar se desambigua como «Historial de bienestar» y baja a «Más» (dedupe §2.4). El CTA es context-aware: con sesión activa dice «Finalizar entreno».</div>
+  </div>
+</section>
+
+<!-- ============ H. TOP BAR + ACCOUNT MENU ============ -->
+<section class="desk">
+  <div class="desk-label">H · Top bar — account menu reducido (frame H)</div>
+  <div class="topbar">
+    <span class="brand">HEALTHSPAN</span>
+    <span class="sync">● Sincronizado</span>
+    <span class="acct-menu">
+      <span class="avatar" style="margin-left:0">JP</span>
+      <div class="acct-pop new-flag" style="position:absolute;right:16px;top:52px;z-index:5">
+        <div class="acct-item">👤 Mi perfil</div>
+        <div class="acct-item">⭐ Premium</div>
+        <div class="acct-item">⚙️ Ajustes</div>
+        <div class="acct-sep"></div>
+        <div class="acct-item">↩ Cerrar sesión</div>
+        <div class="acct-note">Fuera de aquí: los 4 links de Salud y Trainees — ahora viven solo en el sidebar (§4: nunca dos sistemas de navegación simultáneos).</div>
+      </div>
+    </span>
+  </div>
+  <div class="desk-body">
+    <div class="desk-main" style="padding:24px">
+      <h2 style="color:var(--hs-t2)">…</h2>
+      <div class="skeleton">la account menu queda como menú de <b>usuario</b> (alcance de cuenta), no como navegación de destinos. Los destinos de Salud/Coaching se ven en un solo lugar: el sidebar. aria-label del avatar: «Cuenta».</div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<p class="mock-note" style="margin-top:26px">Wireframes t_1d93b7be · tokens v1.1 (enmienda AA) · los copy ES nuevos están en la spec §1.4; el paso ES completo es la card 2.</p>
+
+</body>
+</html>

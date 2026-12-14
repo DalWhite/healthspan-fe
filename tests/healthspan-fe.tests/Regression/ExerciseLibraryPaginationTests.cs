@@ -34,14 +34,14 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
         ConfigureLargeCatalog();
 
         var stopwatch = Stopwatch.StartNew();
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         cut.WaitForAssertion(
             () => cut.FindAll(".exercise-card").Should().HaveCount(PageSize),
             timeout: TimeSpan.FromSeconds(30));
         stopwatch.Stop();
 
         // The whole catalog is still known to the user: the count names all 715 matches.
-        cut.Markup.Should().Contain($"Showing 1\u2013{PageSize} of {MainCount} exercises");
+        cut.Markup.Should().Contain($"Mostrando 1\u2013{PageSize} de {MainCount} ejercicios");
 
         // Acceptance: initial render must not freeze the page. In the WASM build the same
         // render pass took ~30s before this change (measured in the browser).
@@ -52,7 +52,7 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
     public void LargeLibrary_CardImages_AreLazyLoaded_NotEagerBackgrounds()
     {
         ConfigureLargeCatalog();
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         cut.WaitForAssertion(
             () => cut.FindAll(".exercise-card").Should().HaveCount(PageSize),
             timeout: TimeSpan.FromSeconds(30));
@@ -74,7 +74,7 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
     public void Paging_NextPage_Replaces_The_Rendered_Slice()
     {
         ConfigureLargeCatalog();
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         cut.WaitForAssertion(
             () => cut.FindAll(".exercise-card").Should().HaveCount(PageSize),
             timeout: TimeSpan.FromSeconds(30));
@@ -84,7 +84,7 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
         cut.WaitForAssertion(() =>
         {
             cut.FindAll(".exercise-card").Should().HaveCount(PageSize);
-            cut.Markup.Should().Contain($"Showing {PageSize + 1}\u2013{PageSize * 2} of {MainCount} exercises");
+            cut.Markup.Should().Contain($"Mostrando {PageSize + 1}\u2013{PageSize * 2} de {MainCount} ejercicios");
             cut.Find(".hs-et-card-title").TextContent.Trim().Should().Be("Exercise 041");
         }, timeout: TimeSpan.FromSeconds(10));
 
@@ -98,7 +98,7 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
         ConfigureLargeCatalog();
         var appState = Services.GetRequiredService<AppStateService>();
 
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         cut.WaitForAssertion(
             () => cut.FindAll(".exercise-card").Should().HaveCount(PageSize),
             timeout: TimeSpan.FromSeconds(30));
@@ -110,11 +110,11 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
 
         // Landing back from an exercise detail page must return to the page the user was on,
         // not to the top of the catalog.
-        var restored = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var restored = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         restored.WaitForAssertion(() =>
         {
             restored.Find(".hs-et-card-title").TextContent.Trim().Should().Be("Exercise 081");
-            restored.Markup.Should().Contain($"Showing 81\u2013120 of {MainCount} exercises");
+            restored.Markup.Should().Contain($"Mostrando 81\u2013120 de {MainCount} ejercicios");
         }, timeout: TimeSpan.FromSeconds(10));
     }
 
@@ -122,21 +122,21 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
     public void Search_Resets_To_First_Page_And_Filters_The_Full_Catalog()
     {
         ConfigureLargeCatalog();
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         cut.WaitForAssertion(
             () => cut.FindAll(".exercise-card").Should().HaveCount(PageSize),
             timeout: TimeSpan.FromSeconds(30));
         ClickPage(cut, "4");
 
         var search = cut.WaitForElement(
-            "input[placeholder='Search exercises, variations, or tags...']");
+            "input[placeholder='Busca ejercicios, variaciones o etiquetas...']");
         search.Input("Exercise 04");
 
         cut.WaitForAssertion(() =>
         {
             cut.FindAll(".exercise-card").Should().HaveCount(10);
             cut.Find(".hs-et-card-title").TextContent.Trim().Should().Be("Exercise 040");
-            cut.Markup.Should().Contain("10 exercises");
+            cut.Markup.Should().Contain("10 ejercicios");
             cut.FindAll(".mud-pagination").Should().BeEmpty();
         }, timeout: TimeSpan.FromSeconds(10));
     }
@@ -167,7 +167,7 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
         cut.WaitForAssertion(() =>
         {
             cut.FindAll(".exercise-card").Should().HaveCount(PageSize);
-            cut.Markup.Should().Contain($"Showing 1\u2013{PageSize} of 357 exercises");
+            cut.Markup.Should().Contain($"Mostrando 1\u2013{PageSize} de 357 ejercicios");
             cut.Find(".hs-et-card-title").TextContent.Trim().Should().Be("Exercise 002");
         }, timeout: TimeSpan.FromSeconds(10));
     }
@@ -190,26 +190,30 @@ public class ExerciseLibraryPaginationTests : BlazorTestBase
             ]
             """);
 
-        var cut = RenderComponent<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
+        var cut = Render<healthspan_fe_wasm_pwa.Pages.ExerciseTypes.ExerciseTypes>();
         cut.WaitForAssertion(
             () => cut.FindAll(".exercise-card").Should().HaveCount(1),
             timeout: TimeSpan.FromSeconds(10));
 
         cut.FindAll(".mud-pagination").Should().BeEmpty();
-        cut.Markup.Should().Contain("1 exercise");
+        cut.Markup.Should().Contain("1 ejercicio");
     }
 
-    private void ClickPage(IRenderedFragment renderer, string pageNumber)
+    private void ClickPage<TComponent>(IRenderedComponent<TComponent> renderer, string pageNumber)
+        where TComponent : Microsoft.AspNetCore.Components.IComponent
     {
         renderer.WaitForElements($"button[aria-label='Page {pageNumber}']", TimeSpan.FromSeconds(10));
         renderer.Find($"button[aria-label='Page {pageNumber}']").Click();
     }
 
-    private void SelectEquipment(IRenderedFragment renderer, string option)
+    private void SelectEquipment<TComponent>(IRenderedComponent<TComponent> renderer, string option)
+        where TComponent : Microsoft.AspNetCore.Components.IComponent
     {
         renderer.WaitForElements("div.mud-input-control.mud-select", TimeSpan.FromSeconds(10));
         var equipmentSelect = renderer.FindAll("div.mud-input-control.mud-select")[1];
-        equipmentSelect.Click();
+        // MudBlazor 9: the select control opens its popover on onmousedown, not onclick
+        // (a raw Click() raises MissingEventHandlerException).
+        equipmentSelect.MouseDown();
 
         renderer.WaitForAssertion(
             () => renderer.FindAll(".mud-list-item").Should().NotBeEmpty(),

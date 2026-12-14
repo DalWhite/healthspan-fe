@@ -11,9 +11,19 @@
   /* Accent as TEXT needs the lightened ink: raw #1E6FFF on an accent wash is
      3.3:1, below AA for the 11.5px chip labels (DESIGN.md §6). */
   --hs-accent-ink: color-mix(in srgb, var(--hs-accent) 45%, #FFFFFF);
+  /* Guided session v1.1 (handoff §5, D1 — literal hex). */
+  --hs-accent-cta: #1A5ACF;   /* CTA background, white text: 6.16:1 */
+  --hs-accent-text: #4D8CFF;  /* accent text/icon over card/canvas: 5.36-5.86:1 */
   --hs-done: #2FBF71;
   --hs-pr: #F5B83D;
   --hs-err: #F1545B;
+  /* Guided-session motion tokens (handoff §4). */
+  --hs-t-pop: 120ms;
+  --hs-t-slide: 220ms;
+  --hs-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --hs-ease-slide: cubic-bezier(0.2, 0, 0, 1);
+  /* RestRing track (fallback for the conic-gradient ring). */
+  --hs-track: #2A313A;
   --hs-t1: #F2F4F8;
   --hs-t2: #A9B1BE;
   --hs-t3: #78818F;
@@ -170,11 +180,11 @@ button:focus-visible,
 }
 
 /* Numeric steppers are a fine-pointer affordance: two 20px buttons stacked inside
-   a 44px field can never each reach 44px. On touch, the field itself is the target. */
-@media (pointer: coarse) {
-  .mud-input-control.mud-input-number-control .mud-input-numeric-spin {
-    display: none;
-  }
+   a 44px field can never each reach 24px (WCAG 2.2 SC 2.5.8), let alone 44px.
+   They are hidden for every pointer type: the field itself is the target and the
+   value stays editable by typing or with ArrowUp/ArrowDown. */
+.mud-input-control.mud-input-number-control .mud-input-numeric-spin {
+  display: none;
 }
 
 /* ── Application shell and shared page primitives ───────────────────────── */
@@ -2113,6 +2123,87 @@ a.hs-exercise-history-row:hover {
   animation: heartbeat 1s ease-in-out infinite;
 }
 
+/* ── Splash de arranque WASM (t_70bfccd8): estado visible en español ── */
+/* Static pre-boot canvas: the dark canvas is normally painted by MudLayout;
+   the static splash must not render light tokens on the browser's white. */
+html, body { background-color: var(--hs-canvas); color: var(--hs-t1); }
+.hs-boot {
+  position: absolute;
+  top: 30vh;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--hs-font-family);
+  color: var(--hs-t1);
+}
+.hs-boot-title {
+  margin: 16px 0 4px;
+  font-size: var(--hs-font-size-lg);
+  font-weight: 600;
+  color: var(--hs-t1);
+}
+.hs-boot-hint {
+  margin: 0;
+  font-size: var(--hs-font-size-sm);
+  color: var(--hs-t2);
+}
+.hs-boot-bar {
+  position: relative;
+  width: 160px;
+  height: 4px;
+  margin: 18px auto 0;
+  border-radius: 999px;
+  background: var(--hs-raised);
+  overflow: hidden;
+}
+.hs-boot-bar > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--hs-accent);
+  animation: hs-boot-slide 1.2s ease-in-out infinite;
+}
+@keyframes hs-boot-slide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(370%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #loadingAnimation img, #slowLoadingAnimation img { animation: none; }
+  .hs-boot-bar > span { animation: none; width: 100%; }
+}
+
+/* ── Blazor error-ui localizado, oculto hasta el error (t_70bfccd8) ── */
+#blazor-error-ui {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  padding: var(--hs-space-3) var(--hs-space-5) var(--hs-space-3) var(--hs-space-4);
+  background: var(--hs-card);
+  border-top: 2px solid var(--hs-err);
+  color: var(--hs-t1);
+  font-family: var(--hs-font-family);
+  align-items: center;
+  gap: var(--hs-space-3);
+}
+#blazor-error-ui .reload {
+  color: var(--hs-accent-ink);
+  font-weight: 600;
+  text-decoration: underline;
+}
+#blazor-error-ui .dismiss {
+  cursor: pointer;
+  position: absolute;
+  right: var(--hs-space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--hs-t3);
+}
+
 @keyframes slow-heartbeat {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.1); }
@@ -2272,6 +2363,81 @@ a.hs-exercise-history-row:hover {
 
 .google-button:hover {
   border-color: var(--hs-color-muted);
+}
+
+/* ── Unauthenticated journey (docs/design/unauth-redirect-state.md) ────── */
+
+/* D1 bridge: the protected destination never shows an empty screen while the
+   auth-check resolves. Card surface, max 420px, centered. */
+.hs-unauth-bridge {
+  max-width: 420px;
+  margin: 30vh auto 0;
+  padding: var(--hs-space-6) var(--hs-space-5);
+  background-color: var(--hs-card);
+  border: 1px solid var(--hs-border);
+  border-radius: var(--hs-radius-card);
+  color: var(--hs-t1);
+}
+
+/* D2 context chip: names the destination the login protects. */
+.hs-chip-protected {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hs-space-2);
+  padding: 6px 12px;
+  border: 1px solid var(--hs-border);
+  border-radius: 999px;
+  background: var(--hs-input);
+  color: var(--hs-t2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin-bottom: var(--hs-space-3);
+}
+
+/* D5 expired-session notice sits under the chip. */
+.hs-login-expired {
+  margin-bottom: var(--hs-space-4);
+}
+
+/* D2 value line: what is protected and why. */
+.hs-login-value {
+  color: var(--hs-t2);
+  margin-bottom: var(--hs-space-5);
+  line-height: 1.5;
+}
+
+/* D2 separator under the Google-first CTA. */
+.hs-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--hs-space-3);
+  color: var(--hs-t3);
+  font-size: 0.8125rem;
+  margin: var(--hs-space-4) 0 var(--hs-space-2);
+}
+
+.hs-divider::before,
+.hs-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--hs-border);
+}
+
+/* Login-first Google CTA (spec token: single accent, full width). */
+.hs-google-primary {
+  min-height: var(--hs-touch-target, 44px);
+  font-weight: 700;
+}
+
+/* D3 register payoff panel: ≤2 taps back to the destination. */
+.hs-register-success {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-2);
+}
+
+.hs-register-success .mud-button-root {
+  min-height: var(--hs-touch-target, 44px);
 }
 
 /* Error Message Styling */
@@ -5463,6 +5629,8 @@ button.hs-health-overview-card {
 .hs-sync-pending { color: var(--hs-pr); }
 .hs-sync-syncing { color: var(--hs-accent); }
 .hs-sync-ok { color: var(--hs-done); }
+/* PROBLEMA chip (handoff §5): #F87077 over the 16% wash of --hs-err = 5.18:1. */
+.hs-sync-problem { color: #F87077; background: #39242B; padding: 2px 8px; border-radius: var(--hs-radius-chip); }
 
 @media (max-width: 600px) {
   .hs-sync-status span span { display: none; }
@@ -5700,6 +5868,107 @@ button.hs-health-overview-card {
 .hs-cta-secondary:focus-visible {
   outline: 2px solid var(--hs-accent);
   outline-offset: 2px;
+}
+
+/* ── Guided session entry (FE1 t_eb7cabd4 — hi-fi frames A/B/I) ─────────── */
+
+.hs-guided-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-3);
+  padding: var(--hs-space-4);
+  background: var(--hs-card);
+  border: 1px solid var(--hs-border);
+  border-radius: var(--hs-radius-card);
+}
+
+.hs-guided-loading {
+  color: var(--hs-t2);
+  font-size: var(--hs-font-size-sm);
+}
+
+.hs-guided-thumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--hs-space-2);
+}
+
+.hs-guided-thumb {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--hs-border);
+  border-radius: var(--hs-radius-sm);
+  object-fit: cover;
+  background: var(--hs-input);
+}
+
+/* Hairline placeholder while the catalog (ImageRoute) is still loading. */
+.hs-guided-thumb-placeholder {
+  border-style: dashed;
+}
+
+.hs-guided-thumb-more {
+  color: var(--hs-t2);
+  font-size: var(--hs-font-size-sm);
+  font-weight: 700;
+}
+
+.hs-guided-title {
+  margin: 0;
+  color: var(--hs-t1);
+  font-size: var(--hs-font-size-lg);
+  font-weight: 700;
+  line-height: var(--hs-line-height-compact);
+}
+
+/* Meta/copy stay on --hs-t2 (AA); tertiary is reserved for non-interactive
+   meta elsewhere (handoff §5). */
+.hs-guided-meta,
+.hs-guided-copy {
+  margin: 0;
+  color: var(--hs-t2);
+  font-size: var(--hs-font-size-sm);
+  line-height: var(--hs-line-height-body);
+}
+
+.hs-guided-error {
+  color: var(--hs-err);
+}
+
+/* Signed chip: the pen is decorative (aria-hidden), text always carries it. */
+.hs-signed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: var(--hs-radius-chip);
+  background: var(--hs-accent-soft);
+  color: var(--hs-accent-text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.hs-signed-chip-icon {
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* CTA v1.1: #1A5ACF with white text = 6.16:1 (handoff §5). */
+.hs-cta-guided {
+  background: var(--hs-accent-cta);
+  color: #fff;
+}
+
+.hs-cta-guided:focus-visible {
+  outline: 2px solid var(--hs-t1);
+  outline-offset: 2px;
+}
+
+.hs-routine-start {
+  margin-top: var(--hs-space-3);
 }
 
 .hs-micro-label {
@@ -7376,3 +7645,911 @@ button.hs-health-overview-card {
 .hs-results-skeleton-line{height:37px}
 @keyframes hs-results-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){ .hs-results-skeleton::after{animation:none} }
+/* ============================================================
+   Guided session — /training/session (FE2, t_625ea032)
+   Tokens: --hs-* v1.1. Motion tokens §4: pop 120ms, slide 220ms,
+   ring linear; everything neutralized under prefers-reduced-motion.
+   ============================================================ */
+
+/* Offline banner — never blocks, always visible when disconnected. */
+.gs-offline-banner {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    padding: 0.5rem 1rem;
+    text-align: center;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--hs-pr);
+    background: color-mix(in srgb, var(--hs-pr) 14%, var(--hs-card));
+    border-bottom: 1px solid color-mix(in srgb, var(--hs-pr) 35%, transparent);
+}
+
+/* Pending-sync chip (session header): shown while ops wait in the offline queue. */
+.gs-chip-pending {
+    display: inline-block;
+    margin: 0.5rem 1rem 0;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--hs-pr);
+    background: color-mix(in srgb, var(--hs-pr) 16%, var(--hs-card));
+    border: 1px solid color-mix(in srgb, var(--hs-pr) 45%, transparent);
+    border-radius: var(--hs-radius-chip);
+}
+
+/* Loading / empty / error states. */
+.gs-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    min-height: 60vh;
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--hs-t2);
+}
+
+.gs-state-copy {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.gs-state-sub {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--hs-t3);
+    max-width: 32ch;
+}
+
+.gs-state-error .gs-state-copy {
+    color: var(--hs-err);
+}
+
+.gs-spinner {
+    width: 22px;
+    height: 22px;
+    border: 3px solid var(--hs-raised);
+    border-top-color: var(--hs-accent);
+    border-radius: 50%;
+    animation: gs-spin 0.9s linear infinite;
+}
+
+@keyframes gs-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Header + progress segments (frame D). */
+.gs-head {
+    padding: 0.75rem 1rem 0.25rem;
+}
+
+.gs-title {
+    margin: 0.5rem 0 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--hs-t1);
+}
+
+.gs-segbar {
+    display: flex;
+    gap: 4px;
+    height: 6px;
+}
+
+.gs-seg {
+    flex: 1;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--hs-raised);
+    overflow: hidden;
+}
+
+.gs-seg-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--hs-accent);
+    transition: width var(--hs-t-slide) var(--hs-ease-slide);
+}
+
+.gs-seg-done .gs-seg-fill {
+    background: var(--hs-done);
+}
+
+/* Slot list (frame D). */
+.gs-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0.75rem 1rem 7rem;
+}
+
+.gs-slots {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+}
+
+.gs-slot {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--hs-border);
+    border-radius: 12px;
+    background: var(--hs-card);
+}
+
+.gs-slot-active {
+    border-color: var(--hs-accent);
+    background: color-mix(in srgb, var(--hs-accent) 8%, var(--hs-card));
+}
+
+.gs-slot-done {
+    opacity: 0.75;
+}
+
+.gs-slot-thumb {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 52px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: var(--hs-raised);
+}
+
+.gs-slot-thumb-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--hs-t3);
+    font-size: 0.75rem;
+}
+
+.gs-slot-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.gs-slot-name {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--hs-t1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gs-slot-meta {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--hs-t2);
+}
+
+.gs-slot-detail {
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--hs-accent-text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Set dots ○●✓ */
+.gs-dots {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.gs-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid var(--hs-t3);
+    background: transparent;
+    font-size: 0;
+}
+
+.gs-dot-done {
+    border-color: var(--hs-done);
+    background: var(--hs-done);
+}
+
+.gs-dot-current {
+    border-color: var(--hs-accent);
+    background: var(--hs-accent);
+}
+
+/* Rep counter (frame E). */
+.gs-counter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--hs-border);
+    border-radius: 16px;
+    background: var(--hs-card);
+}
+
+.gs-counter-hero {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.125rem;
+    font-weight: 800;
+    color: var(--hs-t1);
+}
+
+.gs-counter-num {
+    font-size: 4.75rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.gs-counter-target {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--hs-t2);
+}
+
+/* Pop animation — 120ms, §4. */
+.gs-pop {
+    animation: gs-pop var(--hs-t-pop) var(--hs-ease-pop);
+}
+
+@keyframes gs-pop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.18); }
+    100% { transform: scale(1); }
+}
+
+/* Plus zone — 316×120 target, 1 tap = 1 rep. Real <button> (§9.11 FIX-3). */
+.gs-plus-zone {
+    width: min(316px, 100%);
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    border-radius: 20px;
+    background: var(--hs-accent-soft);
+    border: 1px solid var(--hs-accent);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.gs-plus-zone:active {
+    background: color-mix(in srgb, var(--hs-accent) 22%, var(--hs-card));
+}
+
+.gs-plus-icon {
+    font-size: 3rem;
+    line-height: 1;
+    color: var(--hs-accent-text);
+    pointer-events: none;
+}
+
+.gs-cta-done {
+    width: min(316px, 100%);
+    min-height: 48px;
+    border: none;
+    border-radius: 14px;
+    color: #FFFFFF;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+}
+
+.gs-cta-done:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.gs-undo {
+    min-height: 44px;
+    padding: 0 1rem;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--hs-t2);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.gs-undo:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.gs-undo-confirm {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--hs-pr);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--hs-pr) 10%, var(--hs-card));
+    color: var(--hs-t1);
+    font-size: 0.875rem;
+}
+
+.gs-undo-yes,
+.gs-undo-no {
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border: 1px solid var(--hs-border);
+    border-radius: 10px;
+    background: var(--hs-raised);
+    color: var(--hs-t1);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.gs-undo-yes {
+    border-color: var(--hs-pr);
+    color: var(--hs-pr);
+}
+
+/* Rest ring (frame F). */
+.gs-rest {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 1px solid var(--hs-border);
+    border-radius: 16px;
+    background: var(--hs-card);
+    animation: gs-slide-in var(--hs-t-slide) var(--hs-ease-slide);
+}
+
+@keyframes gs-slide-in {
+    from { transform: translateY(12px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.gs-ring {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+/* Inner disc so the conic ring reads as a ring, not a pie. */
+.gs-ring::before {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    background: var(--hs-card);
+}
+
+.gs-ring-time {
+    position: relative;
+    font-size: 2rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--hs-t1);
+}
+
+.gs-rest-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.gs-rest-btn {
+    width: 158px;
+    height: 46px;
+    border: 1px solid var(--hs-border);
+    border-radius: 12px;
+    background: var(--hs-raised);
+    color: var(--hs-t1);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.gs-all-done {
+    margin: 0;
+    padding: 1rem;
+    text-align: center;
+    color: var(--hs-done);
+    font-weight: 600;
+}
+
+/* Finish FAB + confirmation sheet (frame G). */
+.gs-fab {
+    position: fixed;
+    right: 1rem;
+    /* Sit above the fixed bottom nav (68px + safe area, z-index 1200):
+       the session finish FAB must stay tappable during a guided session. */
+    bottom: calc(var(--hs-bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 1rem);
+    z-index: 1201;
+    min-width: 96px;
+    min-height: 48px;
+    padding: 0 1.25rem;
+    border: none;
+    border-radius: 24px;
+    background: var(--hs-done);
+    color: #06281A;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+/* FAB glow when everything is done — §4. */
+.gs-fab-glow {
+    animation: gs-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes gs-glow {
+    0%, 100% { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35); }
+    50% { box-shadow: 0 0 22px 4px color-mix(in srgb, var(--hs-done) 55%, transparent); }
+}
+
+.gs-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: rgba(6, 8, 12, 0.6);
+}
+
+.gs-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 80;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    border-radius: 20px 20px 0 0;
+    background: var(--hs-card);
+    border: 1px solid var(--hs-border);
+    animation: gs-sheet-up var(--hs-t-slide) var(--hs-ease-slide);
+}
+
+@keyframes gs-sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+
+.gs-sheet-title {
+    margin: 0 0 0.875rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--hs-t1);
+}
+
+.gs-sheet-recap {
+    margin: 0 0 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.gs-sheet-recap > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.gs-sheet-recap dt {
+    color: var(--hs-t2);
+    font-size: 0.875rem;
+}
+
+.gs-sheet-recap dd {
+    margin: 0;
+    color: var(--hs-t1);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.gs-sheet-error {
+    margin: 0 0 0.875rem;
+    color: var(--hs-err);
+    font-size: 0.875rem;
+}
+
+.gs-sheet-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+}
+
+.gs-sheet-cancel,
+.gs-sheet-confirm {
+    min-height: 48px;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.gs-sheet-cancel {
+    border: 1px solid var(--hs-border);
+    background: transparent;
+    color: var(--hs-t2);
+}
+
+.gs-sheet-confirm {
+    border: none;
+    background: var(--hs-done);
+    color: #06281A;
+}
+
+.gs-sheet-confirm:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Final summary (frame J) — in context, never the catalogue. */
+.gs-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 2rem 1rem 3rem;
+    text-align: center;
+}
+
+.gs-summary-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--hs-t1);
+}
+
+.gs-summary-stats {
+    margin: 0;
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.gs-summary-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--hs-border);
+    border-radius: 12px;
+    background: var(--hs-card);
+}
+
+.gs-summary-stat dt {
+    color: var(--hs-t2);
+    font-size: 0.875rem;
+}
+
+.gs-summary-stat dd {
+    margin: 0;
+    color: var(--hs-t1);
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.gs-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    background: color-mix(in srgb, var(--hs-done) 16%, transparent);
+    color: var(--hs-done);
+}
+
+.gs-summary-sync {
+    width: 100%;
+    max-width: 360px;
+}
+
+.gs-cta-back {
+    min-height: 48px;
+    padding: 0 1.5rem;
+    border: none;
+    border-radius: 14px;
+    background: var(--hs-raised);
+    color: var(--hs-t1);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.gs-cta-retry {
+    min-height: 48px;
+    padding: 0 1.5rem;
+    border: none;
+    border-radius: 14px;
+    background: var(--hs-accent);
+    color: #FFFFFF;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* §4 — reduced motion kills pop, slide, glow and spinner spin. */
+@media (prefers-reduced-motion: reduce) {
+    .gs-pop,
+    .gs-spinner,
+    .gs-fab-glow {
+        animation: none;
+    }
+
+    .gs-rest,
+    .gs-sheet {
+        animation: none;
+    }
+
+    .gs-seg-fill {
+        transition: none;
+    }
+}
+
+/* ── FE3 (t_490bc738) — topbar back, detail sheet (frame C), muscle
+   silhouette with mandatory legend (D7), summary exercise list (frame J). ── */
+
+.gs-topbar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.gs-topbar .gs-title {
+    margin: 0;
+}
+
+.gs-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: -0.5rem 0 -0.5rem -0.5rem;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--hs-t1);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* Detail sheet (frame C). Extends .gs-sheet; scrollable when content is tall. */
+.gs-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.gs-detail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.gs-detail-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--hs-t1);
+}
+
+.gs-detail-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin: -0.5rem -0.5rem -0.5rem 0;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--hs-t1);
+    font-size: 1.125rem;
+    cursor: pointer;
+}
+
+.gs-detail-hero {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    object-position: center 30%;
+    border-radius: var(--hs-radius-card);
+}
+
+/* null ImageRoute → hairline placeholder (aria-hidden, decorative). */
+.gs-detail-hero-empty {
+    background: var(--hs-raised);
+    border: 1px dashed var(--hs-t3);
+}
+
+.gs-detail-meta {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--hs-t2);
+}
+
+.gs-detail-tip {
+    padding: 0.75rem;
+    border-radius: var(--hs-radius-card);
+    background: var(--hs-raised);
+}
+
+.gs-detail-tip-label {
+    margin: 0 0 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--hs-t2);
+}
+
+/* Coach tip truncated to 2 lines (handoff §1). */
+.gs-detail-tip-body {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--hs-t1);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Muscle silhouette (D7): generic figure + always-present text legend. */
+.gs-muscles {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.gs-muscle-figs {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+}
+
+.gs-sil {
+    width: 88px;
+    height: auto;
+}
+
+.gs-sil .sil {
+    fill: var(--hs-raised);
+    stroke: var(--hs-t3);
+    stroke-width: 1;
+}
+
+.gs-sil .prim {
+    fill: var(--hs-accent-soft);
+    stroke: var(--hs-accent-text);
+    stroke-width: 1.25;
+}
+
+.gs-sil .sec {
+    fill: none;
+    stroke: var(--hs-t3);
+    stroke-width: 1;
+    stroke-dasharray: 3 2;
+}
+
+.gs-muscle-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--hs-t2);
+}
+
+.gs-muscle-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.gs-muscle-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+}
+
+.gs-muscle-dot-prim {
+    background: var(--hs-accent-soft);
+    border: 1.5px solid var(--hs-accent-text);
+}
+
+.gs-muscle-dot-sec {
+    background: transparent;
+    border: 1.5px dashed var(--hs-t3);
+}
+
+/* Frame J — per-exercise detail entry point from the summary. */
+.gs-summary-exercises {
+    margin-top: 1rem;
+    text-align: left;
+}
+
+.gs-summary-exercises-title {
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--hs-t2);
+}
+
+.gs-summary-exercises ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.gs-summary-exercise {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 1rem;
+    border: 1px solid var(--hs-border);
+    border-radius: var(--hs-radius-card);
+    background: var(--hs-raised);
+    color: var(--hs-t1);
+    font-size: 0.9375rem;
+    cursor: pointer;
+}
+
+.gs-summary-exercise-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gs-summary-exercise-sets {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    color: var(--hs-t2);
+}

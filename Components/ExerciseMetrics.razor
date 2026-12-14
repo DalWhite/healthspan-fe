@@ -2,17 +2,17 @@
 
 @if (WeightType != ExerciseWeightType.None)
 {
-    <div class="hs-exercise-metrics" aria-label="Exercise metrics">
+    <div class="hs-exercise-metrics" aria-label="Métricas del ejercicio">
         <div>
-            <span>Estimated 1RM</span>
+            <span>1RM estimado</span>
             <strong>@MaxRepetitionDisplay</strong>
         </div>
         <div>
-            <span>Volume</span>
+            <span>Volumen</span>
             <strong>@VolumeDisplay</strong>
         </div>
         <div>
-            <span>Intensity</span>
+            <span>Intensidad</span>
             <strong>@IntensityDisplay</strong>
         </div>
     </div>
@@ -23,15 +23,15 @@
     private string MaxRepetitionDisplay
         => Metrics.MaxRepetition.HasValue
             ? $"{Metrics.MaxRepetition.Value:N1} kg"
-            : "N/A";
+            : "N/D";
     private string VolumeDisplay
         => Metrics.Volume.HasValue
             ? $"{Metrics.Volume.Value:N0} kg"
-            : "N/A";
+            : "N/D";
     private string IntensityDisplay
         => Metrics.Intensity.HasValue
             ? $"{Metrics.Intensity.Value:0}%"
-            : "N/A";
+            : "N/D";
 
     [Parameter, EditorRequired] public GetExerciseMetrics Metrics { get; set; } = new();
     [Parameter] public ExerciseWeightType? WeightType { get; set; }

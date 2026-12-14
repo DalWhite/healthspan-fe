@@ -7,20 +7,20 @@
 @inject ISnackbar Snackbar
 @inject IDialogService DialogService
 
-<PageTitle>Edit Exercise</PageTitle>
+<PageTitle>Editar ejercicio</PageTitle>
 
 <MudContainer MaxWidth="MaxWidth.Small" Class="hs-page-shell">
-    <PageHeader Title="@(_et?.Name is { Length: > 0 } ? $"Edit {_et.Name}" : "Edit Exercise")" />
+    <PageHeader Title="@(_et?.Name is { Length: > 0 } ? $"Editar {_et.Name}" : "Editar ejercicio")" />
 
     @if (_isLoading)
     {
-        <LoadingState Message="Loading exercise..." />
+        <LoadingState Message="Cargando ejercicio..." />
     }
     else if (!string.IsNullOrEmpty(_errorMessage))
     {
-        <ErrorState Title="Couldn't load this exercise"
+        <ErrorState Title="No se pudo cargar este ejercicio"
                     Message="@_errorMessage"
-                    ActionLabel="Back"
+                    ActionLabel="Volver"
                     OnAction="GoBack" />
     }
     else if (_et != null)
@@ -38,12 +38,12 @@
                           
         <MudButton Variant="Variant.Outlined" Color="MudBlazor.Color.Error" OnClick="ConfirmDeleteAsync"
                    StartIcon="@Icons.Material.Filled.Delete" Class="mt-4">
-            Delete Exercise
+            Eliminar ejercicio
         </MudButton>
     }
     else
     {
-        <MudAlert Severity="Severity.Warning">This exercise no longer exists.</MudAlert>
+        <MudAlert Severity="Severity.Warning">Este ejercicio ya no existe.</MudAlert>
     }
 </MudContainer>
 
@@ -68,7 +68,7 @@
 
             if (_et != null)
             {
-                TitleService.Title = $"Edit — {_et.Name}";
+                TitleService.Title = $"Editar — {_et.Name}";
                 _model = new UpdateExerciseTypeResource
                 {
                     Id = _et.Id,
@@ -91,12 +91,12 @@
             }
             else
             {
-                _errorMessage = "Exercise type not found.";
+                _errorMessage = "No se encontró el tipo de ejercicio.";
             }
         }
         catch (Exception ex)
         {
-            _errorMessage = $"Couldn't load this exercise: {ex.Message}";
+            _errorMessage = $"No se pudo cargar este ejercicio: {ex.Message}";
         }
         finally
         {
@@ -114,29 +114,29 @@
             if (response.IsSuccessStatusCode)
             {
                 AppState.InvalidateExerciseTypes();
-                Snackbar.Add("Exercise saved.", Severity.Success);
+                Snackbar.Add("Ejercicio guardado.", Severity.Success);
                 GoBack();
             }
             else
             {
                 _actionError = await HttpProblemDetailsReader.ReadMessageAsync(
                     response,
-                    "Couldn't save this exercise.");
+                    "No se pudo guardar este ejercicio.");
             }
         }
         catch
         {
-            _actionError = "Couldn't save this exercise.";
+            _actionError = "No se pudo guardar este ejercicio.";
         }
     }
 
     private async Task ConfirmDeleteAsync()
     {
-        var confirmed = await DialogService.ShowMessageBox(
-            "Delete Exercise",
-            $"Permanently delete '{_et?.Name}'? This action cannot be undone.",
-            yesText: "Delete",
-            cancelText: "Cancel");
+        var confirmed = await DialogService.ShowMessageBoxAsync(
+            "Eliminar ejercicio",
+            $"¿Eliminar '{_et?.Name}' de forma permanente? Esta acción no se puede deshacer.",
+            yesText: "Eliminar",
+            cancelText: "Cancelar");
 
         if (confirmed == true)
             await DeleteAsync();
@@ -152,19 +152,19 @@
             if (response.IsSuccessStatusCode)
             {
                 AppState.InvalidateExerciseTypes();
-                Snackbar.Add("Exercise deleted.", Severity.Warning);
+                Snackbar.Add("Ejercicio eliminado.", Severity.Warning);
                 GoBack();
             }
             else
             {
                 _actionError = await HttpProblemDetailsReader.ReadMessageAsync(
                     response,
-                    "Couldn't delete this exercise type.");
+                    "No se pudo eliminar este tipo de ejercicio.");
             }
         }
         catch
         {
-            _actionError = "Couldn't delete this exercise type.";
+            _actionError = "No se pudo eliminar este tipo de ejercicio.";
         }
     }
 

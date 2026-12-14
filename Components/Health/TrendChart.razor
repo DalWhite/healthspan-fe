@@ -3,8 +3,8 @@
 @if (Series.Count == 0 || Series.All(x => x.Points.Count == 0))
 {
     <EmptyState Icon="@Icons.Material.Filled.ShowChart"
-                Title="No trend data yet"
-                Subtitle="Trends will render once longitudinal values are available." />
+                Title="Aún no hay datos de tendencia"
+                Subtitle="Las tendencias se mostrarán cuando haya valores disponibles." />
 }
 else
 {

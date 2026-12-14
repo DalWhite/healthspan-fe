@@ -1,0 +1,440 @@
+@page "/training/session"
+@implements IDisposable
+@using System.Net
+@inject GuidedEntryService GuidedEntry
+@inject GuidedSessionSyncService GuidedSync
+@inject SyncStatusService SyncStatus
+@inject HttpClient Http
+@inject NavigationManager Nav
+
+<PageTitle>Sesión guiada</PageTitle>
+
+@if (!_online)
+{
+    <div class="gs-offline-banner" role="status">SIN CONEXIÓN — tus toques se guardan</div>
+}
+
+@if (SyncStatus.PendingCount > 0)
+{
+    <div class="gs-chip gs-chip-pending" role="status">PENDIENTE (@SyncStatus.PendingCount)</div>
+}
+
+@if (_phase == SessionPhase.Loading)
+{
+    <div class="gs-state" role="status">
+        <span class="gs-spinner" aria-hidden="true"></span>
+        <span>Cargando entrenamiento…</span>
+    </div>
+}
+else if (_phase == SessionPhase.Empty)
+{
+    <div class="gs-state">
+        <p class="gs-state-copy">Aún no hay entreno de hoy</p>
+        <p class="gs-state-sub">Tu coach todavía no ha programado esta rutina. Cuando lo haga, aparecerá aquí.</p>
+        <button type="button" class="gs-cta-back" @onclick="GoRoutines">Ver mis rutinas</button>
+    </div>
+}
+else if (_phase == SessionPhase.Error)
+{
+    <div class="gs-state gs-state-error">
+        <p class="gs-state-copy">@_error</p>
+        <button type="button" class="gs-cta-retry" @onclick="LoadAsync">Reintentar</button>
+        <button type="button" class="gs-cta-back" @onclick="GoToday">Volver a Hoy</button>
+    </div>
+}
+else if (_phase == SessionPhase.Completed)
+{
+    <SessionSummary Session="_session" OnBack="GoToday" OnSlotDetail="OpenDetail" />
+}
+else
+{
+    <header class="gs-head">
+        <div class="gs-topbar">
+            <button type="button" class="gs-back" aria-label="Volver a Hoy" @onclick="GoToday">‹</button>
+            <h1 class="gs-title">Sesión guiada</h1>
+        </div>
+        <SegBar Segments="Segments" />
+    </header>
+
+    <main class="gs-main">
+        <div class="gs-slots">
+            @foreach (var slot in Slots)
+            {
+                <SlotCard Slot="slot"
+                          SetsDone="EffectiveSetsDone(slot)"
+                          IsActive="slot.SlotId == CurrentSlot?.SlotId"
+                          OnDetail="() => OpenDetail(slot)" />
+            }
+        </div>
+
+        @if (_restingSlotId is not null && RestSlot is not null)
+        {
+            <RestRing RestSeconds="RestSlot.RestSeconds"
+                      OnSkip="EndRest"
+                      OnFinished="EndRest" />
+        }
+        else if (CurrentSlot is not null)
+        {
+            <RepCounter Slot="CurrentSlot"
+                        SetNumber="EffectiveSetsDone(CurrentSlot) + 1"
+                        SetsDone="EffectiveSetsDone(CurrentSlot)"
+                        OnCommit="reps => CommitSetAsync(CurrentSlot!, reps)"
+                        OnUndo="UndoSetAsync" />
+        }
+        else if (AllDone)
+        {
+            <p class="gs-all-done" role="status">Todas las series hechas. ¡Cierra la sesión cuando quieras!</p>
+        }
+    </main>
+
+    <button type="button"
+            class="gs-fab @(AllDone ? "gs-fab-glow" : "")"
+            aria-label="Finalizar sesión"
+            @onclick="() => _finishSheet = true">
+        Fin
+    </button>
+
+    @if (_finishSheet)
+    {
+        <div class="gs-sheet-backdrop" @onclick="() => _finishSheet = false"></div>
+        <div class="gs-sheet" role="dialog" aria-modal="true" aria-label="Cerrar sesión">
+            <h2 class="gs-sheet-title">¿Cerrar la sesión?</h2>
+            <dl class="gs-sheet-recap">
+                <div><dt>Duración</dt><dd>@FormatDuration(_session)</dd></div>
+                <div><dt>Series</dt><dd>@(_session?.Totals.SetsDone ?? 0) / @(_session?.Totals.SetsPlanned ?? 0)</dd></div>
+                @if (SyncStatus.PendingCount > 0)
+                {
+                    <div><dt>Pendientes de sincronizar</dt><dd>@SyncStatus.PendingCount</dd></div>
+                }
+            </dl>
+            @if (_finishError is not null)
+            {
+                <p class="gs-sheet-error" role="alert">@_finishError</p>
+            }
+            <div class="gs-sheet-actions">
+                <button type="button" class="gs-sheet-cancel" @onclick="() => _finishSheet = false">Seguir entrenando</button>
+                <button type="button" class="gs-sheet-confirm" disabled="@_closing" @onclick="CloseSessionAsync">Cerrar sesión</button>
+            </div>
+        </div>
+    }
+}
+
+@* El sheet de detalle vive fuera de las ramas de fase: debe abrirse tanto
+   desde la sesión activa (SlotCard) como desde el resumen completado (J). *@
+@if (_detailSlot is not null)
+{
+    <DetailSheet Slot="_detailSlot"
+                 SetsDone="EffectiveSetsDone(_detailSlot)"
+                 OnClose="CloseDetail" />
+}
+
+@code {
+    private enum SessionPhase
+    {
+        Loading,
+        Empty,
+        Error,
+        Active,
+        Completed
+    }
+
+    private SessionPhase _phase = SessionPhase.Loading;
+    private GuidedSessionResource? _session;
+    private string? _error;
+    private string? _finishError;
+    private bool _online = true;
+    private bool _wasPending;
+    private bool _closing;
+    private bool _finishSheet;
+    private GuidedSessionSlotResource? _detailSlot;
+
+    /// <summary>Local overlay: sets committed/undone in this visit beyond the
+    /// server snapshot. Cleared when the queue drains and fresh truth arrives.</summary>
+    private readonly Dictionary<int, int> _delta = new();
+
+    private int? _restingSlotId;
+    private int? _lastCommitSlotId;
+    private bool _subscribed;
+
+    private IReadOnlyList<GuidedSessionSlotResource> Slots =>
+        (_session?.Slots ?? []).OrderBy(s => s.Order).ToList();
+
+    private GuidedSessionSlotResource? CurrentSlot =>
+        Slots.FirstOrDefault(s => EffectiveSetsDone(s) < s.Sets);
+
+    private bool AllDone => CurrentSlot is null;
+
+    private GuidedSessionSlotResource? RestSlot =>
+        Slots.FirstOrDefault(s => s.SlotId == _restingSlotId);
+
+    private List<SegBar.SegBarSegment> Segments =>
+        Slots.Select(s => new SegBar.SegBarSegment
+        {
+            Done = EffectiveSetsDone(s),
+            Total = s.Sets
+        }).ToList();
+
+    private int ServerSetsDone(GuidedSessionSlotResource slot) =>
+        _session?.Progress.FirstOrDefault(p => p.SlotId == slot.SlotId)?.SetsDone ?? 0;
+
+    private int EffectiveSetsDone(GuidedSessionSlotResource slot) =>
+        Math.Max(0, ServerSetsDone(slot) + (_delta.TryGetValue(slot.SlotId, out var d) ? d : 0));
+
+    protected override async Task OnInitializedAsync()
+    {
+        _online = SyncStatus.IsOnline;
+        _wasPending = SyncStatus.PendingCount > 0;
+        SyncStatus.StatusChanged += OnStatusChanged;
+        _subscribed = true;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _phase = SessionPhase.Loading;
+        _finishError = null;
+
+        try
+        {
+            // Decision D3: no GET /sessions/current — the day's session id is
+            // cached in OPFS by the entry flow; resolve it, else start today's.
+            var cached = await GuidedEntry.GetCachedSessionIdAsync();
+            if (cached is not null)
+            {
+                var status = await GuidedEntry.GetSessionStatusAsync(cached.Value);
+                if (status is not null)
+                {
+                    ApplySession(status);
+                    return;
+                }
+            }
+
+            var plan = await GuidedEntry.GetTodayPlanAsync();
+            if (plan is null)
+            {
+                _error = "Sin conexión y sin sesión guardada. Conéctate para empezar.";
+                _phase = SessionPhase.Error;
+                return;
+            }
+
+            var today = plan.FirstOrDefault();
+            if (today is null || today.Exercises.Count == 0)
+            {
+                _phase = SessionPhase.Empty;
+                return;
+            }
+
+            var outcome = await GuidedEntry.StartAsync(today.RoutineId);
+            switch (outcome.Kind)
+            {
+                case GuidedStartKind.Started when outcome.Session is not null:
+                    ApplySession(outcome.Session);
+                    break;
+                case GuidedStartKind.PlanEmpty:
+                    _phase = SessionPhase.Empty;
+                    break;
+                case GuidedStartKind.Completed:
+                    // 409: today's session is already closed (D4 — never create a new one).
+                    _phase = SessionPhase.Completed;
+                    break;
+                default:
+                    _error = outcome.Kind == GuidedStartKind.RoutineNotFound
+                        ? "Rutina no encontrada"
+                        : "No se pudo iniciar la sesión. Reintenta.";
+                    _phase = SessionPhase.Error;
+                    break;
+            }
+        }
+        catch (Exception)
+        {
+            _error = "Algo salió mal. Reintenta.";
+            _phase = SessionPhase.Error;
+        }
+    }
+
+    private void ApplySession(GuidedSessionResource session)
+    {
+        _session = session;
+        _delta.Clear();
+        _lastCommitSlotId = null;
+        _phase = session.State == "completed" ? SessionPhase.Completed : SessionPhase.Active;
+    }
+
+    private async Task CommitSetAsync(GuidedSessionSlotResource slot, int reps)
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        _delta.TryGetValue(slot.SlotId, out var d);
+        _delta[slot.SlotId] = d + 1;
+        _lastCommitSlotId = slot.SlotId;
+
+        try
+        {
+            await GuidedSync.EnqueueCompleteSetAsync(
+                _session.SessionId, slot.SlotId, reps, slot.LoadKg, DateTimeOffset.UtcNow);
+        }
+        catch (Exception)
+        {
+            // OPFS unavailable: the tap lives in memory for this visit and the
+            // offline banner is already up. Never block the workout.
+        }
+
+        if (EffectiveSetsDone(slot) < slot.Sets && slot.RestSeconds > 0)
+        {
+            _restingSlotId = slot.SlotId;
+        }
+    }
+
+    private async Task UndoSetAsync()
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        var slot = _lastCommitSlotId is int id
+            ? Slots.FirstOrDefault(s => s.SlotId == id)
+            : CurrentSlot;
+        if (slot is null)
+        {
+            return;
+        }
+
+        _delta.TryGetValue(slot.SlotId, out var d);
+        _delta[slot.SlotId] = d - 1;
+
+        try
+        {
+            await GuidedSync.EnqueueUndoSetAsync(
+                _session.SessionId, slot.SlotId, DateTimeOffset.UtcNow);
+        }
+        catch (Exception)
+        {
+            // Same policy as commit: offline never blocks.
+        }
+    }
+
+    private void EndRest() => _restingSlotId = null;
+
+    private async Task CloseSessionAsync()
+    {
+        if (_session is null || _closing)
+        {
+            return;
+        }
+
+        _closing = true;
+        _finishError = null;
+
+        try
+        {
+            var response = await Http.PostAsync($"workouts/{_session.SessionId}/complete", content: null);
+
+            if (response.IsSuccessStatusCode)
+            {
+                _finishSheet = false;
+                await GuidedEntry.ClearCachedSessionAsync();
+                _phase = SessionPhase.Completed;
+            }
+            else if (response.StatusCode == HttpStatusCode.Conflict)
+            {
+                // Already completed server-side — show the summary, not an error.
+                _finishSheet = false;
+                _phase = SessionPhase.Completed;
+            }
+            else
+            {
+                _finishError = "No se pudo cerrar la sesión. Reintenta cuando tengas conexión.";
+            }
+        }
+        catch (Exception)
+        {
+            _finishError = "Sin conexión — el cierre se puede reintentar.";
+        }
+        finally
+        {
+            _closing = false;
+        }
+    }
+
+    private void OnStatusChanged()
+    {
+        _online = SyncStatus.IsOnline;
+        var pending = SyncStatus.PendingCount;
+
+        // Queue just drained: pull fresh truth and drop the local overlay so
+        // server state wins.
+        var shouldRefresh = _wasPending && pending == 0
+            && _phase == SessionPhase.Active && _session is not null;
+        _wasPending = pending > 0;
+
+        _ = InvokeAsync(async () =>
+        {
+            StateHasChanged();
+            if (shouldRefresh)
+            {
+                await RefreshAsync();
+            }
+        });
+    }
+
+    private async Task RefreshAsync()
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var fresh = await GuidedEntry.GetSessionStatusAsync(_session.SessionId);
+            if (fresh is not null)
+            {
+                _session = fresh;
+                _delta.Clear();
+                _lastCommitSlotId = null;
+            }
+        }
+        catch (Exception)
+        {
+            // Transient: the next drain event retries. Overlay stays authoritative.
+        }
+    }
+
+    private void GoToday() => Nav.NavigateTo("/training/today");
+
+    private void OpenDetail(GuidedSessionSlotResource slot) => _detailSlot = slot;
+
+    private void CloseDetail() => _detailSlot = null;
+
+    private void GoRoutines() => Nav.NavigateTo("/training/routines");
+
+    private static string FormatDuration(GuidedSessionResource? session)
+    {
+        if (session?.StartedAt is null)
+        {
+            return "—";
+        }
+
+        var end = session.CompletedAt ?? DateTime.UtcNow;
+        var span = end - session.StartedAt.Value;
+        if (span.TotalHours >= 1)
+        {
+            return $"{(int)span.TotalHours} h {span.Minutes} min";
+        }
+
+        return $"{Math.Max(1, (int)Math.Round(span.TotalMinutes))} min";
+    }
+
+    public void Dispose()
+    {
+        if (_subscribed)
+        {
+            SyncStatus.StatusChanged -= OnStatusChanged;
+            _subscribed = false;
+        }
+    }
+}

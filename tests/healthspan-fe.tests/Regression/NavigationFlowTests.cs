@@ -18,10 +18,10 @@ public class NavigationFlowTests : BlazorTestBase
     [Fact]
     public void RootRedirect_Sends_Authorized_User_To_Training_Today()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo("https://localhost/");
 
-        var cut = RenderComponent<MainLayout>();
+        var cut = Render<MainLayout>();
 
         // The redirect happens after the async auth/roles round-trip, so wait
         // for it instead of racing the continuation.
@@ -33,11 +33,11 @@ public class NavigationFlowTests : BlazorTestBase
     [Fact]
     public void RootRedirect_Sends_Unauthorized_User_To_Login()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         AuthContext.SetNotAuthorized();
         navigationManager.NavigateTo("https://localhost/");
 
-        RenderComponent<MainLayout>();
+        Render<MainLayout>();
 
         navigationManager.Uri.Should().EndWith("/login");
     }
@@ -45,22 +45,24 @@ public class NavigationFlowTests : BlazorTestBase
     [Fact]
     public void RedirectToLogin_Preserves_ReturnUrl()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo("https://localhost/health/profile?tab=overview");
 
-        RenderComponent<RedirectToLogin>();
+        Render<RedirectToLogin>();
 
+        // Standalone RedirectToLogin has no live-session provenance (no
+        // cascade): cold path, no expired flag (spec D5).
         navigationManager.Uri.Should().EndWith("/login?returnUrl=%2Fhealth%2Fprofile%3Ftab%3Doverview");
     }
 
     [Fact]
     public void MainLayout_Unauthorized_From_Training_Today_Preserves_ReturnUrl()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         AuthContext.SetNotAuthorized();
         navigationManager.NavigateTo("https://localhost/training/today");
 
-        RenderComponent<MainLayout>();
+        Render<MainLayout>();
 
         navigationManager.Uri.Should().EndWith("/login?returnUrl=%2Ftraining%2Ftoday");
     }
@@ -68,11 +70,11 @@ public class NavigationFlowTests : BlazorTestBase
     [Fact]
     public void MainLayout_Unauthorized_Preserves_Query_String_In_ReturnUrl()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         AuthContext.SetNotAuthorized();
         navigationManager.NavigateTo("https://localhost/health/profile?tab=overview");
 
-        RenderComponent<MainLayout>();
+        Render<MainLayout>();
 
         navigationManager.Uri.Should().EndWith("/login?returnUrl=%2Fhealth%2Fprofile%3Ftab%3Doverview");
     }
@@ -80,11 +82,11 @@ public class NavigationFlowTests : BlazorTestBase
     [Fact]
     public void MainLayout_Unauthorized_On_Login_Route_Does_Not_Redirect()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         AuthContext.SetNotAuthorized();
         navigationManager.NavigateTo("https://localhost/login");
 
-        RenderComponent<MainLayout>();
+        Render<MainLayout>();
 
         navigationManager.Uri.Should().EndWith("/login");
     }
@@ -92,35 +94,56 @@ public class NavigationFlowTests : BlazorTestBase
     [Fact]
     public void MainLayout_And_RedirectToLogin_Agree_On_ReturnUrl()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         AuthContext.SetNotAuthorized();
         navigationManager.NavigateTo("https://localhost/training/today");
 
-        RenderComponent<MainLayout>();
+        Render<MainLayout>();
         var mainLayoutTarget = navigationManager.Uri;
 
         navigationManager.NavigateTo("https://localhost/training/today");
-        RenderComponent<RedirectToLogin>();
+        Render<RedirectToLogin>();
 
-        navigationManager.Uri.Should().Be(mainLayoutTarget);
+        // They must agree on the destination they protect. The expired flag
+        // (spec D5) is only added by the in-app bridge when a live session
+        // dies; a cold standalone render must not claim that.
+        QueryOf(mainLayoutTarget).Should().Be(QueryOf(navigationManager.Uri));
+
+        static string QueryOf(string uri) =>
+            new Uri(uri).Query;
+    }
+
+    [Fact]
+    public void RedirectToLogin_Renders_Bridge_Naming_The_Destination()
+    {
+        // D1: never an empty screen while the auth-check resolves — the bridge
+        // names where the user is going, in Spanish.
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
+        navigationManager.NavigateTo("https://localhost/training/today");
+
+        var cut = Render<RedirectToLogin>();
+
+        cut.Markup.Should().Contain("Abriendo acceso a tu entrenamiento de hoy");
+        cut.FindAll(".hs-unauth-bridge").Should().ContainSingle();
+        cut.Markup.Should().NotContain("Redirecting");
     }
 
     [Fact]
     public void Navigation_Uses_Task_Based_Health_And_Training_Groups()
     {
-        var cut = RenderComponent<NavMenu>();
+        var cut = Render<NavMenu>();
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("Health");
-            cut.Markup.Should().Contain("Training");
+            cut.Markup.Should().Contain("Salud");
+            cut.Markup.Should().Contain("Entrenamiento");
             // DESIGN.md §4: user-task terminology, no internal concepts.
             cut.Markup.Should().Contain("Hoy");
             cut.Markup.Should().Contain("Historial");
             cut.Markup.Should().Contain("Biblioteca");
-            cut.Markup.Should().Contain("Personal Profile");
-            cut.Markup.Should().Contain("Insights");
-            cut.Markup.Should().Contain("Account &amp; Settings");
+            cut.Markup.Should().Contain("Perfil personal");
+            cut.Markup.Should().Contain("Progreso");
+            cut.Markup.Should().Contain("Cuenta y ajustes");
             cut.FindAll("a").Should().Contain(link => link.GetAttribute("href") == "training/today");
             cut.FindAll("a").Should().Contain(link => link.GetAttribute("href") == "training/history");
             cut.FindAll("a").Should().Contain(link => link.GetAttribute("href") == "training/library");
@@ -133,10 +156,10 @@ public class NavigationFlowTests : BlazorTestBase
     [Fact]
     public void Main_Layout_Renders_The_V1_Bottom_Nav_With_A_Central_Fab()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo("https://localhost/training/insights");
 
-        var cut = RenderComponent<MainLayout>();
+        var cut = Render<MainLayout>();
 
         cut.WaitForAssertion(() =>
         {

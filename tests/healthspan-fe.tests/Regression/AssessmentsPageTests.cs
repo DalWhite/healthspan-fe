@@ -20,13 +20,13 @@ public sealed class AssessmentsPageTests : BlazorTestBase
             .When("/GalpinAssessments/latest")
             .Respond("application/json", "null");
 
-        var cut = RenderComponent<Assessments>();
+        var cut = Render<Assessments>();
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("No assessments yet");
+            cut.Markup.Should().Contain("Aún no hay evaluaciones");
             cut.Markup.Should().NotContain(
-                "Assessments could not be loaded");
+                "No se pudieron cargar las evaluaciones");
             MockHttp.GetMatchCount(latestRequest).Should().Be(0);
         });
     }

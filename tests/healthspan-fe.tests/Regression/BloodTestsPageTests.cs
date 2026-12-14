@@ -26,7 +26,7 @@ public class BloodTestsPageTests : BlazorTestBase
                 ]
             """);
 
-        var cut = RenderComponent<BloodTests>();
+        var cut = Render<BloodTests>();
 
         cut.WaitForAssertion(() =>
         {
@@ -40,11 +40,11 @@ public class BloodTestsPageTests : BlazorTestBase
         MockHttp.When("/BloodTests")
             .Respond("application/json", "[]");
 
-        var cut = RenderComponent<BloodTests>();
+        var cut = Render<BloodTests>();
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("blood test");
+            cut.Markup.Should().Contain("Sin analíticas");
         }, timeout: TimeSpan.FromSeconds(3));
     }
 
@@ -65,12 +65,12 @@ public class BloodTestsPageTests : BlazorTestBase
                 ]
             """);
 
-        var cut = RenderComponent<BloodTests>();
+        var cut = Render<BloodTests>();
 
         cut.WaitForAssertion(() =>
         {
-            cut.Markup.Should().Contain("Pending review");
-            cut.Markup.Should().Contain("Review results");
+            cut.Markup.Should().Contain("Pendiente de revisión");
+            cut.Markup.Should().Contain("Revisar resultados");
         });
     }
 }

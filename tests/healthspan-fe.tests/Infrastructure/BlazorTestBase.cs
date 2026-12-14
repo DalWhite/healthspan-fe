@@ -19,11 +19,26 @@ namespace healthspan_fe.tests.Infrastructure;
 /// Registers common services (MudBlazor, MockHttp, TitleService, AppStateService etc.)
 /// so individual test classes can focus on the component under test.
 /// </summary>
-public abstract class BlazorTestBase : TestContext
+public abstract class BlazorTestBase : BunitContext, IAsyncLifetime
 {
     protected MockHttpMessageHandler MockHttp { get; }
     protected TitleService TitleService { get; }
-    protected TestAuthorizationContext AuthContext { get; }
+    protected Bunit.TestDoubles.BunitAuthorizationContext AuthContext { get; }
+
+    // MudBlazor 9 registers services that only implement IAsyncDisposable
+    // (e.g. PointerEventsNoneService). xUnit calls the synchronous Dispose()
+    // otherwise, which throws InvalidOperationException while tearing down
+    // the DI container. Route disposal through BunitContext's async path.
+    Task IAsyncLifetime.InitializeAsync() => Task.CompletedTask;
+
+    async Task IAsyncLifetime.DisposeAsync() => await DisposeAsync();
+
+    // Offline stack (FE2, t_625ea032): exposed so tests can enqueue through
+    // the real GuidedSessionSyncService and drain through the real SyncEngine
+    // (which posts over the same HttpClient MockHttp intercepts).
+    protected Healthspan.Offline.InMemoryLocalStore OfflineStore { get; }
+    protected Healthspan.Offline.SyncStatusService OfflineStatus { get; }
+    protected GuidedSessionSyncService GuidedSync { get; }
 
     protected BlazorTestBase()
     {
@@ -50,6 +65,13 @@ public abstract class BlazorTestBase : TestContext
         MockHttp.When("/Users/roles")
             .Respond("application/json", "[]");
 
+        // FE1 (t_eb7cabd4): the guided entry card loads today's plan on init.
+        // Default to an empty plan so existing page tests keep rendering
+        // without mocking it (empty plan => card stays Hidden); tests that
+        // exercise the entry states mock /Routines/plan explicitly.
+        MockHttp.When(HttpMethod.Get, "*/Routines/plan*")
+            .Respond("application/json", "[]");
+
         // Register via factory so the DI container OWNS the HttpClient and disposes it
         // when TestContext.Dispose() runs. Registering the instance directly
         // (AddSingleton(instance)) leaves it undisposed; a leaked HttpClient that has
@@ -65,8 +87,11 @@ public abstract class BlazorTestBase : TestContext
 
         // Offline layer: MainLayout injects these; tests exercise the same
         // code paths with the in-memory store (no JS/SQLite needed).
-        var offlineStore = new Healthspan.Offline.InMemoryLocalStore();
-        var offlineStatus = new Healthspan.Offline.SyncStatusService();
+        OfflineStore = new Healthspan.Offline.InMemoryLocalStore();
+        OfflineStatus = new Healthspan.Offline.SyncStatusService();
+        GuidedSync = new GuidedSessionSyncService(OfflineStore, OfflineStatus);
+        var offlineStore = OfflineStore;
+        var offlineStatus = OfflineStatus;
         var offlineCoordinator = new Healthspan.Offline.SyncCoordinator();
         Services.AddSingleton<Healthspan.Offline.ILocalStore>(offlineStore);
         Services.AddSingleton(offlineStatus);
@@ -75,6 +100,16 @@ public abstract class BlazorTestBase : TestContext
             offlineStore, offlineStatus));
         Services.AddSingleton(new Healthspan.Offline.SyncEngine(
             () => httpClient, offlineStore, offlineStatus));
+
+        // Guided session entry (FE1, t_eb7cabd4): TodayWorkout and MyRoutines
+        // inject this. The mock HTTP handler answers unmocked URLs with a
+        // 404, so the entry card settles into its error state unless a test
+        // mocks /Routines/plan explicitly.
+        Services.AddSingleton(new GuidedEntryService(httpClient, offlineStore));
+
+        // Guided session core (FE2, t_625ea032): Session.razor injects this to
+        // enqueue complete_set/undo_set taps through the same offline stack.
+        Services.AddSingleton(GuidedSync);
 
         Services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
         var syncLocalStorage = Substitute.For<ISyncLocalStorageService>();
@@ -88,20 +123,24 @@ public abstract class BlazorTestBase : TestContext
         Services.AddMudServices(MudAppConfig.Configure);
 
         // Auth
-        AuthContext = this.AddTestAuthorization();
+        AuthContext = this.AddAuthorization();
         AuthContext.SetAuthorized("test@healthspan.dev");
 
         // MudBlazor needs JSInterop stubs
-        JSInterop.SetupVoid("mudPopover.initialize", _ => true);
-        JSInterop.SetupVoid("mudScrollManager.lockScroll", _ => true);
-        JSInterop.SetupVoid("mudScrollManager.unlockScroll", _ => true);
-        JSInterop.SetupVoid("mudKeyInterceptor.connect", _ => true);
-        JSInterop.SetupVoid("mudKeyInterceptor.disconnect", _ => true);
-        JSInterop.SetupVoid("mudElementRef.saveFocus", _ => true);
-        JSInterop.SetupVoid("mudElementRef.restoreFocus", _ => true);
-        JSInterop.SetupVoid("mudScrollSpy.spying", _ => true);
-        JSInterop.SetupVoid("mudScrollSpy.unspy", _ => true);
-        JSInterop.SetupVoid("mudResizeListener.listenForResize", _ => true);
+        // bUnit 2.x: a matched SetupVoid with no configured result throws
+        // JSRuntimeInvocationNotSet when invoked (JSRuntimeMode.Loose only
+        // covers *unmatched* calls), so every MudBlazor interop stub must be
+        // completed with an explicit void result.
+        JSInterop.SetupVoid("mudPopover.initialize", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudScrollManager.lockScroll", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudScrollManager.unlockScroll", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudKeyInterceptor.connect", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudKeyInterceptor.disconnect", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudElementRef.saveFocus", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudElementRef.restoreFocus", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudScrollSpy.spying", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudScrollSpy.unspy", _ => true).SetVoidResult();
+        JSInterop.SetupVoid("mudResizeListener.listenForResize", _ => true).SetVoidResult();
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
 }

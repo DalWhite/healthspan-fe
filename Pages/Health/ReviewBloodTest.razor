@@ -18,7 +18,7 @@
                        Color="Color.Default"
                        StartIcon="@Icons.Material.Filled.ArrowBack"
                        OnClick="BackToDetail">
-                Blood test
+                Analítica
             </MudButton>
             @if (_bloodTest is not null)
             {
@@ -30,7 +30,6 @@
                                    Color="Color.Default"
                                    StartIcon="@Icons.Material.Filled.PictureAsPdf"
                                    Disabled="_isLoadingDocument"
-                                   Loading="_isLoadingDocument"
                                    OnClick="OpenDocumentAsync">
                             Report
                         </MudButton>
@@ -45,13 +44,13 @@
 
     @if (_isLoading)
     {
-        <LoadingState Message="Loading results..." />
+        <LoadingState Message="Cargando resultados..." />
     }
     else if (_bloodTest is null)
     {
-        <ErrorState Title="Review unavailable"
-                    Message="@(_errorMessage ?? "The blood test could not be loaded.")"
-                    ActionLabel="Retry"
+        <ErrorState Title="Revisión no disponible"
+                    Message="@(_errorMessage ?? "No se pudo cargar el análisis de sangre.")"
+                    ActionLabel="Reintentar"
                     OnAction="LoadAsync" />
     }
     else
@@ -75,13 +74,13 @@
             <div class="hs-review-issue-bar">
                 <span>
                     @ValidationIssueCount
-                    @(ValidationIssueCount == 1 ? "issue" : "issues")
-                    to resolve
+                    @(ValidationIssueCount == 1 ? "incidencia" : "incidencias")
+                    por resolver
                 </span>
                 <MudButton Variant="Variant.Text"
                            Size="Size.Small"
                            OnClick="GoToNextIssue">
-                    Next issue
+                    Siguiente incidencia
                 </MudButton>
             </div>
         }
@@ -90,7 +89,7 @@
             <section class="hs-health-panel hs-review-editor"
                      @oninput="MarkDirty">
                 <div class="hs-review-meta-grid">
-                    <MudDatePicker Label="Test date"
+                    <MudDatePicker Label="Fecha del análisis"
                                    @bind-Date="_reviewTestDate"
                                    MaxDate="DateTime.Today"
                                    Variant="Variant.Outlined"
@@ -115,23 +114,23 @@
                                                    Color="Color.Error"
                                                    Size="Size.Small"
                                                    OnClick="() => RemoveMarker(marker)"
-                                                   aria-label="Remove marker" />
+                                                   aria-label="Quitar marcador" />
                                 </div>
                             </div>
 
                             <MudTextField @bind-Value="marker.Name"
-                                          Label="Name"
+                                          Label="Nombre"
                                           Variant="Variant.Outlined"
                                           Margin="Margin.Dense" />
 
                             <div class="hs-review-value-grid">
                                 <MudNumericField T="double?"
                                                  @bind-Value="marker.Value"
-                                                 Label="Value"
+                                                 Label="Valor"
                                                  Variant="Variant.Outlined"
                                                  Margin="Margin.Dense" />
                                 <MudTextField @bind-Value="marker.Unit"
-                                              Label="Unit"
+                                              Label="Unidad"
                                               Variant="Variant.Outlined"
                                               Margin="Margin.Dense" />
                             </div>
@@ -139,12 +138,12 @@
                             <div class="hs-review-value-grid">
                                 <MudNumericField T="double?"
                                                  @bind-Value="marker.ReferenceMinValue"
-                                                 Label="Range min"
+                                                 Label="Rango mín"
                                                  Variant="Variant.Outlined"
                                                  Margin="Margin.Dense" />
                                 <MudNumericField T="double?"
                                                  @bind-Value="marker.ReferenceMaxValue"
-                                                 Label="Range max"
+                                                 Label="Rango máx"
                                                  Variant="Variant.Outlined"
                                                  Margin="Margin.Dense" />
                             </div>
@@ -156,7 +155,7 @@
                             {
                                 <MudText Typo="Typo.caption"
                                          Color="Color.Error">
-                                    Minimum must not exceed maximum.
+                                    El mínimo no debe superar al máximo.
                                 </MudText>
                             }
 
@@ -165,18 +164,18 @@
                                 || marker.Confidence.HasValue)
                             {
                                 <details class="hs-ocr-details">
-                                    <summary>OCR details</summary>
+                                    <summary>Detalles del OCR</summary>
                                     @if (!string.IsNullOrWhiteSpace(
                                         marker.RawValueText))
                                     {
                                         <div>
-                                            Read as: @marker.RawValueText
+                                            Leído como: @marker.RawValueText
                                         </div>
                                     }
                                     @if (marker.Confidence.HasValue)
                                     {
                                         <div>
-                                            Confidence:
+                                            Confianza:
                                             @FormatConfidence(marker.Confidence)
                                         </div>
                                     }
@@ -189,16 +188,16 @@
                 <div class="hs-review-desktop">
                     <div class="hs-review-grid"
                          role="table"
-                         aria-label="Blood test markers">
+                         aria-label="Marcadores de la analítica">
                         <div class="hs-review-grid-header"
                              role="row">
-                            <span>Name</span>
-                            <span>Result</span>
+                            <span>Nombre</span>
+                            <span>Resultado</span>
                             <span>
-                                Reference range
-                                <small>Minimum / maximum</small>
+                                Rango de referencia
+                                <small>Mínimo / máximo</small>
                             </span>
-                            <span>Status</span>
+                            <span>Estado</span>
                             <span></span>
                         </div>
                         @foreach (var marker in _markerRows)
@@ -206,44 +205,44 @@
                             <div class="hs-review-grid-row @(HasValidationIssue(marker) ? "has-issue" : null)"
                                  role="row">
                                 <MudTextField @bind-Value="marker.Name"
-                                              Placeholder="Marker name"
+                                              Placeholder="Nombre del marcador"
                                               Variant="Variant.Outlined"
                                               Margin="Margin.Dense"
-                                              aria-label="Marker name" />
+                                              aria-label="Nombre del marcador" />
                                 <div class="hs-review-result-fields">
                                     <MudNumericField T="double?"
                                                      @bind-Value="marker.Value"
-                                                     Placeholder="Value"
+                                                     Placeholder="Valor"
                                                      Variant="Variant.Outlined"
                                                      Margin="Margin.Dense"
-                                                     aria-label="@($"{marker.Name} value")" />
+                                                     aria-label="@($"{marker.Name} valor")" />
                                     <MudTextField @bind-Value="marker.Unit"
-                                                  Placeholder="Unit"
+                                                  Placeholder="Unidad"
                                                   Variant="Variant.Outlined"
                                                   Margin="Margin.Dense"
-                                                  aria-label="@($"{marker.Name} unit")" />
+                                                  aria-label="@($"{marker.Name} unidad")" />
                                 </div>
                                 <div class="hs-review-range-fields">
                                     <MudNumericField T="double?"
                                                      @bind-Value="marker.ReferenceMinValue"
-                                                     Placeholder="Min"
+                                                     Placeholder="Mín"
                                                      Variant="Variant.Outlined"
                                                      Margin="Margin.Dense"
-                                                     aria-label="@($"{marker.Name} reference minimum")" />
+                                                     aria-label="@($"{marker.Name} mínimo de referencia")" />
                                     <span aria-hidden="true">–</span>
                                     <MudNumericField T="double?"
                                                      @bind-Value="marker.ReferenceMaxValue"
-                                                     Placeholder="Max"
+                                                     Placeholder="Máx"
                                                      Variant="Variant.Outlined"
                                                      Margin="Margin.Dense"
-                                                     aria-label="@($"{marker.Name} reference maximum")" />
+                                                     aria-label="@($"{marker.Name} máximo de referencia")" />
                                 </div>
                                 <ClinicalStatusChip Status="@GetStatusLabel(marker)" />
                                 <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
                                                Color="Color.Error"
                                                Size="Size.Small"
                                                OnClick="() => RemoveMarker(marker)"
-                                               aria-label="Remove marker" />
+                                               aria-label="Quitar marcador" />
                             </div>
                         }
                     </div>
@@ -252,7 +251,7 @@
                 <MudButton Variant="Variant.Text"
                            StartIcon="@Icons.Material.Filled.Add"
                            OnClick="AddMarker">
-                    Add marker
+                    Añadir marcador
                 </MudButton>
             </section>
 
@@ -261,7 +260,7 @@
             <aside class="hs-health-panel hs-review-source is-open">
                 <div class="hs-section-heading">
                     <div>
-                        <MudText Typo="Typo.h6">Original report</MudText>
+                        <MudText Typo="Typo.h6">Informe original</MudText>
                         <MudText Typo="Typo.caption"
                                  Class="hs-muted-copy">
                             @(_bloodTest.SourceFileName
@@ -275,11 +274,11 @@
                             <MudIconButton Icon="@Icons.Material.Filled.Refresh"
                                            Disabled="_isLoadingDocument"
                                            OnClick="LoadDocumentAsync"
-                                           aria-label="Reload original report" />
+                                           aria-label="Volver a cargar el informe original" />
                             <MudIconButton Icon="@Icons.Material.Filled.Close"
                                            Class="hs-review-source-close"
                                            OnClick="CloseDocumentViewer"
-                                           aria-label="Close original report" />
+                                           aria-label="Cerrar el informe original" />
                         </div>
                     }
                 </div>
@@ -299,12 +298,12 @@
                         @if (IsImageDocument)
                         {
                             <img src="@_documentUrl"
-                                 alt="Original blood test report" />
+                                 alt="Informe original de la analítica" />
                         }
                         else if (IsPdfDocument)
                         {
                             <iframe src="@_documentUrl"
-                                    title="Original blood test report">
+                                    title="Informe original del análisis">
                             </iframe>
                         }
                     </div>
@@ -320,7 +319,6 @@
             <MudButton Variant="Variant.Filled"
                        Color="Color.Primary"
                        Disabled="@(_isSubmitting || ValidationIssueCount > 0 || !CanEdit)"
-                       Loading="_isSubmitting"
                        OnClick="SubmitAsync">
                 @SubmitLabel
             </MudButton>
@@ -360,16 +358,16 @@
         => _bloodTest?.ProcessingStatus switch
         {
             BloodTestProcessingStatus.ExtractionFailed =>
-                "Enter blood test results",
+                "Introducir resultados del análisis",
             BloodTestProcessingStatus.Processed =>
-                "Edit blood test",
-            _ => "Review blood test"
+                "Editar análisis",
+            _ => "Revisar análisis"
         };
 
     private string SubmitLabel
         => _bloodTest?.RequiresReview == true
-            ? $"Finalize {_markerRows.Count} markers"
-            : "Save changes";
+            ? $"Finalizar {_markerRows.Count} marcadores"
+            : "Guardar cambios";
 
     private int ValidationIssueCount
     {
@@ -413,7 +411,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        TitleService.Title = "Review Blood Test";
+        TitleService.Title = "Revisar análisis";
         await LoadAsync();
     }
 
@@ -444,7 +442,7 @@
         catch
         {
             _bloodTest = null;
-            _errorMessage = "Blood test could not be loaded.";
+            _errorMessage = "No se pudo cargar el análisis de sangre.";
         }
         finally
         {
@@ -481,7 +479,7 @@
         catch
         {
             _operationSeverity = Severity.Error;
-            _operationMessage = "Results could not be saved.";
+            _operationMessage = "No se pudieron guardar los resultados.";
         }
         finally
         {
@@ -615,7 +613,7 @@
             if (_documentContent is null)
             {
                 _documentError =
-                    "The original report is unavailable.";
+                    "El informe original no está disponible.";
                 return;
             }
 
@@ -627,7 +625,7 @@
         catch
         {
             _documentError =
-                "The original report could not be loaded.";
+                "No se pudo cargar el informe original.";
         }
         finally
         {

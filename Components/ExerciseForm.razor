@@ -7,13 +7,13 @@
     <DataAnnotationsValidator />
 
     <div class="hs-exercise-entry-fields">
-        <MudDatePicker Label="Date"
+        <MudDatePicker Label="Fecha"
                        @bind-Date="Date"
                        Variant="Variant.Outlined"
                        Margin="Margin.Dense" />
 
         <MudAutocomplete T="GetExerciseTypeResource"
-                         Label="Exercise"
+                         Label="Ejercicio"
                          Variant="Variant.Outlined"
                          Margin="Margin.Dense"
                          Value="_selectedType"
@@ -25,16 +25,16 @@
 
         <div class="hs-exercise-prescription-grid">
             <MudNumericField @bind-Value="Exercise.Series"
-                             Label="Sets"
+                             Label="Series"
                              Variant="Variant.Outlined"
                              Margin="Margin.Dense"
-                             InputType="InputType.Number" />
+ />
 
             <MudNumericField @bind-Value="Exercise.Repetitions"
-                             Label="Reps"
+                             Label="Repeticiones"
                              Variant="Variant.Outlined"
                              Margin="Margin.Dense"
-                             InputType="InputType.Number" />
+ />
 
             @if (Exercise.WeightType == ExerciseWeightType.BodyWeight)
             {
@@ -42,14 +42,12 @@
                                  Label="Peso corporal (kg)"
                                  Variant="Variant.Outlined"
                                  Margin="Margin.Dense"
-                                 InputType="InputType.Number"
                                  Immediate="true" />
 
                 <MudNumericField @bind-Value="Exercise.AddedWeight"
                                  Label="Peso añadido (kg)"
                                  Variant="Variant.Outlined"
                                  Margin="Margin.Dense"
-                                 InputType="InputType.Number"
                                  Immediate="true" />
             }
             else if (Exercise.WeightType != ExerciseWeightType.None)
@@ -59,14 +57,14 @@
                                  Variant="Variant.Outlined"
                                  Margin="Margin.Dense"
                                  Step=".5M"
-                                 InputType="InputType.Number" />
+ />
             }
         </div>
 
         @if (Exercise.WeightType == ExerciseWeightType.BodyWeight)
         {
             <span class="hs-exercise-effective-load">
-                Total load @ExerciseLoadCalculator.GetEffectiveLoad(Exercise, CurrentUserBodyWeight).ToString("0.#") kg
+                Carga total @ExerciseLoadCalculator.GetEffectiveLoad(Exercise, CurrentUserBodyWeight).ToString("0.#") kg
             </span>
         }
 
@@ -76,9 +74,8 @@
             <MudButton Color="MudBlazor.Color.Primary"
                        Variant="Variant.Filled"
                        Disabled="@IsSaving"
-                       Loading="@IsSaving"
                        OnClick="TriggerSubmit">
-                Save changes
+                Guardar cambios
             </MudButton>
         </div>
     </div>
@@ -115,7 +112,7 @@
         }
     }
 
-    private Task<IEnumerable<GetExerciseTypeResource>> SearchExerciseTypes(string value)
+    private Task<IEnumerable<GetExerciseTypeResource>> SearchExerciseTypes(string? value, CancellationToken cancellationToken)
     {
         var all = ExerciseTypes?.AsEnumerable() ?? Enumerable.Empty<GetExerciseTypeResource>();
         var results = string.IsNullOrWhiteSpace(value)

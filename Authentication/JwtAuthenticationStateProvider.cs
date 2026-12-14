@@ -50,7 +50,7 @@ public class JwtAuthenticationStateProvider : AuthenticationStateProvider, IAcco
     }
     public async Task<FormResult> RegisterAsync(string email, string password)
     {
-        string[] defaultDetail = ["An unknown error prevented registration from succeeding."];
+        string[] defaultDetail = ["No pudimos crear tu cuenta. Inténtalo de nuevo más tarde."];
 
         try
         {
@@ -66,30 +66,18 @@ public class JwtAuthenticationStateProvider : AuthenticationStateProvider, IAcco
                 return new FormResult { Succeeded = true };
             }
 
+            // Never surface the raw API payload: parse the problem details
+            // safely (the closed-registration 403 has no "errors" property —
+            // a bare GetProperty("errors") threw here and the catch swallowed
+            // it into the generic fallback, the registration dead-end from
+            // ux-audit §4.3 / t_827f1857).
             var details = await result.Content.ReadAsStringAsync();
-            var problemDetails = JsonDocument.Parse(details);
-            var errors = new List<string>();
-            var errorList = problemDetails.RootElement.GetProperty("errors");
-
-            foreach (var errorEntry in errorList.EnumerateObject())
-            {
-                if (errorEntry.Value.ValueKind == JsonValueKind.String)
-                {
-                    errors.Add(errorEntry.Value.GetString()!);
-                }
-                else if (errorEntry.Value.ValueKind == JsonValueKind.Array)
-                {
-                    errors.AddRange(
-                        errorEntry.Value.EnumerateArray().Select(
-                            e => e.GetString() ?? string.Empty)
-                        .Where(e => !string.IsNullOrEmpty(e)));
-                }
-            }
-
+            var failure = ExtractProblem(details, defaultDetail[0]);
             return new FormResult
             {
                 Succeeded = false,
-                ErrorList = problemDetails == null ? defaultDetail : [.. errors]
+                Code = failure.Code,
+                ErrorList = failure.Messages,
             };
         }
         catch { }
@@ -125,13 +113,13 @@ public class JwtAuthenticationStateProvider : AuthenticationStateProvider, IAcco
         return new FormResult
         {
             Succeeded = false,
-            ErrorList = ["Invalid email and/or password."]
+            ErrorList = ["Correo y/o contraseña no válidos."]
         };
     }
 
     public async Task<FormResult> LoginWithGoogleAsync(string idToken)
     {
-        const string defaultError = "Unable to sign in with Google right now.";
+        const string defaultError = "No se pudo iniciar sesión con Google en este momento.";
 
         try
         {
@@ -394,52 +382,66 @@ public class JwtAuthenticationStateProvider : AuthenticationStateProvider, IAcco
     private AuthenticationState CreateUnauthenticatedState()
         => new(Unauthenticated);
 
-    private static string[] ExtractProblemDetails(string? rawResponse, string fallback)
+    /// <summary>
+    /// Parses a ProblemDetails payload defensively. The "errors" property
+    /// (validation failures) wins; otherwise falls back to "detail" then
+    /// "title". The optional "code" extension is returned separately so the
+    /// UI can branch on machine-readable failures (e.g. registration_closed).
+    /// Never throws: malformed or missing shapes degrade to <paramref name="fallback"/>.
+    /// </summary>
+    private static (string? Code, string[] Messages) ExtractProblem(string? rawResponse, string fallback)
     {
         if (string.IsNullOrWhiteSpace(rawResponse))
         {
-            return [fallback];
+            return (null, [fallback]);
         }
 
         try
         {
             using var document = JsonDocument.Parse(rawResponse);
 
+            string? code = null;
+            if (document.RootElement.TryGetProperty("code", out var codeElement) &&
+                codeElement.ValueKind == JsonValueKind.String)
+            {
+                code = codeElement.GetString();
+            }
+
+            var messages = new List<string>();
             if (document.RootElement.TryGetProperty("errors", out var errorsElement) &&
                 errorsElement.ValueKind == JsonValueKind.Object)
             {
-                var errors = new List<string>();
                 foreach (var errorEntry in errorsElement.EnumerateObject())
                 {
                     if (errorEntry.Value.ValueKind == JsonValueKind.String)
                     {
-                        errors.Add(errorEntry.Value.GetString() ?? string.Empty);
+                        messages.Add(errorEntry.Value.GetString() ?? string.Empty);
                     }
                     else if (errorEntry.Value.ValueKind == JsonValueKind.Array)
                     {
-                        errors.AddRange(
+                        messages.AddRange(
                             errorEntry.Value.EnumerateArray()
                                 .Select(e => e.GetString() ?? string.Empty)
                                 .Where(e => !string.IsNullOrWhiteSpace(e)));
                     }
                 }
 
-                if (errors.Count > 0)
+                if (messages.Count > 0)
                 {
-                    return [.. errors];
+                    return (code, [.. messages]);
                 }
             }
 
             if (document.RootElement.TryGetProperty("detail", out var detailElement) &&
                 detailElement.ValueKind == JsonValueKind.String)
             {
-                return [detailElement.GetString() ?? fallback];
+                return (code, [detailElement.GetString() ?? fallback]);
             }
 
             if (document.RootElement.TryGetProperty("title", out var titleElement) &&
                 titleElement.ValueKind == JsonValueKind.String)
             {
-                return [titleElement.GetString() ?? fallback];
+                return (code, [titleElement.GetString() ?? fallback]);
             }
         }
         catch
@@ -447,7 +449,12 @@ public class JwtAuthenticationStateProvider : AuthenticationStateProvider, IAcco
             // Fall through to fallback
         }
 
-        return [fallback];
+        return (null, [fallback]);
+    }
+
+    private static string[] ExtractProblemDetails(string? rawResponse, string fallback)
+    {
+        return ExtractProblem(rawResponse, fallback).Messages;
     }
 }
 public class AuthLoginResponse

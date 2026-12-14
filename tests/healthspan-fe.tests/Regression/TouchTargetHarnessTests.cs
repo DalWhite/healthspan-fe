@@ -134,7 +134,7 @@ public class TouchTargetHarnessTests : BlazorTestBase
 
     private Dictionary<string, string> RenderTrainingMarkup()
     {
-        var navigationManager = Services.GetRequiredService<FakeNavigationManager>();
+        var navigationManager = Services.GetRequiredService<Bunit.TestDoubles.BunitNavigationManager>();
         navigationManager.NavigateTo("https://localhost:7278/training/today");
 
         MockCatalog();
@@ -143,16 +143,16 @@ public class TouchTargetHarnessTests : BlazorTestBase
 
         var rendered = new Dictionary<string, string>();
 
-        var layout = RenderComponent<MainLayout>();
+        var layout = Render<MainLayout>();
         rendered["shell"] = layout.Markup;
 
-        var today = RenderComponent<TodayWorkout>();
+        var today = Render<TodayWorkout>();
         today.WaitForAssertion(
             () => today.FindAll(".hs-settable-remove").Count.Should().BeGreaterThan(0),
             TimeSpan.FromSeconds(10));
         rendered["today"] = today.Markup;
 
-        var entryForm = RenderComponent<ExerciseCreationForm>(parameters => parameters
+        var entryForm = Render<ExerciseCreationForm>(parameters => parameters
             .Add(component => component.ShowQuickPicks, true)
             .Add(component => component.WorkoutId, WorkoutId)
             .Add(component => component.ExerciseTypes, new[]
@@ -166,17 +166,17 @@ public class TouchTargetHarnessTests : BlazorTestBase
             TimeSpan.FromSeconds(10));
         rendered["entryform"] = entryForm.Markup;
 
-        var history = RenderComponent<Workouts>();
+        var history = Render<Workouts>();
         history.WaitForAssertion(
             () => history.FindAll(".hs-workout-session-toggle").Count.Should().BeGreaterThan(0),
             TimeSpan.FromSeconds(10));
-        history.Find("button[aria-label='Show Push workout details']").Click();
+        history.Find("button[aria-label='Mostrar detalles del entreno Push']").Click();
         history.WaitForAssertion(
             () => history.FindAll(".hs-workout-action").Count.Should().BeGreaterThan(0),
             TimeSpan.FromSeconds(10));
         rendered["history"] = history.Markup;
 
-        var library = RenderComponent<ExerciseTypes>();
+        var library = Render<ExerciseTypes>();
         library.WaitForAssertion(
             () => library.FindAll(".hs-et-card").Count.Should().BeGreaterThan(0),
             TimeSpan.FromSeconds(10));

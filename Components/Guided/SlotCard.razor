@@ -1,0 +1,48 @@
+@* Frame D — one exercise slot of the frozen session snapshot. Dots ○●✓,
+   52px thumbnail, optional detail affordance (wired by FE3's DetailSheet). *@
+<article class="gs-slot @(IsActive ? "gs-slot-active" : "") @(IsDone ? "gs-slot-done" : "")">
+    <div class="gs-slot-thumb">
+        @if (ThumbUrl is not null)
+        {
+            <img class="hs-guided-thumb" src="@ThumbUrl" alt="" loading="lazy" />
+        }
+        else
+        {
+            <div class="hs-guided-thumb-placeholder" aria-hidden="true"></div>
+        }
+    </div>
+
+    <div class="gs-slot-body">
+        <h3 class="gs-slot-name">@Slot.Name</h3>
+        <p class="gs-slot-meta">
+            @Slot.Sets × @Slot.Reps reps@(Slot.LoadKg > 0 ? $" · {Slot.LoadKg:0.#} kg" : "")
+        </p>
+
+        <span class="gs-dots" aria-hidden="true">
+            @for (var i = 1; i <= Slot.Sets; i++)
+            {
+                <span class="gs-dot @(i <= SetsDone ? "gs-dot-done" : IsActive && i == SetsDone + 1 ? "gs-dot-current" : "")">
+                    @(i <= SetsDone ? "✓" : IsActive && i == SetsDone + 1 ? "●" : "○")
+                </span>
+            }
+        </span>
+        <span class="hs-visually-hidden">@SetsDone de @Slot.Sets series hechas</span>
+    </div>
+
+    @if (OnDetail.HasDelegate)
+    {
+        <button type="button" class="gs-slot-detail" @onclick="OnDetail">
+            Ver detalle ▾
+        </button>
+    }
+</article>
+
+@code {
+    [Parameter] public required GuidedSessionSlotResource Slot { get; set; }
+    [Parameter] public int SetsDone { get; set; }
+    [Parameter] public bool IsActive { get; set; }
+    [Parameter] public EventCallback OnDetail { get; set; }
+
+    private bool IsDone => Slot.Sets > 0 && SetsDone >= Slot.Sets;
+    private string? ThumbUrl => ExercisePhoto.Url(Slot.ImageRoute);
+}
